@@ -7,8 +7,8 @@ window.Pop = (() => {
     if (box) return box
     box = Object.assign(document.body.appendChild(document.createElement('div')), { className: 'pop' })
     // the popover can be entered (its links are clickable) and a click inside it does not close it
-    box.addEventListener('mouseenter', () => clearTimeout(timer)); box.addEventListener('mouseleave', () => { timer = setTimeout(hide, 200) })
-    box.addEventListener('click', (e) => e.stopPropagation())
+    box.addEventListener('mouseenter', () => clearTimeout(timer)); box.addEventListener('mouseleave', () => { clearTimeout(timer); timer = setTimeout(hide, 300) })
+    box.addEventListener('click', (e) => { e.stopPropagation(); if (e.target.closest('a')) { pinned = false; setTimeout(hide, 0) } })   // a link: the window closes, the dictionary tab opens
     return box
   }
   const html = (text) => String(text ?? '').split(' · ').map((s) => `<div>${s.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</div>`).join('')
@@ -25,7 +25,7 @@ window.Pop = (() => {
   function bind(mark) {
     mark.tabIndex = 0; mark.removeAttribute('title')
     mark.addEventListener('mouseenter', () => { clearTimeout(timer); if (!pinned) show(mark) })
-    mark.addEventListener('mouseleave', () => { timer = setTimeout(hide, 200) })
+    mark.addEventListener('mouseleave', () => { clearTimeout(timer); timer = setTimeout(hide, 300) })
     mark.addEventListener('click', (e) => { e.stopPropagation(); if (pinned && owner === mark) { pinned = false; hide() } else { pinned = false; show(mark); pinned = true } })
     mark.addEventListener('keydown', (e) => { if (e.key === 'Escape') { pinned = false; hide() } })
     if (!bind.doc) { bind.doc = true; document.addEventListener('click', () => { pinned = false; hide() }) }
@@ -51,8 +51,15 @@ window.Pop = (() => {
    *  Opened by resting the pointer on the element (no click: a click on a label belongs to its control) */
   function card(target, fn, delay = 450) {
     target._card = fn; let wait = null
-    target.addEventListener('mouseenter', () => { clearTimeout(timer); clearTimeout(wait); wait = setTimeout(() => { if (!pinned) show(target) }, delay) })
-    target.addEventListener('mouseleave', () => { clearTimeout(wait); timer = setTimeout(hide, 200) })
+    // mouseover, not mouseenter: a caption holds its warning mark, which has a window of its own. Over the mark the
+    // caption's window must not open (it would replace the mark's); coming back from the mark to the words it must.
+    target.addEventListener('mouseover', (e) => {
+      if (e.target.closest && e.target.closest('.warn')) { clearTimeout(wait); return }
+      clearTimeout(timer); if (owner === target && box && box.classList.contains('open')) return
+      clearTimeout(wait); wait = setTimeout(() => { if (!pinned && !target.querySelector('.warn:hover')) show(target) }, delay)
+    })
+    target.addEventListener('mouseleave', () => { clearTimeout(wait); clearTimeout(timer); timer = setTimeout(hide, 300) })
+    if (target.tagName === 'SELECT' || target.tagName === 'INPUT') target.addEventListener('mousedown', () => { clearTimeout(wait); pinned = false; hide() })   // the menu opens, typing starts
   }
   /** draw the open popover again when it belongs to this element (its content was completed) */
   const again = (target) => { if (owner === target) show(target) }
@@ -64,7 +71,12 @@ window.Pop = (() => {
    `_methods` (how the drawing or value is produced) and `_issues` (what to keep in mind), each under the dictionary's
    own title for that field; the card's head links to the term's page on the dictionary site. A term with `_issues`
    gets a warning mark beside its label; a selector gets one beside itself when the chosen option, or the section the
-   option belongs to (a source's periods), has issues. No text is written here: all of it is the dictionary's. */
+   option belongs to (a source's periods), has issues. No text is written here: all of it is the dictionary's.
+   THE STANDARD WINDOW (Milko, 2026-11-30): inside a [data-std] container — the labels, inputs and controls of the section
+   common to both panes — a term's window shows its title (the link to the term page), its definition in italics and its
+   description, nothing else; a term with a definition only keeps the dark hover (the native title). A selector there
+   shows its CURRENT OPTION's term by the same rule, and nothing when its options are plain values. The warning marks
+   keep the `_issues` card. The elements of the map and the scatterplot themselves keep the richer card. */
 window.Info = (() => {
   const SECT = ['_uses', '_methods', '_issues'], q = new URLSearchParams(location.search), h = location.hostname
   const SITE = q.get('dictsite') || (['localhost', '127.0.0.1'].includes(h) ? 'http://localhost:8529' : h.startsWith('panes.') ? `https://dictionary.${h.slice(6)}` : location.origin) + '/_db/metadata/web/'
@@ -85,7 +97,21 @@ window.Info = (() => {
     .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (m, txt, url) => { if (/^https?:/.test(url)) return `<a ${OUT} href="${url}">${txt}</a>`; if (url.startsWith('dataset:')) return `<a ${TERM} href="${dataset(url.slice(8))}">${txt}</a>`; const g = url.replace(/\.md$/, ''); return `<a ${TERM} href="${href(g)}">${linkText(txt, g)}</a>` })
     .replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/\*([^*]+)\*/g, '<i>$1</i>').replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\n/g, ' ') + '</p>').join('')
   const has = (g, f) => !!(g && Dict.info(g, f))
-  const rich = (g) => g && (['_description', ...SECT].some((f) => has(g, f)) || !!Dict.terms.get(g)?._info?._references)
+  // CONDITIONAL WARNINGS (2026-11-30, design notes/2026-11-30-metadata-store-conditional-terms-design.md). A term lists
+  // warning terms in `_prop.ui_layout_issues`; a warning term carries `_prop._when` (active only when the condition holds)
+  // and / or `_prop._unless` (inactive when it holds). A condition is { <state key>: [values] }: every key must hold; a
+  // scalar state value holds when it is in the list, a list (std_dataset_ids) when it shares an element with it; a key
+  // absent from the state does not hold. A warning without a condition, like a term's own `_issues`, applies always.
+  // The page gives its state with Info.use(() => state); the dictionary stores the conditions, the page evaluates them.
+  let getState = () => ({})
+  const use = (fn) => { getState = fn }
+  const holds = (cond) => { const st = getState() || {}; return Object.entries(cond).every(([k, vs]) => { const v = st[k]; return v != null && [].concat(v).some((x) => [].concat(vs).map(String).includes(String(x))) }) }
+  const active = (w) => { const p = Dict.terms.get(w)?._prop; return !!Dict.terms.get(w) && (!p?._when || holds(p._when)) && !(p?._unless && holds(p._unless)) }
+  const listed = (g) => Dict.terms.get(g)?._prop?.ui_layout_issues ?? []
+  const warnings = (g) => listed(g).filter(active)
+  const warned = (g) => has(g, '_issues') || warnings(g).length > 0
+  const warningHtml = (w) => `<div class="sect issues"><div class="sub">⚠ ${esc(Dict.title(w))}</div>${has(w, '_definition') ? `<p>${esc(Dict.info(w, '_definition'))}</p>` : ''}${has(w, '_description') ? md(Dict.info(w, '_description')) : ''}</div>`
+  const rich = (g) => g && (['_description', ...SECT].some((f) => has(g, f)) || !!Dict.terms.get(g)?._info?._references || warnings(g).length > 0)
   const sect = (f, body) => `<div class="sect${f === '_issues' ? ' issues' : ''}"><div class="sub">${f === '_issues' ? '⚠ ' : ''}${esc(Dict.title(f))}</div>${body}</div>`
   const refs = (R) => R && (R._citation || R._url) ? sect('_references', [...(R._citation || []), ...(R._url || [])].map(md).join('')) : ''
   /** what a term says: definition, description, the three sections, references (only: just the named sections) */
@@ -93,11 +119,21 @@ window.Info = (() => {
     let out = ''
     if (!only) { const d = Dict.info(g, '_definition'); if (d) out += `<p class="def">${esc(d)}</p>`; if (has(g, '_description')) out += md(Dict.info(g, '_description')) }
     for (const f of only || SECT) if (has(g, f)) out += sect(f, md(Dict.info(g, f)))
+    if (!only || only.includes('_issues')) out += warnings(g).map(warningHtml).join('')   // the warnings that apply to the current state, each under its title
     if (!only) out += refs(Dict.terms.get(g)?._info?._references)
     return out
   }
   /** one term's part of a card: the head (its title, linked to the term page), then what it says */
   const part = (g, only) => `<div class="term"><div class="head"><a ${TERM} href="${href(g)}">${esc(Dict.title(g))} ↗</a>${q.has('debug') ? ` <code class="gid">${esc(g)}</code>` : ''}</div>${body(g, only)}</div>`
+  /** the standard window of a term: title as link, definition in italics, description */
+  const std = (e) => !!e.closest('[data-std]')
+  const part3 = (g) => `<div class="term"><div class="head"><a ${TERM} href="${href(g)}">${esc(Dict.title(g))} ↗</a>${q.has('debug') ? ` <code class="gid">${esc(g)}</code>` : ''}</div>${has(g, '_definition') ? `<p class="def std">${esc(Dict.info(g, '_definition'))}</p>` : ''}${has(g, '_description') ? md(Dict.info(g, '_description')) : ''}</div>`
+  /** a selector of the common section: styled window of the chosen option when it has a description, else its definition as the dark hover */
+  function stdSelect(sel) {
+    const g = sel.value, t = Dict.terms.get(g)
+    if (!t) { if (sel.dataset.flag) sel.removeAttribute('title'); return }
+    if (has(g, '_description')) sel.removeAttribute('title'); else sel.title = Dict.def(g) || ''
+  }
   /** the same for an object that is not a term but follows the dictionary (a dataset record: `_info` texts already in
    *  the pane's language + `_references`), as the service's catalogue returns it */
   function recordBody(info = {}, only) {
@@ -133,14 +169,24 @@ window.Info = (() => {
   let targets = []
   async function init(root = document) {
     const els = [...root.querySelectorAll('[data-term], [data-info]')].filter((e) => !e._info)
+    for (const e of els) e._info = true   // claimed before the first wait: a second call while this one loads must not bind the same elements again
     await Dict.load([...SECT, '_references', ...els.flatMap((e) => (e.dataset.info || '').split(' '))])
+    await Dict.load(els.flatMap((e) => [e.dataset.term, ...(e.dataset.info || '').split(' ')].filter(Boolean).flatMap(listed)))   // the warning terms the hosts list
     for (const e of els) {
-      e._info = true
       // a label inside an element that speaks for other terms (a legend label inside its switch) has no hover of its own
       if (e.parentElement && e.parentElement.closest('[data-info]')) { e.removeAttribute('title'); continue }
       // data-info names further terms the element stands for: a label whose subject is a state property set by a gesture
       // (the map selection), or a legend label, which shows the card of the layer it switches (the check box's term)
       const gs0 = [e.dataset.term, ...(e.dataset.info || '').split(' ')].filter(Boolean), sel = selectOf(e)
+      if (std(e)) {   // the standard window; a badge (chip) is always styled, were it with a definition only
+        const force = e.classList.contains('chip')
+        Pop.card(e, () => build(e, () => {
+          if (e._quiet && e._quiet()) return null
+          const gs = gs0.filter((x) => has(x, '_description') || (force && has(x, '_definition'))); if (!gs.length) return null
+          e.removeAttribute('title'); return gs.map(part3).join('')
+        }))
+        targets.push({ e, gs: gs0, sel: null, mark: null, selMark: null, std: true }); continue
+      }
       Pop.card(e, () => build(e, () => {
         const gs = [...new Set([...gs0, ...chosen(sel)])].filter(rich), extra = e._extra ? e._extra() : '', opts = options(sel)
         if (!gs.length && !extra && !opts) return null
@@ -152,8 +198,14 @@ window.Info = (() => {
       }))
       targets.push({ e, gs: gs0, sel, mark: null, selMark: null })
     }
+    for (const sel of root.querySelectorAll('[data-std] select[data-key], [data-std] select[data-flag]')) {
+      if (sel._std) continue; sel._std = true
+      Pop.card(sel, () => build(sel, () => (has(sel.value, '_description') ? part3(sel.value) : null)))
+      sel.addEventListener('change', () => { Pop.hide(); stdSelect(sel) }); stdSels.push(sel)
+    }
     await refresh()
   }
+  const stdSels = []
   /** a selector whose options are records, not terms (the climate source): the label's card lists every record and
    *  opens the chosen one; the selector gets the warning mark when the chosen record has issues.
    *  records() → [{ key, title, code, definition, info }], sel.value is the chosen key */
@@ -175,9 +227,11 @@ window.Info = (() => {
       if (nids.length) await Dict.load(nids)
       for (const t of targets) {
         if (t.e.classList.contains('tog')) continue   // a legend switch: the card is enough, the mark is at the check box
-        if (t.gs.some((x) => has(x, '_issues'))) { if (!t.mark) {
+        const need = t.gs.some(warned)   // an `_issues` text (always) or a listed warning that applies to the current state
+        if (need && !t.mark) {
           t.mark = warn(); if (t.e.classList.contains('cap')) t.e.append(t.mark); else t.e.after(t.mark);   // inside a caption: the settings grid gives every child of a group a column
-          t.mark._card = () => build(t.mark, () => t.gs.filter((x) => has(x, '_issues')).map((x) => part(x, ['_issues'])).join('')); Pop.bind(t.mark) } }
+          t.mark._card = () => build(t.mark, () => t.gs.filter(warned).map((x) => part(x, ['_issues'])).join('') || null); Pop.bind(t.mark) }
+        if (t.mark) t.mark.hidden = !need
         if (t.sel) {
           const gs = chosen(t.sel).filter((x) => has(x, '_issues'))
           if (gs.length && !t.selMark) { t.selMark = warn(); t.sel.after(t.selMark); t.selMark._card = () => build(t.selMark, () => chosen(t.sel).filter((x) => has(x, '_issues')).map((x) => part(x, ['_issues'])).join('') || null); Pop.bind(t.selMark) }
@@ -185,10 +239,11 @@ window.Info = (() => {
         }
       }
       for (const f of recordSyncs) f()
+      for (const sel of stdSels) stdSelect(sel)
       done()
     }, 60) })
   }
-  return { init, refresh, records, SITE, href }
+  return { init, refresh, records, use, SITE, href }
 })()
 
 /* Wait: the activity monitor. service.js reports its pending requests here; the page's body gets the "busy" class while

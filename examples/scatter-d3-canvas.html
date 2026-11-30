@@ -60,18 +60,20 @@
     <label><span data-term="ui_layout_scatterplot_layer_radius"></span> <input type="range" data-key="ui_layout_scatterplot_layer_radius" min="2" max="10"></label>
   </span>
 </div>
-<div class="toolbar secondary" id="search">
+<div class="toolbar secondary" id="search" data-std>
   <span class="group host"><span class="cap" data-term="ui_layout_label_unit"></span>
-    <label><span data-term="ui_layout_label_species"></span> <select data-key="species"></select></label>
+    <label><span data-term="species"></span> <select data-key="species"></select></label>
     <label><span data-term="ui_layout_label_country"></span> <select data-key="gcu_id_country"></select></label>
     <label><span data-term="ui_layout_label_unit"></span> <select data-key="gcu_id_number"></select></label>
     <span id="searchInfo" class="hints"></span>
   </span>
   <span class="group host"><span class="cap" data-term="ui_layout_label_coordinates-privacy"></span>
     <label><span data-term="gcu_loc_coordinates-restriction_level"></span> <select data-key="gcu_loc_coordinates-restriction_level"></select></label>
-    <label><span data-term="ui_layout_label_flag-climate"></span></label><label><span data-term="gcu_loc_climate_flag_distance"></span> &gt; <select data-flag="gcu_loc_climate_flag_distance"></select></label><label><span data-term="gcu_loc_climate_flag_temperature"></span> &gt; <select data-flag="gcu_loc_climate_flag_temperature"></select></label><label><span data-term="gcu_loc_climate_flag_precipitation"></span> &gt; <select data-flag="gcu_loc_climate_flag_precipitation"></select></label><label><input type="checkbox" data-flag-lines checked> <span data-term="ui_layout_units_flag-lines"></span></label>
+    </span>
+  <span class="group host"><span class="cap" data-term="ui_layout_label_flag-climate"></span>
+    <label><span data-term="gcu_loc_climate_flag_distance"></span> &gt; <select data-flag="gcu_loc_climate_flag_distance"></select></label><label><span data-term="gcu_loc_climate_flag_temperature"></span> &gt; <select data-flag="gcu_loc_climate_flag_temperature"></select></label><label><span data-term="gcu_loc_climate_flag_precipitation"></span> &gt; <select data-flag="gcu_loc_climate_flag_precipitation"></select></label><label><input type="checkbox" data-flag-lines checked> <span data-term="ui_layout_units_flag-lines"></span></label>
   </span>
-  <span class="group host"><span class="cap" data-term="ui_layout_units_selection"></span>
+  <span class="group host"><span class="cap" data-term="ui_layout_units_mode"></span>
     <span id="selCount">0</span> <select data-key="ui_layout_units_mode"></select> <button id="selClear" data-term="ui_layout_label_clear"></button>
   </span>
   <span class="group" id="mapSel" style="display:none"><span class="cap" data-term="ui_layout_scatterplot_label_map-selection" data-info="ui_layout_map_selection"></span><span id="mapSelInfo"></span> <button id="mapSelClear" data-term="ui_layout_label_clear"></button></span>
@@ -204,7 +206,7 @@ function fixDomain(presentBase) {
 async function refresh() {
   axesGuard()
   const c = cur(), p = presentOf(c), sp = state[K.species]
-  if (refresh.source !== c[K.dataset]) { refresh.source = c[K.dataset]; post({ [K.dataset]: state[K.dataset] }) }   // the host and the map read the climate flag on this pane's source
+  const climateNow = `${c[K.dataset]}|${state[K.scenario]}|${state[K.period]}`; if (refresh.source !== climateNow) { refresh.source = climateNow; post({ [K.dataset]: state[K.dataset], [K.scenario]: state[K.scenario], [K.period]: state[K.period] }) }   // the host and the map read the climate flag on this pane's source
   busy()
   base = await Svc.base(state); basePresent = c.present ? base : await Svc.base(stateFor(p))
   speciesIdx = sp ? await Svc.speciesCells(sp) : []   // no species: the base and every unit the level allows (the empty state, 2026-11-12)
@@ -338,7 +340,7 @@ function draw() {
   else if (is(K.speciesMode, 'point')) { ctx.globalAlpha = op(K.speciesOp); ctx.fillStyle = css('--species'); for (const d of speciesPresent) ctx.fillRect(x(d[0]) - 1, y(d[1]) - 1, 2, 2); ctx.globalAlpha = 1 }
   if (!state[K.species]) {   // nothing chosen: the search box's own hint, wrapped over the plot's width
     ctx.save(); ctx.font = '14px system-ui, sans-serif'; ctx.fillStyle = '#666'; ctx.textAlign = 'center'
-    const maxW = (W - M.left - M.right) * 0.8, lines = [], words = String(Dict.def('ui_layout_label_search')).split(' '); let line = ''
+    const maxW = (W - M.left - M.right) * 0.8, lines = [], words = String(Dict.def(Dict.terms.get('ui_layout_input_search') ? 'ui_layout_input_search' : 'ui_layout_label_search')).split(' '); let line = ''
     for (const w of words) { const t = line ? `${line} ${w}` : w; if (ctx.measureText(t).width > maxW && line) { lines.push(line); line = w } else line = t }
     if (line) lines.push(line)
     lines.forEach((l, i) => ctx.fillText(l, (M.left + W - M.right) / 2, M.top + 26 + 19 * i)); ctx.restore()
@@ -550,7 +552,8 @@ Promise.all([Svc.catalogue(), Dict.defaults()]).then(async ([c, defaults]) => {
   if (q.get('embedded')) document.body.classList.add('embedded')
   if (q.get('settings')) document.body.classList.add('settings')   // the drawing settings open at load (dev and presets)
   await Dict.load([DIST, PELEV, UNAVAIL, AVAIL_FROM, AXIS_MOVED, ...Flag.TERMS, ...Object.values(K), ...Object.values(OPT).flat(), ...LEGEND, ...Object.values(LBL), ...climates.flatMap((k) => [k[K.period], k[K.scenario]]), ...c.axes[K.X], ...c.axes[K.Y], 'ui_layout_scatterplot', 'ui_layout_scatterplot_base', 'ui_layout_scatterplot_species', 'ui_layout_scatterplot_units', 'ui_layout_scatterplot_layer', 'env_climate', 'ui_layout_label_reset', 'ui_layout_label_clear', 'ui_layout_label_source', 'ui_layout_scatterplot_label_hints', 'ui_layout_units_selection', 'ui_layout_label_search', 'latitude', 'longitude', ELEV])
-  await Dict.labels(); Pop.shortLabels(); bindControls(); Flag.bind(() => state, () => { refill(); draw(); remember() }); size(); Info.init()
+  await Dict.load(['ui_layout_map_label_clear', 'ui_layout_input_search']); if (Dict.terms.get('ui_layout_map_label_clear')) $('mapSelClear').dataset.term = 'ui_layout_map_label_clear'   // asked for on 2026-11-30: used once the dictionary knows them
+  await Dict.labels(); Pop.shortLabels(); bindControls(); Flag.bind(() => state, () => { refill(); draw(); remember() }); size(); Info.use(() => state); Info.init()
   const pt = q.get('point')?.split(',').map(Number), bb = q.get('bbox')?.split(',').map(Number)
   if (pt?.length === 2) state[K.mapSel] = { type: 'Point', coordinates: pt }
   else if (bb?.length === 4) state[K.mapSel] = { type: 'Polygon', coordinates: [[[bb[0], bb[1]], [bb[2], bb[1]], [bb[2], bb[3]], [bb[0], bb[3]], [bb[0], bb[1]]]] }

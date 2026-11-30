@@ -26,18 +26,20 @@
 <!-- The host page owns the shared state (species, country, unit, restriction level, flag distance, layout, map placement)
      and relays the panes' messages. Every label is a dictionary term; every control is bound to a state key (its gid);
      the units and species come from the panes' Foxx service. -->
-<div id="bar" class="toolbar bar">
+<div id="bar" class="toolbar bar" data-std>
   <span class="group"><span class="cap" data-term="ui_layout_label_search"></span>
     <span class="search"><input id="q" type="search" autocomplete="off" spellcheck="false"><div id="suggest" class="suggest"></div></span>
     <span id="chips"></span>
-    <span id="info" class="hints"></span><span class="wait">⏳</span>
+    <span id="counts" class="hints"><span id="nUnits"></span><span id="nRestricted"></span><span id="nFlagged" hidden></span></span><span id="info" class="hints"></span><span class="wait">⏳</span>
   </span>
   <span class="group"><span class="cap" data-term="ui_layout_label_coordinates-privacy"></span>
     <label><span data-term="gcu_loc_coordinates-restriction_level"></span> <select data-key="gcu_loc_coordinates-restriction_level"></select></label>
-    <label><span data-term="ui_layout_label_flag-climate"></span></label><label><span data-term="gcu_loc_climate_flag_distance"></span> &gt; <select data-flag="gcu_loc_climate_flag_distance"></select></label><label><span data-term="gcu_loc_climate_flag_temperature"></span> &gt; <select data-flag="gcu_loc_climate_flag_temperature"></select></label><label><span data-term="gcu_loc_climate_flag_precipitation"></span> &gt; <select data-flag="gcu_loc_climate_flag_precipitation"></select></label><label><input type="checkbox" data-flag-lines checked> <span data-term="ui_layout_units_flag-lines"></span></label>
+  </span>
+  <span class="group"><span class="cap" data-term="ui_layout_label_flag-climate"></span>
+    <label><span data-term="gcu_loc_climate_flag_distance"></span> &gt; <select data-flag="gcu_loc_climate_flag_distance"></select></label><label><span data-term="gcu_loc_climate_flag_temperature"></span> &gt; <select data-flag="gcu_loc_climate_flag_temperature"></select></label><label><span data-term="gcu_loc_climate_flag_precipitation"></span> &gt; <select data-flag="gcu_loc_climate_flag_precipitation"></select></label><label><input type="checkbox" data-flag-lines checked> <span data-term="ui_layout_units_flag-lines"></span></label>
   </span>
   <!-- the selected units (option-click on either pane): the count, which units both panes draw, clear -->
-  <span class="group"><span class="cap" data-term="ui_layout_units_selection"></span><span id="selCount">0</span>
+  <span class="group"><span class="cap" data-term="ui_layout_units_mode"></span><span id="selCount">0</span>
     <select data-key="ui_layout_units_mode"></select>
     <button id="selClear" data-term="ui_layout_label_clear"></button>
   </span>
@@ -60,8 +62,12 @@ const K = { species: 'species', country: 'gcu_id_country', unit: 'gcu_id_number'
 const SHARED = [K.species, K.country, K.unit, K.level, K.flagSet, K.flagD, K.flagT, K.flagP, Flag.LINES, K.selection, K.unitsMode]   // what the panes receive
 const E = (root, ...lids) => lids.map((l) => `${root}_${l}`)
 const OPT = { [K.level]: E('gcu_loc_coordinates-restriction', 'public', 'value', 'manage'), [K.mode]: E('ui_layout_mode', 'auto', 'side', 'stack'), [K.placement]: E('ui_layout_map_placement', 'page', 'tab', 'window'), [K.unitsMode]: E('ui_layout_units', 'all', 'only', 'hide') }
+const CLIMATE = ['env_climate_scenario', 'env_climate_period']
 const DS = Flag.DS   // the flag's climate criteria are read on the scatterplot's climate source, which that pane reports
 const last = Dict.last
+// terms asked for on 2026-11-30 (common section review): used when the dictionary knows them, the earlier ones until then
+const NEW = { input: 'ui_layout_input_search', units: 'ui_layout_label_units-count', restricted: 'ui_layout_label_restricted-count', flagged: 'ui_layout_label_flagged-count', mapClear: 'ui_layout_map_label_clear' }
+const known = (g) => !!Dict.terms.get(g)
 let state = {}, cat, ix = [], popup = null
 // the map pane is the iframe, or the detached tab / window while that is open
 const mapW = () => (popup && !popup.closed ? popup : $('map').contentWindow), scatterW = () => $('scatter').contentWindow
@@ -74,11 +80,15 @@ const flagsOf = (s) => cat.species.find((x) => x.species === s)
 function refill() {
   const country = state[K.country] ? Dict.aid(state[K.country]) : '', species = state[K.species], T = Dict.title
   const sel = ix.filter((u) => match(u, country, species))
-  const chip = (text, key, title) => `<span class="chip${key ? '' : ' fixed'}" title="${title ?? ''}">${text}${key ? `<span class="x" data-clear="${key}" title="${T('ui_layout_label_clear')}">×</span>` : ''}</span>`
+  const chip = (text, key) => `<span class="chip" data-info="${key}">${text}${key ? `<span class="x" data-clear="${key}" title="${T('ui_layout_label_clear')}">×</span>` : ''}</span>`
   $('q').classList.toggle('hint', !species && !state[K.country] && !state[K.unit])
-  $('chips').innerHTML = (species ? chip(species, K.species, T('ui_layout_label_species')) : '') + (state[K.country] ? chip(T(state[K.country]), K.country, T('ui_layout_label_country')) : '') + (state[K.unit] ? chip(state[K.unit], K.unit, T('ui_layout_label_unit')) : '')
+  $('chips').innerHTML = (species ? chip(species, K.species) : '') + (state[K.country] ? chip(T(state[K.country]), K.country) : '') + (state[K.unit] ? chip(state[K.unit], K.unit) : ''); Info.init($('chips'))   // each badge opens the window of its descriptor
   for (const x of $('chips').querySelectorAll('.x')) x.addEventListener('click', () => { state[x.dataset.clear] = null; if (x.dataset.clear === K.country) state[K.unit] = null; refill(); send() })   // clearing the species keeps the country and the unit: they stand on their own now
-  const nf = sel.filter(flag).length; $('info').textContent = `${sel.length} ${T('ui_layout_label_unit').toLowerCase()}s · ${sel.filter((u) => u['gcu_loc_coordinates-restriction']).length} ${T('ui_layout_label_restricted')}${nf ? ` · ⚠ ${nf}` : ''} · ● ${T('ui_layout_map_label_presence')} · ▦ ${T('ui_layout_scatterplot')}`; $('info').title = `⚠ = ${T('ui_layout_label_flagged')} (${Flag.rule(state)})`
+  // three counts, each a label with its own dark hover: the units matching the search, the restricted ones among them, the flagged ones (with the thresholds in use)
+  const nf = sel.filter(flag).length, count = (id, text, hover) => { $(id).textContent = text; $(id).title = hover }
+  count('nUnits', `${sel.length} ${known(NEW.units) ? T(NEW.units) : T('ui_layout_label_unit').toLowerCase() + 's'}`, known(NEW.units) ? Dict.def(NEW.units) : '')
+  count('nRestricted', `${sel.filter((u) => u['gcu_loc_coordinates-restriction']).length} ${T(known(NEW.restricted) ? NEW.restricted : 'ui_layout_label_restricted')}`, known(NEW.restricted) ? Dict.def(NEW.restricted) : '')
+  count('nFlagged', `⚠ ${nf}`, `${known(NEW.flagged) ? Dict.def(NEW.flagged) : T('ui_layout_label_flagged')} (${Flag.rule(state)})`); $('nFlagged').hidden = !nf
 }
 /** suggestions for what is typed: species (name), countries (name or code), units (number), each group capped */
 function suggest(q) {
@@ -90,7 +100,7 @@ function suggest(q) {
   const countries = cat.countries.filter((c) => c.code.toLowerCase().startsWith(s) || T(c[K.country]).toLowerCase().includes(s)).slice(0, 6)
   const units = ix.filter((u) => u.gcu_id_number.toLowerCase().startsWith(s) && match(u, country, state[K.species])).slice(0, 8)
   const item = (kind, value, text, meta) => `<div class="item" data-kind="${kind}" data-value="${value}"><span>${text}</span><span class="meta">${meta}</span></div>`
-  box.innerHTML = (species.length ? `<div class="head">${T('ui_layout_label_species')}</div>` + species.map(([n, c]) => item('species', n, `${n}${flagsOf(n)?.atlas_rpp ? ' ●' : ''}${flagsOf(n)?.scatterplot ? ' ▦' : ''}`, `${c} ${T('ui_layout_label_unit').toLowerCase()}s`)).join('') : '')
+  box.innerHTML = (species.length ? `<div class="head">${T(K.species)}</div>` + species.map(([n, c]) => item('species', n, `${n}${flagsOf(n)?.atlas_rpp ? ' ●' : ''}${flagsOf(n)?.scatterplot ? ' ▦' : ''}`, `${c} ${T('ui_layout_label_unit').toLowerCase()}s`)).join('') : '')
     + (countries.length ? `<div class="head">${T('ui_layout_label_country')}</div>` + countries.map((c) => item('country', c[K.country], T(c[K.country]), `${c.code} · ${c.units}`)).join('') : '')
     + (units.length ? `<div class="head">${T('ui_layout_label_unit')}</div>` + units.map((u) => item('unit', u.gcu_id_number, u.gcu_id_number + (u['gcu_loc_coordinates-restriction'] ? ` (${T('ui_layout_label_restricted')})` : ''), `${u.species_list.slice(0, 2).join(', ')}${u.species_list.length > 2 ? ', …' : ''}${flag(u) ? ' ⚠' : ''}`)).join('') : '')
   box.classList.toggle('open', box.innerHTML !== '')
@@ -136,8 +146,9 @@ Promise.all([Svc.catalogue(), Dict.defaults()]).then(async ([c, defaults]) => {
   const max = (await Svc.health().catch(() => null))?.configuration?.maxLevel, lv = OPT[K.level]
   if (lv.includes(max)) { OPT[K.level] = lv.slice(0, lv.indexOf(max) + 1); if (!OPT[K.level].includes(state[K.level])) state[K.level] = max; if (max === lv[0]) document.querySelector(`[data-key="${K.level}"]`).closest('label').style.display = 'none' }
   ix = await Svc.unitsIndex(state[K.level])
-  await Dict.load([...Object.values(K), ...Object.values(OPT).flat(), ...c.countries.map((x) => x[K.country]), 'ui_layout', 'ui_layout_scatterplot', 'ui_layout_scatterplot_label_map-selection', 'gcu_loc_coordinates-restriction', 'ui_layout_label_species', 'ui_layout_label_country', 'ui_layout_label_unit', 'ui_layout_label_clear', 'ui_layout_label_restricted', 'ui_layout_label_flagged', 'ui_layout_map_label_presence'])
-  await Dict.load(Flag.TERMS); await Dict.labels(); Flag.bind(() => state, () => { refill(); send() }); Info.init()
+  await Dict.load([...Object.values(K), ...Object.values(OPT).flat(), ...c.countries.map((x) => x[K.country]), 'ui_layout', 'ui_layout_scatterplot', 'ui_layout_scatterplot_label_map-selection', 'gcu_loc_coordinates-restriction', 'ui_layout_label_country', 'ui_layout_label_unit', 'ui_layout_label_clear', 'ui_layout_label_restricted', 'ui_layout_label_flagged', ...Object.values(NEW)])
+  if (known(NEW.mapClear)) $('clear').dataset.term = NEW.mapClear   // the button that removes what was drawn on the map has its own term
+  await Dict.load(Flag.TERMS); await Dict.labels(); Flag.bind(() => state, () => { refill(); send() }); Info.use(() => state); Info.init()
   for (const el of document.querySelectorAll('[data-key]')) {
     const k = el.dataset.key
     el.dataset.fieldDef = Dict.def(k)
@@ -147,8 +158,11 @@ Promise.all([Svc.catalogue(), Dict.defaults()]).then(async ([c, defaults]) => {
   $('selClear').addEventListener('click', () => { state[K.selection] = []; $('selCount').textContent = 0; send([K.selection]) })
   refill(); stackedFlag(); matchMedia('(max-aspect-ratio: 5/4)').addEventListener('change', stackedFlag)
   // the search box: type a species, a country or a unit number; Enter takes the highlighted suggestion, Escape closes
-  const q$ = $('q'); q$.placeholder = `${Dict.title('ui_layout_label_species')} · ${Dict.title('ui_layout_label_country')} · ${Dict.title('ui_layout_label_unit')}`; q$.title = Dict.def('ui_layout_label_search')
-  q$.addEventListener('input', () => suggest(q$.value))
+  // the box has its own term: the title is the placeholder, the window shows while the box is empty (it would cover the suggestions)
+  const q$ = $('q')
+  if (known(NEW.input)) { q$.placeholder = Dict.title(NEW.input); q$.dataset.info = NEW.input; q$._quiet = () => q$.value !== '' || $('suggest').classList.contains('open'); Info.init($('bar')) }
+  else { q$.placeholder = `${Dict.title(K.species)} · ${Dict.title('ui_layout_label_country')} · ${Dict.title('ui_layout_label_unit')}`; q$.title = Dict.def('ui_layout_label_search') }
+  q$.addEventListener('input', () => { Pop.hide(); suggest(q$.value) })
   q$.addEventListener('focus', () => suggest(q$.value)); q$.addEventListener('blur', () => setTimeout(() => $('suggest').classList.remove('open'), 150))
   q$.addEventListener('keydown', (e) => {
     const items = [...$('suggest').querySelectorAll('.item')], i = items.findIndex((x) => x.classList.contains('active'))
@@ -181,7 +195,10 @@ window.addEventListener('message', (e) => {
     $('clearGroup').style.display = d[K.sel] ? '' : 'none'
   }
   // the climate source belongs to the scatterplot; the flag is read on it here and on the map
-  if (DS in d && e.source === scatterW()) { state[DS] = d[DS]; refill(); mapW().postMessage({ type: 'state', [DS]: d[DS] }, '*') }
+  if (DS in d && e.source === scatterW()) {
+    state[DS] = d[DS]; for (const k of CLIMATE) if (k in d) state[k] = d[k]   // scenario and period too: the warnings of the bar are read on the scatterplot's climate (never sent on to the map, which has its own period)
+    refill(); mapW().postMessage({ type: 'state', [DS]: d[DS] }, '*'); Info.refresh()
+  }
   // the units selected by option-click, on either pane, are drawn on both; a unit clicked on the map is chosen as in the search box
   if (K.selection in d) { state[K.selection] = d[K.selection] ?? []; $('selCount').textContent = state[K.selection].length; (e.source === mapW() ? scatterW() : mapW()).postMessage({ type: 'state', [K.selection]: state[K.selection] }, '*') }
   if (K.unit in d && (e.source === mapW() || e.source === scatterW()) && (d[K.unit] ?? null) !== (state[K.unit] ?? null)) { state[K.unit] = d[K.unit] ?? null; refill(); send([K.unit]) }

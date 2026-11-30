@@ -45,15 +45,15 @@
     <label><input type="checkbox" data-key="ui_layout_map_layer_units"> <span data-term="ui_layout_map_layer_units"></span> <input type="range" data-key="ui_layout_map_layer_units_opacity" min="0" max="100"></label>
   </span>
 </div>
-<div class="toolbar secondary host" id="search">
+<div class="toolbar secondary host" id="search" data-std>
   <span class="group"><span class="cap" data-term="ui_layout_label_unit"></span>
-    <label><span data-term="ui_layout_label_species"></span> <select data-key="species"></select></label>
+    <label><span data-term="species"></span> <select data-key="species"></select></label>
     <label><span data-term="ui_layout_label_country"></span> <select data-key="gcu_id_country"></select></label>
     <label><span data-term="ui_layout_label_unit"></span> <select data-key="gcu_id_number"></select></label>
     <span id="searchInfo" class="hints"></span>
   </span>
-  <span class="group"><span class="cap" data-term="ui_layout_label_coordinates-privacy"></span>
-    <label><span data-term="ui_layout_label_flag-climate"></span></label><label><span data-term="gcu_loc_climate_flag_distance"></span> &gt; <select data-flag="gcu_loc_climate_flag_distance"></select></label><label><span data-term="gcu_loc_climate_flag_temperature"></span> &gt; <select data-flag="gcu_loc_climate_flag_temperature"></select></label><label><span data-term="gcu_loc_climate_flag_precipitation"></span> &gt; <select data-flag="gcu_loc_climate_flag_precipitation"></select></label><label><input type="checkbox" data-flag-lines checked> <span data-term="ui_layout_units_flag-lines"></span></label>
+  <span class="group"><span class="cap" data-term="ui_layout_label_flag-climate"></span>
+    <label><span data-term="gcu_loc_climate_flag_distance"></span> &gt; <select data-flag="gcu_loc_climate_flag_distance"></select></label><label><span data-term="gcu_loc_climate_flag_temperature"></span> &gt; <select data-flag="gcu_loc_climate_flag_temperature"></select></label><label><span data-term="gcu_loc_climate_flag_precipitation"></span> &gt; <select data-flag="gcu_loc_climate_flag_precipitation"></select></label><label><input type="checkbox" data-flag-lines checked> <span data-term="ui_layout_units_flag-lines"></span></label>
   </span>
 </div>
 <div id="map"><div id="tip" class="tip"></div></div>
@@ -250,6 +250,20 @@ function bindControls() {
 }
 function syncControls() { Flag.sync(state); for (const el of document.querySelectorAll('[data-key]')) { const v = state[el.dataset.key]; if (el.type === 'checkbox') el.checked = !!v; else if (v != null) el.value = v }; $('t4scenario').value = state[K.scenario]; $('t4period').value = state[K.period] }
 // ---- map → scatterplot: the drawn geometry (WGS84 GeoJSON) goes to the parent page as ui_layout_map_selection
+// The map in a tab or window of its own (opened by the joint page): when the page that opened it is closed, this window
+// becomes the joint page, with the species, country and unit it was showing, so the two panes are together again
+// (Milko, 2026-11-30). A reload of that page is not a close: the opener is still there.
+if (window.opener && window.parent === window) {
+  const reunite = setInterval(() => {
+    let gone = false; try { gone = !window.opener || window.opener.closed } catch { gone = true }
+    if (!gone) return
+    clearInterval(reunite)
+    const q0 = new URLSearchParams(location.search), q1 = new URLSearchParams()
+    for (const k of ['lang', 'dict', 'api', 'dictsite']) if (q0.get(k)) q1.set(k, q0.get(k)); if (q0.has('debug')) q1.set('debug', '')
+    for (const k of [K.species, K.country, K.unit]) if (state && state[k]) q1.set(k, state[k])
+    location.replace(`linked.html${[...q1].length ? '?' + q1.toString().replace(/debug=(&|$)/, 'debug$1') : ''}`)
+  }, 700)
+}
 const post = (partial) => { const msg = { type: 'state', ...partial }; if (window.parent !== window) window.parent.postMessage(msg, '*'); if (window.opener) window.opener.postMessage(msg, '*') }
 const wgs = new ol.format.GeoJSON({ dataProjection: 'EPSG:4326', featureProjection: 'EPSG:3035' })
 let drawInt = null
@@ -317,7 +331,7 @@ window.addEventListener('message', async (e) => {
   if (K.selection in p) { units.changed(); picked.changed() }
   syncControls(); applyLayers()
   if (Flag.LINES in p) linkSync()
-  if (Flag.DS in p) { units.changed(); refill() }   // the climate source the flag is read on, reported by the scatterplot through the host
+  if (Flag.DS in p) { units.changed(); refill(); Info.refresh() }   // the climate source the flag is read on, reported by the scatterplot through the host
   if (levelChanged) ix = await Svc.unitsIndex(state[K.level])
   if (speciesChanged || levelChanged) await showSpeciesLayers(state[K.species])
   else if (countryChanged && String(state[K.level]).endsWith('_manage')) await loadUnits(state[K.species])   // the manager's country decides which restricted units get a point
@@ -338,8 +352,9 @@ Promise.all([Svc.catalogue(), Dict.defaults()]).then(async ([c, defaults]) => {
   if (q.get('embedded')) document.body.classList.add('embedded')
   if (q.get('settings')) document.body.classList.add('settings')   // the drawing settings open at load (dev and presets)
   ix = await Svc.unitsIndex(state[K.level])
-  await Dict.load([...Object.values(K), ...Object.values(LAYER), ...Object.values(LAYER).map((l) => l + '_opacity'), ...Object.values(OPT).flat(), ...Object.values(LBL), 'ui_layout_map_label_hints', ...c.countries.map((x) => x[K.country]), ...c.climates.filter((k) => k.src === 'eutrees4f').flatMap((k) => [k[K.period], k[K.scenario]]), 'ui_layout_map', 'ui_layout_map_layer', 'ui_layout_label_unit', 'ui_layout_label_flagged', 'ui_layout_label_clear', 'ui_layout_label_species', 'ui_layout_label_country', 'ui_layout_label_reset', 'latitude', 'longitude', DIST, ELEV, ...Flag.TERMS])
-  await Dict.labels(); Pop.shortLabels(); bindControls(); Flag.bind(() => state, (k) => { if (k === Flag.LINES) linkSync(); refill(); units.changed(); remember() }); syncControls(); applyLayers(); Info.init()
+  await Dict.load([...Object.values(K), ...Object.values(LAYER), ...Object.values(LAYER).map((l) => l + '_opacity'), ...Object.values(OPT).flat(), ...Object.values(LBL), 'ui_layout_map_label_hints', ...c.countries.map((x) => x[K.country]), ...c.climates.filter((k) => k.src === 'eutrees4f').flatMap((k) => [k[K.period], k[K.scenario]]), 'ui_layout_map', 'ui_layout_map_layer', 'ui_layout_label_unit', 'ui_layout_label_flagged', 'ui_layout_label_clear', 'ui_layout_label_country', 'ui_layout_label_reset', 'latitude', 'longitude', DIST, ELEV, ...Flag.TERMS])
+  await Dict.load(['ui_layout_map_label_clear', 'ui_layout_input_search']); if (Dict.terms.get('ui_layout_map_label_clear')) $('drawClear').dataset.term = 'ui_layout_map_label_clear'   // asked for on 2026-11-30: used once the dictionary knows them
+  await Dict.labels(); Pop.shortLabels(); bindControls(); Flag.bind(() => state, (k) => { if (k === Flag.LINES) linkSync(); refill(); units.changed(); remember() }); syncControls(); applyLayers(); Info.use(() => state); Info.init()
   await showSpeciesLayers(state[K.species])
   $('drawClear').addEventListener('click', () => { drawn.getSource().clear(); state[K.sel] = null; post({ [K.sel]: null }) })
   for (const el of document.querySelectorAll('.legend .tog')) { el.addEventListener('click', () => { if (el.classList.contains('na')) return; state[el.dataset.toggle] = !state[el.dataset.toggle]; syncControls(); applyLayers() }) }   // without a species its layers do not exist: their chips are not switches, and keep their setting for when one is chosen
