@@ -155,3 +155,13 @@ answered **502 after 48 s**; the server answered `/health` again within seconds 
 document afterwards, so the computation probably finished behind the proxy. Stopped there, nothing else
 requested. Same behaviour as on 2026-11-11: the cause must be read in the server's log (§5) before the
 other 79 combinations are tried.
+
+## 8. Update of 2026-12-01
+
+Milko has access to the server again and asked for the service and the collections to be brought up to date. Done from the laptop over HTTPS, as before.
+
+- **Compared with the laptop first**, by a hash of every document (`_rev` and `_id` left out; `ScatterOccurrences` and `ScatterCells` on a sample of 3,000 keys): `ScatterSpecies`, `ScatterMaps`, `PanesSuitability` and `ScatterOccurrences` were identical; **every `ScatterUnits` document differed** (the area climate, its minimum and maximum, the reference point's elevation, loaded on the laptop on 2026-11-24 and 25) and **`ScatterCells` was empty**.
+- **`ScatterUnits` replaced** (3,669 documents, `onDuplicate=replace`, 0 errors) and **`ScatterCells` loaded** (251,234 documents, 0 errors); afterwards both compare equal to the laptop's. The server accepts `Content-Encoding: gzip` on the import API: 16 MB of JSON per request, compressed, loads 5,000 cells in about 6 s, against 30 s for 6 MB sent uncompressed. A cursor on the laptop must not be kept open across slow uploads (it expires after 30 s without a read): fetch the documents by lists of keys.
+- **Service upgraded in place** (`PATCH`, `teardown=false&setup=true`) to `42dca6a`, checksum `8b6df262`, the laptop's; the configuration was kept (`maxLevel` public). `/catalogue` equals the laptop's except the levels; `/units/index` lists 3,329 units; `/units/geo` asked at the manage level returns 3,329 features with `climate_excess`, none restricted.
+- **The base layer still drops the server.** One request (EU-Trees4F 1961–1990, annual temperature × precipitation) at 19:27:58 UTC was answered **502 after 18.7 s**; `/health` answered 200 again at 19:28:28 and `PanesCache` held one document, so the computation finished and the process fell afterwards or while answering. Nothing else was requested. The cause is still to be read in the server's log (§5, the same commands with `--since "2026-12-01 19:25"`).
+- **Still no static host**: `https://work.eufgis.org/` passes only the database's paths (`/examples/`, `/maps/` answer 404), so the pages and the map files cannot be served from that server yet. The pages on another host work against it with `?api=` and `?dict=` (§6.2).
