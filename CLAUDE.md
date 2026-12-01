@@ -254,5 +254,5 @@ Outcome: a set of examples to choose from, the chosen libraries, and the technic
   maps), `setup.js` (collections and indexes), `work/` (JSONL work files, ignored), `maps/` (rasters,
   ignored). Python (`.venv`, rasterio / pyproj / shapely) does raster sampling and reprojection; Node
   does keys, validation and loading, as in the ingestion repository.
-- **Interface work starts from the shared guidelines** (`../shared/Terms and User Interface/Guidelines - terms for the user interface.md`, since 2026-11-20): read them first, follow their workflow for term requests, and amend them with a changelog line when a round adds or changes a rule.
+- **Interface work starts from the shared guidelines** (`../shared/Terms and User Interface/Guidelines - terms for the user interface.md`, since 2026-11-20): read them first, follow their workflow for term requests, and amend them with a changelog line when a round adds or changes a rule. The shared folder is a git repository since 2026-12-01 (`skofic/metadata-shared`, private because `deployments.md` describes the servers): **commit and push there in the same round as any change to it**, naming this repository in the message.
 - Commit messages follow the conventional-commits style used in the sibling repositories.
