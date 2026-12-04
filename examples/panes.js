@@ -92,10 +92,20 @@ window.Info = (() => {
   // identifier, the term's title stands for it. Titles not fetched yet are fetched and the card is drawn again.
   let want = new Set()
   const linkText = (txt, g) => { const bare = txt.replace(/^`|`$/g, ''); if (bare !== g) return txt; if (Dict.terms.has(g)) return Dict.terms.get(g) ? esc(Dict.title(g)) : txt; want.add(g); return '…' }
-  /** the dictionary's Markdown, as far as its texts use it: paragraphs, bold, italics, code, links (a `gid.md` link is a term page, a `dataset:CODE` link a dataset page) */
-  const md = (t) => esc(t).split(/\n{2,}/).map((p) => '<p>' + p
+  /** the dictionary's Markdown, as far as its texts use it: paragraphs, lists ("- "), two-column tables (the first column
+   *  in the style of a label), bold, italics, code, links (a `gid.md` link is a term page, a `dataset:CODE` link a dataset page) */
+  const inline = (p) => p
     .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (m, txt, url) => { if (/^https?:/.test(url)) return `<a ${OUT} href="${url}">${txt}</a>`; if (url.startsWith('dataset:')) return `<a ${TERM} href="${dataset(url.slice(8))}">${txt}</a>`; const g = url.replace(/\.md$/, ''); return `<a ${TERM} href="${href(g)}">${linkText(txt, g)}</a>` })
-    .replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/\*([^*]+)\*/g, '<i>$1</i>').replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\n/g, ' ') + '</p>').join('')
+    .replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/\*([^*]+)\*/g, '<i>$1</i>').replace(/`([^`]+)`/g, '<code>$1</code>')
+  const cells = (l) => l.trim().replace(/^\||\|$/g, '').split('|').map((c) => inline(c.trim()))
+  function mdBlock(p) {
+    const ls = p.split('\n').filter((l) => l.trim())
+    if (ls.length >= 2 && /^\s*\|.*\|\s*$/.test(ls[0]) && /^\s*\|[\s:|-]+\|\s*$/.test(ls[1]))
+      return `<table class="tbl"><thead><tr>${cells(ls[0]).map((c) => `<th>${c}</th>`).join('')}</tr></thead><tbody>${ls.slice(2).map((l) => `<tr>${cells(l).map((c, i) => (i ? `<td>${c}</td>` : `<td class="k">${c}</td>`)).join('')}</tr>`).join('')}</tbody></table>`
+    if (ls.length && ls.every((l) => /^\s*- /.test(l))) return `<ul>${ls.map((l) => `<li>${inline(l.replace(/^\s*- /, ''))}</li>`).join('')}</ul>`
+    return '<p>' + inline(p).replace(/\n/g, ' ') + '</p>'
+  }
+  const md = (t) => esc(t).split(/\n{2,}/).map(mdBlock).join('')
   const has = (g, f) => !!(g && Dict.info(g, f))
   // CONDITIONAL WARNINGS (2026-11-30, design notes/2026-11-30-metadata-store-conditional-terms-design.md). A term lists
   // warning terms in `_prop.ui_layout_issues`; a warning term carries `_prop._when` (active only when the condition holds)
@@ -168,10 +178,10 @@ window.Info = (() => {
   const build = (target, fn) => { want = new Set(); const html = fn(); if (want.size) { const gs = [...want]; Dict.load(gs).then(() => Pop.again(target)) } return html }
   let targets = []
   async function init(root = document) {
-    const els = [...root.querySelectorAll('[data-term], [data-info]')].filter((e) => !e._info)
+    const els = [...root.querySelectorAll('[data-term], [data-info]')].filter((e) => !e._info), hostOf = (e) => (e.dataset.host || '').split(' ').filter(Boolean)   // data-host: terms whose warnings the element shows without speaking for them (Draw hosts the map selection's)
     for (const e of els) e._info = true   // claimed before the first wait: a second call while this one loads must not bind the same elements again
-    await Dict.load([...SECT, '_references', ...els.flatMap((e) => (e.dataset.info || '').split(' '))])
-    await Dict.load(els.flatMap((e) => [e.dataset.term, ...(e.dataset.info || '').split(' ')].filter(Boolean).flatMap(listed)))   // the warning terms the hosts list
+    await Dict.load([...SECT, '_references', ...els.flatMap((e) => [...(e.dataset.info || '').split(' '), ...hostOf(e)])])
+    await Dict.load(els.flatMap((e) => [e.dataset.term, ...(e.dataset.info || '').split(' '), ...hostOf(e)].filter(Boolean).flatMap(listed)))   // the warning terms the hosts list
     for (const e of els) {
       // a label inside an element that speaks for other terms (a legend label inside its switch) has no hover of its own
       if (e.parentElement && e.parentElement.closest('[data-info]')) { e.removeAttribute('title'); continue }
@@ -185,7 +195,9 @@ window.Info = (() => {
           const gs = gs0.filter((x) => has(x, '_description') || (force && has(x, '_definition'))); if (!gs.length) return null
           e.removeAttribute('title'); return gs.map(part3).join('')
         }))
-        targets.push({ e, gs: gs0, sel: null, mark: null, selMark: null, std: true }); continue
+        // an element named by data-info alone (a mark, a button) whose term has a definition only: the dark hover
+        if (!e.dataset.term && !force && !gs0.some((x) => has(x, '_description')) && !e.title) e.title = Dict.def(gs0[0]) || ''
+        targets.push({ e, gs: [...gs0, ...hostOf(e)], sel: null, mark: null, selMark: null, std: true }); continue
       }
       Pop.card(e, () => build(e, () => {
         const gs = [...new Set([...gs0, ...chosen(sel)])].filter(rich), extra = e._extra ? e._extra() : '', opts = options(sel)
@@ -196,7 +208,7 @@ window.Info = (() => {
         const field = gs0.filter((x) => rich(x) || ((opts || extra) && has(x, '_definition'))).map((x) => part(x)).join(''), rest = gs.filter((x) => !gs0.includes(x) && !(opts && sel && x === sel.value)).map((x) => part(x)).join('')
         return field + opts + rest + extra
       }))
-      targets.push({ e, gs: gs0, sel, mark: null, selMark: null })
+      targets.push({ e, gs: [...gs0, ...hostOf(e)], sel, mark: null, selMark: null })
     }
     for (const sel of root.querySelectorAll('[data-std] select[data-key], [data-std] select[data-flag]')) {
       if (sel._std) continue; sel._std = true
@@ -243,7 +255,14 @@ window.Info = (() => {
       done()
     }, 60) })
   }
-  return { init, refresh, records, use, SITE, href }
+  /** a mark (the "?" of a pane) that opens the standard window of a term; the mark keeps its own click-to-pin behaviour */
+  function mark(el, g) { el._card = () => build(el, () => (Dict.terms.get(g) ? part3(g) : null)); Pop.bind(el) }
+  /** THE INFORMATION TABLE (Milko, 2026-12-04): the content of an "i" window as rows of label and value. `heading` is
+   *  HTML shown above the table; a row is { term, html } — the label is the term's title (its definition as the dark
+   *  hover), the value is HTML — or { html } alone for a row that reads as a sentence across both columns. */
+  const table = (heading, rows) => `<div class="term">${heading || ''}<table class="tbl">${rows.filter(Boolean).map((r) => (r.term
+    ? `<tr><td class="k" title="${esc(Dict.def(r.term))}">${esc(Dict.title(r.term))}</td><td>${r.html}</td></tr>` : `<tr><td colspan="2">${r.html}</td></tr>`)).join('')}</table></div>`
+  return { init, refresh, records, use, mark, table, esc, SITE, href }
 })()
 
 /* Wait: the activity monitor. service.js reports its pending requests here; the page's body gets the "busy" class while

@@ -61,6 +61,11 @@ window.Dict = (() => {
     await load(els.map((e) => e.dataset.term))
     for (const e of els) label(e, e.dataset.term)
   }
+  /** the elements of an enumeration, in the dictionary's order (GET /enum/<root>): what a popup bound to that
+   *  descriptor offers, so that adding an element to the vocabulary adds an option; the terms are cached. [] when unreachable */
+  async function enumeration(root) {
+    try { const r = await fetch(`${BASE}/enum/${encodeURIComponent(root)}`).then((x) => x.json()); const ts = (r.rows ?? []).map((x) => x.term).filter(Boolean); for (const t of ts) terms.set(t._code._gid, t); return ts.map((t) => t._code._gid) } catch { return [] }
+  }
   /** the dictionary's defaults for the pane state (ui_layout_state, every constant filled), {} when unreachable */
   async function defaults() {
     try { const r = await post('/validate/document', { descriptor: 'ui_layout_state', document: {}, compute: true }); return r.document ?? {} } catch { return {} }
@@ -68,5 +73,5 @@ window.Dict = (() => {
   /** validate a (partial) state against ui_layout_state; returns { ok, errors, warnings } */
   const validate = (doc) => post('/validate/document', { descriptor: 'ui_layout_state', document: doc }).catch((e) => ({ ok: null, errors: [{ message: e.message }], warnings: [] }))
 
-  return { BASE, LANG, load, title, def, desc, info, plain, aid, unit, last, label, options, hover, labels, defaults, validate, terms }
+  return { BASE, LANG, load, title, def, desc, info, plain, aid, unit, last, label, options, hover, labels, defaults, validate, enumeration, terms }
 })()

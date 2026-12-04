@@ -28,7 +28,7 @@
      the units and species come from the panes' Foxx service. -->
 <div id="bar" class="toolbar bar" data-std>
   <span class="group"><span class="cap" data-term="ui_layout_label_search"></span>
-    <span class="search"><input id="q" type="search" autocomplete="off" spellcheck="false"><div id="suggest" class="suggest"></div></span>
+    <span class="search"><input id="q" type="search" autocomplete="off" spellcheck="false"><button id="browse" class="browse" type="button" data-info="ui_layout_input_search_browse">▾</button><div id="suggest" class="suggest"></div><div id="list" class="suggest list"></div></span>
     <span id="chips"></span>
     <span id="counts" class="hints"><span id="nUnits"></span><span id="nRestricted"></span><span id="nFlagged" hidden></span></span><span id="info" class="hints"></span><span class="wait">⏳</span>
   </span>
@@ -72,6 +72,7 @@ const CLIMATE = ['env_climate_scenario', 'env_climate_period']
 const DS = Flag.DS   // the flag's climate criteria are read on the scatterplot's climate source, which that pane reports
 const last = Dict.last
 // terms asked for on 2026-11-30 (common section review): used when the dictionary knows them, the earlier ones until then
+const BROWSE = 'ui_layout_input_search_browse', PRESENCE = 'ui_layout_input_search_presence-only'
 const NEW = { input: 'ui_layout_input_search', units: 'ui_layout_label_units-count', restricted: 'ui_layout_label_restricted-count', flagged: 'ui_layout_label_flagged-count', mapClear: 'ui_layout_map_label_clear' }
 const known = (g) => !!Dict.terms.get(g)
 let state = {}, cat, ix = [], popup = null
@@ -113,6 +114,22 @@ function suggest(q) {
   for (const el of box.querySelectorAll('.item')) el.addEventListener('mousedown', (e) => { e.preventDefault(); pick(el.dataset.kind, el.dataset.value) })
   box.querySelector('.item')?.classList.add('active')
 }
+/** the list of every species, grouped by genus, behind the button of the search box (or the down arrow in the empty box):
+ *  for whoever does not know which genera exist (Milko, 2026-12-04). A switch keeps the species with a presence map. */
+let presenceOnly = false
+function browse(open) {
+  const box = $('list'), T = Dict.title; $('browse').classList.toggle('on', open); box.classList.toggle('open', open)
+  if (!open) return
+  $('suggest').classList.remove('open'); Pop.hide()
+  const was = new Set([...box.querySelectorAll('details[open]')].map((d) => d.dataset.genus)), genera = new Map()
+  const all = cat.species.filter((x) => !presenceOnly || x.atlas_rpp)
+  for (const x of all) { const g = x.species.split(' ')[0]; if (!genera.has(g)) genera.set(g, []); genera.get(g).push(x) }
+  const item = (x) => `<div class="item" data-value="${x.species}"><span>${x.species}${x.atlas_rpp ? ' ●' : ''}${x.scatterplot ? ' ▦' : ''}</span><span class="meta">${x.units ?? 0} ${known(NEW.units) ? T(NEW.units) : ''}</span></div>`
+  box.innerHTML = `<div class="top"><label title="${Dict.def(PRESENCE)}"><input type="checkbox" id="presOnly"${presenceOnly ? ' checked' : ''}> ${T(PRESENCE)}</label><span class="meta">${all.length} ${T(K.species).toLowerCase()}</span></div>`
+    + [...genera].map(([g, xs]) => `<details data-genus="${g}"${was.has(g) ? ' open' : ''}><summary><span>${g}</span><span class="meta">${xs.length}</span></summary>${xs.map(item).join('')}</details>`).join('')
+  $('presOnly').addEventListener('change', (e) => { presenceOnly = e.target.checked; browse(true) })
+  for (const el of box.querySelectorAll('.item')) el.addEventListener('click', () => { browse(false); pick('species', el.dataset.value) })
+}
 function pick(kind, value) {
   if (kind === 'species') { state[K.species] = value; state[K.country] = null; state[K.unit] = null }
   else if (kind === 'country') { state[K.country] = value; state[K.unit] = null }
@@ -152,9 +169,9 @@ Promise.all([Svc.catalogue(), Dict.defaults()]).then(async ([c, defaults]) => {
   const max = (await Svc.health().catch(() => null))?.configuration?.maxLevel, lv = OPT[K.level]
   if (lv.includes(max)) { OPT[K.level] = lv.slice(0, lv.indexOf(max) + 1); if (!OPT[K.level].includes(state[K.level])) state[K.level] = max; if (max === lv[0]) fixedLevel(max) }
   ix = await Svc.unitsIndex(state[K.level])
-  await Dict.load([...Object.values(K), ...Object.values(OPT).flat(), ...c.countries.map((x) => x[K.country]), 'ui_layout', 'ui_layout_scatterplot', 'ui_layout_scatterplot_label_map-selection', 'gcu_loc_coordinates-restriction', 'ui_layout_label_country', 'ui_layout_label_unit', 'ui_layout_label_clear', 'ui_layout_label_restricted', 'ui_layout_label_flagged', ...Object.values(NEW)])
+  await Dict.load([...Object.values(K), ...Object.values(OPT).flat(), ...c.countries.map((x) => x[K.country]), 'ui_layout', 'ui_layout_scatterplot', 'ui_layout_scatterplot_label_map-selection', 'gcu_loc_coordinates-restriction', 'ui_layout_label_country', 'ui_layout_label_unit', 'ui_layout_label_clear', 'ui_layout_label_restricted', 'ui_layout_label_flagged', ...Object.values(NEW), BROWSE, PRESENCE])
   if (known(NEW.mapClear)) $('clear').dataset.term = NEW.mapClear   // the button that removes what was drawn on the map has its own term
-  await Dict.load(Flag.TERMS); await Dict.labels(); Flag.bind(() => state, () => { refill(); send() }); Info.use(() => state); Info.init()
+  await Dict.load(Flag.TERMS); await Dict.labels(); Flag.bind(() => state, () => { refill(); send() }); Info.use(() => ({ ...state, ...(cat.facts ?? {}) })); Info.init()   // the installation's facts beside the state: the conditions of the warnings may name them
   for (const el of document.querySelectorAll('[data-key]')) {
     const k = el.dataset.key
     el.dataset.fieldDef = Dict.def(k)
@@ -172,10 +189,16 @@ Promise.all([Svc.catalogue(), Dict.defaults()]).then(async ([c, defaults]) => {
   q$.addEventListener('focus', () => suggest(q$.value)); q$.addEventListener('blur', () => setTimeout(() => $('suggest').classList.remove('open'), 150))
   q$.addEventListener('keydown', (e) => {
     const items = [...$('suggest').querySelectorAll('.item')], i = items.findIndex((x) => x.classList.contains('active'))
-    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); items[i]?.classList.remove('active'); items[(i + (e.key === 'ArrowDown' ? 1 : items.length - 1)) % items.length]?.classList.add('active') }
+    if (e.key === 'ArrowDown' && q$.value === '' && !items.length) { e.preventDefault(); browse(true) }
+    else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); items[i]?.classList.remove('active'); items[(i + (e.key === 'ArrowDown' ? 1 : items.length - 1)) % items.length]?.classList.add('active') }
     else if (e.key === 'Enter' && items[i]) pick(items[i].dataset.kind, items[i].dataset.value)
-    else if (e.key === 'Escape') { $('suggest').classList.remove('open'); q$.blur() }
+    else if (e.key === 'Escape') { $('suggest').classList.remove('open'); browse(false); q$.blur() }
   })
+  q$.addEventListener('input', () => browse(false))
+  $('browse').addEventListener('click', (e) => { e.stopPropagation(); browse(!$('list').classList.contains('open')) })
+  $('list').addEventListener('click', (e) => e.stopPropagation()); document.addEventListener('click', () => browse(false))
+  window.addEventListener('blur', () => browse(false))   // a click inside a pane (an iframe) closes the list too
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') browse(false) })
   // ---- the divider: drag resizes the panes along the layout's axis, double-click resets
   $('divider').addEventListener('mousedown', (e) => {
     e.preventDefault(); panes.classList.add('dragging')

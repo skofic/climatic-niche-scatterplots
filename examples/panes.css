@@ -182,3 +182,39 @@ body.busy .wait { display: inline-block; animation: tilt 1.1s ease-in-out infini
 #counts > span { cursor: default }
 
 .toolbar .fixed { color: var(--ink, #2b2721); cursor: help; white-space: nowrap }   /* a value shown where a control would be, when the server allows no choice */
+
+/* tables in the reading windows: the dictionary's two-column tables (the interaction hints) and the information table of
+   the "i" mark — the label in the first column, in the style of a label, the value in the second (Milko, 2026-12-04) */
+.pop.card table.tbl { border-collapse: collapse; width: 100%; margin: 4px 0 2px }
+.pop.card table.tbl td, .pop.card table.tbl th { padding: 3px 0; vertical-align: baseline; text-align: left; border-top: 1px dotted #e3dccd }
+.pop.card table.tbl thead th { border-top: 0; font: 600 10px/1.4 system-ui, sans-serif; letter-spacing: .05em; text-transform: uppercase; color: #b9b2a3; padding-bottom: 2px }
+.pop.card table.tbl td.k, .pop.card table.tbl th:first-child { padding-right: 16px; white-space: nowrap }
+.pop.card table.tbl td.k { font: 600 11px/1.5 system-ui, sans-serif; letter-spacing: .03em; color: #7d766a; cursor: default }
+.pop.card table.tbl td.k a { color: inherit }
+.pop.card ul { margin: 0 0 6px; padding-left: 18px } .pop.card li { margin: 1px 0 }
+.pop.card .taxon { font: italic 600 17px/1.3 Georgia, "Iowan Old Style", serif; color: #2b2721; margin-bottom: 4px }   /* a scientific name keeps its letter case */
+.pop.card .ask { font: 600 10.5px/1.4 system-ui, sans-serif; letter-spacing: .04em; text-transform: uppercase; color: var(--faint); margin-bottom: 4px }   /* nothing chosen: the Search caption's style */
+.pop.card .pill { display: inline-block; margin: 0 5px 3px 0; padding: 0 8px; border: 1px solid #d9d2c3; border-radius: 10px; background: #fff; font: 12px/1.6 system-ui, sans-serif; white-space: nowrap }
+.pop.card .pill b { display: inline-block; font-weight: 400 } .pop.card .pill b::first-letter { text-transform: uppercase }   /* the capital is the style's, never the term's */
+.pop.card .pill i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 5px; vertical-align: -1px }
+.pop.card .sep { color: #b9b2a3; padding: 0 5px }
+
+/* the Hide layers mark of the map's legend row: a switch like the gear */
+.hide { display: inline-block; width: 17px; height: 17px; border-radius: 50%; border: 1.5px solid var(--accent); background: #eaf0fa; color: var(--accent); font-size: 12px; line-height: 14px; text-align: center; cursor: pointer; vertical-align: -1px; outline: none }
+.hide:hover { background: var(--accent); color: #fff } .hide.on { background: var(--accent); color: #fff }
+.legend.veiled .tog { opacity: .4 }   /* the layers are hidden: their entries wait, their settings kept */
+
+/* the species list behind the button of the search box: every species, grouped by genus */
+.search .browse { height: 24px; width: 24px; padding: 0; margin-left: -2px; border-radius: 12px; font-size: 14px; line-height: 22px; color: var(--muted) }
+.search .browse.on { background: var(--accent); border-color: var(--accent); color: #fff }
+.suggest.list { min-width: 400px; max-height: 70vh }
+.suggest.list .top { position: sticky; top: 0; z-index: 1; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 5px 10px; background: var(--bar); border-bottom: 1px solid var(--line) }
+.suggest.list .top label { display: inline-flex; align-items: center; gap: 4px; cursor: pointer }
+.suggest.list .top input { width: auto; height: auto; padding: 0; margin: 0 2px 0 0; border-radius: 2px } .suggest.list .top .meta { white-space: nowrap }
+.suggest.list .top .meta { color: var(--faint) }
+.suggest.list summary { padding: 4px 10px; cursor: pointer; display: flex; justify-content: space-between; gap: 12px; font-weight: 600; list-style: none }
+.suggest.list summary::-webkit-details-marker { display: none }
+.suggest.list summary::before { content: '▸'; color: var(--faint); margin-right: 6px; font-weight: 400 } .suggest.list details[open] > summary::before { content: '▾' }
+.suggest.list summary > span:first-of-type { flex: 1 } .suggest.list summary .meta { color: var(--faint); font-weight: 400 }
+.suggest.list summary:hover { background: #f1f4fa }
+.suggest.list details .item { padding-left: 28px }

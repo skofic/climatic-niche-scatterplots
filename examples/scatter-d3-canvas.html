@@ -52,6 +52,10 @@
     <label><span data-term="ui_layout_scatterplot_species_opacity"></span> <input type="range" data-key="ui_layout_scatterplot_species_opacity" min="0" max="100"></label>
     <label><input type="checkbox" data-key="ui_layout_scatterplot_species_envelope"> <span data-term="ui_layout_scatterplot_species_envelope"></span></label>
   </span>
+  <span class="group"><span class="cap" data-term="ui_layout_scatterplot_selection"></span>
+    <label><span data-term="ui_layout_scatterplot_selection_mode"></span> <select data-key="ui_layout_scatterplot_selection_mode"></select></label>
+    <label><span data-term="ui_layout_scatterplot_selection_opacity"></span> <input type="range" data-key="ui_layout_scatterplot_selection_opacity" min="0" max="100"></label>
+  </span>
   <span class="group"><span class="cap" data-term="ui_layout_scatterplot_units"></span>
     <label><span data-term="ui_layout_scatterplot_units_opacity"></span> <input type="range" data-key="ui_layout_scatterplot_units_opacity" min="0" max="100"></label>
     <label><input type="checkbox" data-key="ui_layout_scatterplot_layer_arrows"> <span data-term="ui_layout_scatterplot_layer_arrows"></span></label>
@@ -103,15 +107,17 @@ const K = {
   radius: 'ui_layout_scatterplot_layer_radius', arrows: 'ui_layout_scatterplot_layer_arrows', zoom: 'ui_layout_scatterplot_zoom',
   variant: 'ui_layout_scatterplot_view_classes_variant', position: 'ui_layout_scatterplot_view_classes_position', bin: 'ui_layout_scatterplot_view_classes_bin', binMin: 'ui_layout_scatterplot_view_classes_bin_min',
   mapSel: 'ui_layout_map_selection', cursor: 'ui_layout_scatterplot_cursor',
+  selMode: 'ui_layout_scatterplot_selection_mode', selOp: 'ui_layout_scatterplot_selection_opacity',
 }
 const E = (root, ...lids) => lids.map((l) => `${root}_${l}`)   // the elements of an enumeration, in display order
 // what this pane remembers between visits (browser storage): the climate, the pair, the views and every drawing setting — not the filter, the selections or the zoom
-const REMEMBER = [K.dataset, K.period, K.scenario, K.X, K.Y, K.view, K.variant, K.position, K.bin, K.binMin, K.baseMode, K.baseOp, K.basePos, K.speciesMode, K.speciesOp, K.envelope, K.unitsMode, K.unitsOp, K.radius, K.arrows, K.flagSet, K.flagD, K.flagT, K.flagP, Flag.LINES, K.cursor]
+const REMEMBER = [K.dataset, K.period, K.scenario, K.X, K.Y, K.view, K.variant, K.position, K.bin, K.binMin, K.baseMode, K.baseOp, K.basePos, K.speciesMode, K.speciesOp, K.envelope, K.selMode, K.selOp, K.unitsMode, K.unitsOp, K.radius, K.arrows, K.flagSet, K.flagD, K.flagT, K.flagP, Flag.LINES, K.cursor]
 const OPT = {
   [K.view]: E('ui_layout_scatterplot_view', 'layer', 'classes'),
   [K.baseMode]: E('ui_layout_scatterplot_base', 'point', 'hex', 'none'),
   [K.basePos]: E('ui_layout_scatterplot_base_position', 'present', 'future'),
   [K.speciesMode]: E('ui_layout_scatterplot_species', 'point', 'hex', 'none'),
+  [K.selMode]: E('ui_layout_scatterplot_selection', 'point', 'hex', 'none'),
   [K.unitsMode]: E('ui_layout_units', 'all', 'only', 'hide'),
   [K.level]: E('gcu_loc_coordinates-restriction', 'public', 'value', 'manage'),
   [K.variant]: E('ui_layout_scatterplot_view_classes_variant', 'potential', 'dispersal'),
@@ -121,7 +127,7 @@ const OPT = {
 const LEGEND = E('ui_layout_scatterplot_view_classes_legend', '0', '1', '2', '3')
 const LBL = { base: 'ui_layout_scatterplot_label_base', species: 'ui_layout_scatterplot_label_species', unitsPresent: 'ui_layout_scatterplot_label_units-present', unitsFuture: 'ui_layout_scatterplot_label_units-future', mapSel: 'ui_layout_scatterplot_label_map-selection', envPresent: 'ui_layout_scatterplot_label_envelope-present', binArrows: 'ui_layout_scatterplot_label_bin-arrows', projection: 'ui_layout_scatterplot_label_projection', restricted: 'ui_layout_label_restricted', flagged: 'ui_layout_label_flagged', refPoint: 'ui_layout_label_reference-point', area: 'ui_layout_label_area', areaLine: 'ui_layout_scatterplot_label_area-line', noData: 'ui_layout_label_no-data', unit: 'ui_layout_label_unit' }
 const DIST = 'gcu_loc_climate_distance', AREA = 'gcu_loc_climate_area', AMIN = AREA + '_min', AMAX = AREA + '_max', PELEV = 'gcu_loc_climate_elevation'   // the unit's area: mean, minimum and maximum of its climate; the flag is Flag (panes.js)
-const NUMERIC = new Set([K.flagT, K.flagP, K.binMin, K.radius, K.baseOp, K.speciesOp, K.unitsOp])
+const NUMERIC = new Set([K.flagT, K.flagP, K.binMin, K.radius, K.baseOp, K.speciesOp, K.unitsOp, K.selOp])
 let state = {}
 const last = Dict.last, is = (k, lid) => last(state[k]) === lid   // is(K.baseMode, 'hex')
 
@@ -223,26 +229,34 @@ async function refresh() {
   $('basePosCtl').style.display = !c.present && !classView() ? '' : 'none'
   classes = ''
   if (classView() && sp) { const r = await Svc.classes(sp, state, state[K.variant]); classes = r ? r.cells : '' }
-  const LAYER_TERM = { base: 'ui_layout_scatterplot_base', species: 'ui_layout_scatterplot_species', units: 'ui_layout_scatterplot_units' }   // a legend switch shows its layer's card
-  const T = Dict.title   // legend chips: a swatch and the term's title; the three layers' chips toggle the layer
-  const chip = (v, text, tog) => `<span${tog ? ` class="tog${layerOff(tog) ? ' off' : ''}${tog === 'species' && !sp ? ' na' : ''}" data-toggle="${tog}" data-info="${LAYER_TERM[tog]}"` : ''}><span class="sw" style="${v.startsWith('--') ? `background:var(${v})` : v}"></span>${text}</span>`
-  $('legend').innerHTML = (classView()
-    ? `${chip('--base', T(LBL.base), 'base')}${chip('--stable', T(LEGEND[1]))}${chip('--lost', T(LEGEND[2]))}${chip('--new', T(LEGEND[3]))}${chip('--unit', T(LBL.unitsPresent), 'units')}${chip('--future', T(LBL.unitsFuture))}${chip('--map', T(LBL.mapSel))}<span class="note">· ${T(LBL.binArrows)}</span>`
-    : `${chip('--base', T(LBL.base) + (c.present ? '' : ` (${T(state[K.basePos]).toLowerCase()})`), 'base')}${chip('--species', T(LBL.species) + (c.present ? '' : ` (${T(LBL.unitsPresent).split(',').pop().trim()})`), 'species')}${chip('--unit', T(LBL.unitsPresent), 'units')}${chip('--future', T(LBL.unitsFuture))}${chip('--map', T(LBL.mapSel))}${chip('border:1.5px dashed var(--flag);background:none;width:8px;height:8px', T(LBL.flagged))}${chip('background:var(--flag);width:14px;height:1.5px;border-radius:0', T(LBL.areaLine))}`)
-    + (c.present ? '' : `<span class="note">· ${T(LBL.projection)}: ${T(LBL.unitsFuture)}, ${T(LBL.mapSel)}</span>`)
-  for (const el of $('legend').querySelectorAll('.tog')) el.addEventListener('click', () => { if (el.classList.contains('na')) return; toggleLayer(el.dataset.toggle); remember() })
-  Info.init($('legend'))
+  buildLegend()
   fillClimate(); refill(); syncControls()
   if (state[K.mapSel]) await selectFromMap(state[K.mapSel], { quiet: true })
   draw()
 }
+// the map selection as a layer (Milko, 2026-12-04): a box or a polygon drawn on the map gives the surveyed cells inside it,
+// drawn like the species layer (points, hexagon density or hidden, with an opacity); a point stays a mark of its own
+const areaSel = () => !!state[K.mapSel] && state[K.mapSel].type !== 'Point'
+const LAYER_TERM = { base: 'ui_layout_scatterplot_base', species: 'ui_layout_scatterplot_species', units: 'ui_layout_scatterplot_units', selection: 'ui_layout_scatterplot_selection' }   // a legend switch shows its layer's card
+/** the legend chips: a swatch and the term's title; the layers' chips switch their layer, and wait (dimmed) for what they need: a species, a shape drawn on the map */
+function buildLegend() {
+  const c = cur(), sp = state[K.species], T = Dict.title, na = (tog) => (tog === 'species' && !sp) || (tog === 'selection' && !areaSel())
+  const chip = (v, text, tog) => `<span${tog ? ` class="tog${layerOff(tog) ? ' off' : ''}${na(tog) ? ' na' : ''}" data-toggle="${tog}" data-info="${LAYER_TERM[tog]}"` : ''}><span class="sw" style="${v.startsWith('--') ? `background:var(${v})` : v}"></span>${text}</span>`
+  $('legend').innerHTML = (classView()
+    ? `${chip('--base', T(LBL.base), 'base')}${chip('--stable', T(LEGEND[1]))}${chip('--lost', T(LEGEND[2]))}${chip('--new', T(LEGEND[3]))}${chip('--unit', T(LBL.unitsPresent), 'units')}${chip('--future', T(LBL.unitsFuture))}${chip('--map', T(LBL.mapSel), 'selection')}<span class="note">· ${T(LBL.binArrows)}</span>`
+    : `${chip('--base', T(LBL.base) + (c.present ? '' : ` (${T(state[K.basePos]).toLowerCase()})`), 'base')}${chip('--species', T(LBL.species) + (c.present ? '' : ` (${T(LBL.unitsPresent).split(',').pop().trim()})`), 'species')}${chip('--unit', T(LBL.unitsPresent), 'units')}${chip('--future', T(LBL.unitsFuture))}${chip('--map', T(LBL.mapSel), 'selection')}${chip('border:1.5px dashed var(--flag);background:none;width:8px;height:8px', T(LBL.flagged))}${chip('background:var(--flag);width:14px;height:1.5px;border-radius:0', T(LBL.areaLine))}`)
+    + (c.present ? '' : `<span class="note">· ${T(LBL.projection)}: ${T(LBL.unitsFuture)}, ${T(LBL.mapSel)}</span>`)
+  for (const el of $('legend').querySelectorAll('.tog')) el.addEventListener('click', () => { if (el.classList.contains('na')) return; toggleLayer(el.dataset.toggle); remember() })
+  Info.init($('legend'))
+}
 const remember = () => Store.save('scatter', state, REMEMBER)
 /** the legend toggles: base and species switch their drawing mode to hidden and back, units switch their opacity */
-const layerOff = (l) => l === 'base' ? is(K.baseMode, 'none') : l === 'species' ? is(K.speciesMode, 'none') : state[K.unitsOp] === 0
+const MODE_OF = { base: K.baseMode, species: K.speciesMode, selection: K.selMode }
+const layerOff = (l) => MODE_OF[l] ? is(MODE_OF[l], 'none') : state[K.unitsOp] === 0
 const remembered = {}
 function toggleLayer(l) {
   if (l === 'units') { if (state[K.unitsOp] > 0) { remembered.units = state[K.unitsOp]; state[K.unitsOp] = 0 } else state[K.unitsOp] = remembered.units || 100 }
-  else { const k = l === 'base' ? K.baseMode : K.speciesMode, none = OPT[k][2]; if (state[k] === none) state[k] = remembered[l] ?? OPT[k][0]; else { remembered[l] = state[k]; state[k] = none } }
+  else { const k = MODE_OF[l], none = OPT[k][2]; if (state[k] === none) state[k] = remembered[l] ?? OPT[k][0]; else { remembered[l] = state[k]; state[k] = none } }
   syncControls(); draw(); for (const el of $('legend').querySelectorAll('.tog')) el.classList.toggle('off', layerOff(el.dataset.toggle) && !el.classList.contains('na'))
 }
 const unitXY = (u, c) => u.values[c.key]
@@ -354,8 +368,18 @@ function draw() {
   if (state[K.envelope] && speciesPresent.length) {
     ctx.save(); ctx.lineWidth = 2.2; ctx.lineJoin = 'round'; ctx.strokeStyle = '#0d2a66'; ctx.stroke(envelopePath(speciesPresent)); ctx.restore()
   }
-  const vis = visibleUnits()
   let mapN = 0
+  if (areaSel()) {   // the map selection layer: the surveyed cells inside the shape, at the selected period
+    const cells = pts(run.mapIdx, base); mapN = cells.length
+    if (is(K.selMode, 'hex')) drawHex(cells, r, d3.interpolateRgb('#4db6ac', '#00352c'), op(K.selOp))
+    else if (is(K.selMode, 'point')) {
+      ctx.save(); ctx.globalAlpha = op(K.selOp); ctx.fillStyle = css('--map'); ctx.strokeStyle = css('--map')
+      if (future && state[K.arrows]) for (const i of run.mapIdx) { const a = basePresent[i], b = base[i]; if (a && b) arrow(x(a[0]), y(a[1]), x(b[0]), y(b[1]), 0.8, 5) }
+      for (const d of cells) ctx.fillRect(x(d[0]) - 1.5, y(d[1]) - 1.5, 3, 3)
+      ctx.restore()
+    }
+  }
+  const vis = visibleUnits()
   ctx.globalAlpha = op(K.unitsOp)
   if (state[K.arrows] && future) {
     ctx.strokeStyle = 'rgba(224,106,0,.3)'; ctx.fillStyle = 'rgba(224,106,0,.5)'; ctx.lineWidth = 0.8
@@ -378,15 +402,13 @@ function draw() {
     ctx.setLineDash([3, 2]); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(x(q[0]), y(q[1]), 8, 0, 2 * Math.PI); ctx.stroke()
   }
   ctx.setLineDash([])
-  // the map selection is the top layer: drawn last, above the units (review 2026-11-10)
-  if (state[K.mapSel]) {
+  // a point placed on the map is the top mark, drawn last, above the units (review 2026-11-10): the surveyed cell that holds it,
+  // or — outside the surveyed cells — the climate grid's values, as a diamond
+  if (state[K.mapSel] && !areaSel()) {
     ctx.save(); ctx.globalAlpha = 1; ctx.fillStyle = css('--map'); ctx.strokeStyle = css('--map'); ctx.lineWidth = 0.8
     if (future && state[K.arrows]) for (const i of run.mapIdx) { const a = basePresent[i], b = base[i]; if (a && b) arrow(x(a[0]), y(a[1]), x(b[0]), y(b[1]), 0.8, 5) }
-    ctx.strokeStyle = '#fff'; ctx.lineWidth = 1
-    const single = run.mapIdx.length === 1
-    for (const i of run.mapIdx) { const b = base[i]; if (!b) continue; mapN++; ctx.beginPath(); if (single) { ctx.arc(x(b[0]), y(b[1]), 8, 0, 2 * Math.PI); ctx.fill(); ctx.lineWidth = 2; ctx.stroke(); ctx.strokeStyle = css('--map'); ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(x(b[0]), y(b[1]), 16, 0, 2 * Math.PI); ctx.stroke(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1 } else { ctx.rect(x(b[0]) - 2.5, y(b[1]) - 2.5, 5, 5); ctx.fill(); ctx.stroke() } }
-    // a clicked place outside the surveyed cells: the climate grid's values, as a diamond
-    if (!run.mapIdx.length && run.point?.values) { const [vx, vy] = run.point.values; mapN++; if (future && state[K.arrows] && run.point.present) { ctx.strokeStyle = css('--map'); ctx.fillStyle = css('--map'); arrow(x(run.point.present[0]), y(run.point.present[1]), x(vx), y(vy), 0.8, 5); ctx.strokeStyle = '#fff' } ctx.beginPath(); ctx.moveTo(x(vx), y(vy) - 9); ctx.lineTo(x(vx) + 9, y(vy)); ctx.lineTo(x(vx), y(vy) + 9); ctx.lineTo(x(vx) - 9, y(vy)); ctx.closePath(); ctx.fill(); ctx.lineWidth = 2; ctx.stroke() }
+    for (const i of run.mapIdx) { const b = base[i]; if (!b) continue; mapN++; ctx.strokeStyle = '#fff'; ctx.beginPath(); ctx.arc(x(b[0]), y(b[1]), 8, 0, 2 * Math.PI); ctx.fill(); ctx.lineWidth = 2; ctx.stroke(); ctx.strokeStyle = css('--map'); ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(x(b[0]), y(b[1]), 16, 0, 2 * Math.PI); ctx.stroke() }
+    if (!run.mapIdx.length && run.point?.values) { const [vx, vy] = run.point.values; mapN++; if (future && state[K.arrows] && run.point.present) { ctx.strokeStyle = css('--map'); ctx.fillStyle = css('--map'); arrow(x(run.point.present[0]), y(run.point.present[1]), x(vx), y(vy), 0.8, 5) } ctx.strokeStyle = '#fff'; ctx.beginPath(); ctx.moveTo(x(vx), y(vy) - 9); ctx.lineTo(x(vx) + 9, y(vy)); ctx.lineTo(x(vx), y(vy) + 9); ctx.lineTo(x(vx) - 9, y(vy)); ctx.closePath(); ctx.fill(); ctx.lineWidth = 2; ctx.stroke() }
     ctx.restore()
   }
   ctx.globalAlpha = 1; ctx.restore()
@@ -413,7 +435,7 @@ function pulse(px, py, rgb = '0,137,123') {
 // (or as ?point= / ?bbox=); the service answers with the surveyed cells inside and, for a point, the climate at that place
 async function selectFromMap(geom, { quiet = false } = {}) {
   state[K.mapSel] = geom ?? null
-  if (!geom) { run.mapIdx = []; run.point = null; $('mapSel').style.display = 'none'; draw(); return }
+  if (!geom) { run.mapIdx = []; run.point = null; $('mapSel').style.display = 'none'; buildLegend(); draw(); return }
   const c = cur(), T = Dict.title
   const r = await Svc.selection(geom, state)
   run.mapIdx = r.cells; run.point = null
@@ -423,7 +445,7 @@ async function selectFromMap(geom, { quiet = false } = {}) {
     if (run.point && !c.present) { const rp = await Svc.selection(geom, stateFor(presentOf(c))); run.point.present = rp.point?.values ?? null }
     run.mapLabel = `${Dict.title('latitude')} ${lat.toFixed(3)}° · ${Dict.title('longitude')} ${lon.toFixed(3)}°` + (r[ELEV] != null ? ` · ${Math.round(r[ELEV])} ${Dict.unit(ELEV)}` : '') + (r.cells.length ? '' : run.point ? ` — ${r.point.source}${r.nearest ? `, nearest surveyed cell ${(r.nearest.metres / 1000).toFixed(1)} km` : ''}` : ' — no climate here')
   } else run.mapLabel = `${r.cells.length} ${T(LBL.base)}`
-  $('mapSel').style.display = ''; $('mapSelInfo').textContent = run.mapLabel; draw()
+  $('mapSel').style.display = ''; $('mapSelInfo').textContent = run.mapLabel; buildLegend(); draw()
   if (!quiet) { const b = run.mapIdx.length === 1 ? base[run.mapIdx[0]] : (!run.mapIdx.length && run.point ? run.point.values : null); if (b) pulse(b[0], b[1]) }
 }
 // ---- messages: the host page (or the map, through it) sends partial states; this page sends its own changes back
@@ -557,9 +579,9 @@ Promise.all([Svc.catalogue(), Dict.defaults()]).then(async ([c, defaults]) => {
   if (!cur()) setClimate(climates.find((k) => k.src === 'eutrees4f' && k.present))   // the default climate: EU-Trees4F, reference period, historical scenario (Milko, 2026-11-12)
   if (q.get('embedded')) document.body.classList.add('embedded')
   if (q.get('settings')) document.body.classList.add('settings')   // the drawing settings open at load (dev and presets)
-  await Dict.load([DIST, PELEV, UNAVAIL, AVAIL_FROM, AXIS_MOVED, ...Flag.TERMS, ...Object.values(K), ...Object.values(OPT).flat(), ...LEGEND, ...Object.values(LBL), ...climates.flatMap((k) => [k[K.period], k[K.scenario]]), ...c.axes[K.X], ...c.axes[K.Y], 'ui_layout_scatterplot', 'ui_layout_scatterplot_base', 'ui_layout_scatterplot_species', 'ui_layout_scatterplot_units', 'ui_layout_scatterplot_layer', 'env_climate', 'ui_layout_label_reset', 'ui_layout_label_clear', 'ui_layout_label_source', 'ui_layout_scatterplot_label_hints', 'ui_layout_units_selection', 'ui_layout_label_search', 'latitude', 'longitude', ELEV])
+  await Dict.load([DIST, PELEV, UNAVAIL, AVAIL_FROM, AXIS_MOVED, ...Flag.TERMS, ...Object.values(K), ...Object.values(OPT).flat(), ...LEGEND, ...Object.values(LBL), ...climates.flatMap((k) => [k[K.period], k[K.scenario]]), ...c.axes[K.X], ...c.axes[K.Y], 'ui_layout_scatterplot', 'ui_layout_scatterplot_base', 'ui_layout_scatterplot_species', 'ui_layout_scatterplot_selection', 'ui_layout_scatterplot_units', 'ui_layout_scatterplot_layer', 'env_climate', 'ui_layout_label_reset', 'ui_layout_label_clear', 'ui_layout_label_source', 'ui_layout_scatterplot_label_hints', 'ui_layout_units_selection', 'ui_layout_label_search', 'latitude', 'longitude', ELEV])
   await Dict.load(['ui_layout_map_label_clear', 'ui_layout_input_search']); if (Dict.terms.get('ui_layout_map_label_clear')) $('mapSelClear').dataset.term = 'ui_layout_map_label_clear'   // asked for on 2026-11-30: used once the dictionary knows them
-  await Dict.labels(); Pop.shortLabels(); bindControls(); Flag.bind(() => state, () => { refill(); draw(); remember() }); size(); Info.use(() => state); Info.init()
+  await Dict.labels(); Pop.shortLabels(); bindControls(); Flag.bind(() => state, () => { refill(); draw(); remember() }); size(); Info.use(() => ({ ...state, ...(cat.facts ?? {}) })); Info.init()   // the installation's facts beside the state: the conditions of the warnings may name them
   const pt = q.get('point')?.split(',').map(Number), bb = q.get('bbox')?.split(',').map(Number)
   if (pt?.length === 2) state[K.mapSel] = { type: 'Point', coordinates: pt }
   else if (bb?.length === 4) state[K.mapSel] = { type: 'Polygon', coordinates: [[[bb[0], bb[1]], [bb[2], bb[1]], [bb[2], bb[3]], [bb[0], bb[3]], [bb[0], bb[1]]]] }
@@ -569,7 +591,7 @@ Promise.all([Svc.catalogue(), Dict.defaults()]).then(async ([c, defaults]) => {
   $('reset').addEventListener('click', resetView); $('reset').title = Dict.title('ui_layout_label_reset')
   $('settings').addEventListener('click', () => document.body.classList.toggle('settings')); $('settings').title = Dict.title('ui_layout_scatterplot_layer')
   Info.records(document.querySelector('[data-term=ui_layout_label_source]'), $('product'), () => cat.datasets.map((d) => ({ key: d[K.dataset], title: d.title, code: d.code, definition: d.definition, info: d.info })))
-  Pop.bind(status); Pop.bind($('help')); Pop.set($('help'), Dict.title('ui_layout_scatterplot_label_hints'), Dict.def('ui_layout_scatterplot_label_hints'))
+  Pop.bind(status); Info.mark($('help'), 'ui_layout_scatterplot_label_hints')   // the hints term's own window: title, definition, its table
   $('selClear').addEventListener('click', () => { state[K.selection] = []; $('selCount').textContent = 0; draw(); post({ [K.selection]: [] }) })
   new ResizeObserver(() => { size(); draw() }).observe(wrap)
 }).catch((e) => { setStatus(`service unavailable: ${e.message} (${Svc.BASE})`); $('legend').textContent = status.dataset.text })
