@@ -29,7 +29,7 @@ window.Svc = (() => {
     speciesCells: (species) => get('/species/cells', { species }),
     units: (species, s, level, filters = {}) => get('/species/units', { species, std_dataset_ids: s.std_dataset_ids, ...axisKeys(s), 'gcu_loc_coordinates-restriction_level': level, ...filters }, { cache: false }),
     classes: (species, s, variant) => get('/species/classes', { species, ...climateKeys(s), ui_layout_scatterplot_view_classes_variant: variant }).catch((e) => { if (e.status === 404) return null; throw e }),
-    selection: (geometry, s) => post('/selection', { ui_layout_map_selection: geometry, ...(s ? { ...climateKeys(s), ...axisKeys(s) } : {}) }),
+    selection: (geometry, s) => post('/selection', { ui_layout_map_selection: geometry, ...(s ? { ...climateKeys(s), ...axisKeys(s), ui_layout_scatterplot_selection_cells: s.ui_layout_scatterplot_selection_cells } : {}) }),   // what the selection reads: surveyed cells or grid cells
     unitsIndex: (level) => get('/units/index', { 'gcu_loc_coordinates-restriction_level': level }, { cache: false }),
     unitsGeo: (level, params = {}) => get('/units/geo', { 'gcu_loc_coordinates-restriction_level': level, ...params }, { cache: false }),
     maps: (species) => get('/maps', { species }),
