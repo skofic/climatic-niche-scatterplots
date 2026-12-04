@@ -24,24 +24,16 @@ Please add `ui_layout_issue_nearest-cell` and `ui_layout_issue_no-grids` to the 
 
 ## 4. The project region as a map layer
 
-Milko, 2026-12-04: nothing on the map says where the climate grids stop, so a reader can draw where no source has data. The region of the EUFGIS project is one polygon of 25 corners (`metadata-external-databases/globals/geo/EufgisRegion.geojson`), the shape the 1 km grids were extracted on. The map draws its outline as a quiet line: a layer of its own in the *Outlines and units* group, with a legend entry, a check box and an opacity slider like the other rows, on by default. Checked on the WorldClim cells along three land sides: the grids stop on sides that are straight in longitude and latitude, and the line is drawn so.
+Milko, 2026-12-04: nothing on the map says where the climate grids stop, so a reader can draw where no source has data. The region of the EUFGIS project is one polygon of 25 corners (`metadata-external-databases/globals/geo/EufgisRegion.geojson`), the shape the 1 km grids were extracted on. The map draws its outline as a quiet line: a layer of its own in the *Outlines and units* group, with a legend entry and a check box, on by default. **It has no opacity control** (Milko): the line is a hard limit and is always fully drawn. Checked on the WorldClim cells along three land sides: the grids stop on sides that are straight in longitude and latitude, and the line is drawn so.
 
 ### ui_layout_map_layer_region    (new)
 ```
 Kind:        control; a layer switch, as `ui_layout_map_layer_chorology`.
-Where:       map pane › Map layers › Outlines and units, after Units; the legend entry switches it.
+Where:       map pane › Map layers › Outlines and units, a check box after the Units slider; the legend entry switches it.
 _title:      Project region
 _definition: Show the outline of the EUFGIS project region, the limit of the climate grids.
 _description:The region covers Europe and the neighbouring lands where the conservation units lie. Outside this line no climate source of the panes has values: a point placed there reads nothing and a shape drawn there is empty. Inside it the grids still have no values over the sea, and the forest survey covers a smaller area. Default *on*.
 _data:       _scalar._boolean; default true
-```
-
-### ui_layout_map_layer_region_opacity    (new)
-```
-_title:      Project region opacity
-_definition: Opacity of the layer, 0 (invisible) to 100 (opaque).
-_description:Lets you fade the outline of the [project region](ui_layout_map_layer_region.md). Default 100.
-_data:       _scalar._number_integer, 0–100, percent; default 100
 ```
 
 ### ui_layout_map_label_region    (new)
@@ -59,7 +51,7 @@ _definition: The point or shape lies outside the EUFGIS project region, where no
 ```
 The page decides it from the same polygon it draws; nothing is asked of the dictionary beyond the label.
 
-Both new keys of the layer are fields of `ui_layout_state` with their defaults. For the manual page: one sentence on the outline in the list of map layers.
+The layer's key is a field of `ui_layout_state` with its default; there is no opacity key. For the manual page: one sentence on the outline in the list of map layers.
 
 ## 5. Nothing else
 
