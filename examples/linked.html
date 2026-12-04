@@ -69,6 +69,7 @@ function fixedLevel(gid) {
 }
 const OPT = { [K.level]: E('gcu_loc_coordinates-restriction', 'public', 'value', 'manage'), [K.mode]: E('ui_layout_mode', 'auto', 'side', 'stack'), [K.placement]: E('ui_layout_map_placement', 'page', 'tab', 'window'), [K.unitsMode]: E('ui_layout_units', 'all', 'only', 'hide') }
 const CLIMATE = ['env_climate_scenario', 'env_climate_period']
+const CELLS = 'ui_layout_scatterplot_selection_cells'   // what the map selection reads, a setting of the scatterplot: the warnings of this bar and of the map are read on it
 const DS = Flag.DS   // the flag's climate criteria are read on the scatterplot's climate source, which that pane reports
 const last = Dict.last
 // terms asked for on 2026-11-30 (common section review): used when the dictionary knows them, the earlier ones until then
@@ -79,7 +80,7 @@ let state = {}, cat, ix = [], popup = null
 // the map pane is the iframe, or the detached tab / window while that is open
 const mapW = () => (popup && !popup.closed ? popup : $('map').contentWindow), scatterW = () => $('scatter').contentWindow
 const REMEMBER = [K.flagSet, K.flagD, K.flagT, K.flagP, Flag.LINES, K.unitsMode]
-function send(keys = SHARED) { const msg = { type: 'state' }; for (const k of keys) msg[k] = state[k] ?? null; mapW().postMessage({ ...msg, [DS]: state[DS] ?? null }, '*'); scatterW().postMessage(msg, '*'); Store.save('host', state, REMEMBER) }
+function send(keys = SHARED) { const msg = { type: 'state' }; for (const k of keys) msg[k] = state[k] ?? null; mapW().postMessage({ ...msg, [DS]: state[DS] ?? null, [CELLS]: state[CELLS] ?? null }, '*'); scatterW().postMessage(msg, '*'); Store.save('host', state, REMEMBER) }
 const match = (u, c, s) => (!c || u.gcu_id_number.startsWith(c)) && (!s || u.species_list.includes(s))
 const flag = (u) => Flag.on(u, state)
 const flagsOf = (s) => cat.species.find((x) => x.species === s)
@@ -226,7 +227,8 @@ window.addEventListener('message', (e) => {
   // the climate source belongs to the scatterplot; the flag is read on it here and on the map
   if (DS in d && e.source === scatterW()) {
     state[DS] = d[DS]; for (const k of CLIMATE) if (k in d) state[k] = d[k]   // scenario and period too: the warnings of the bar are read on the scatterplot's climate (never sent on to the map, which has its own period)
-    refill(); mapW().postMessage({ type: 'state', [DS]: d[DS] }, '*'); Info.refresh()
+    if (CELLS in d) state[CELLS] = d[CELLS]
+    refill(); mapW().postMessage({ type: 'state', [DS]: d[DS], [CELLS]: state[CELLS] ?? null }, '*'); Info.refresh()
   }
   // the units selected by option-click, on either pane, are drawn on both; a unit clicked on the map is chosen as in the search box
   if (K.selection in d) { state[K.selection] = d[K.selection] ?? []; $('selCount').textContent = state[K.selection].length; (e.source === mapW() ? scatterW() : mapW()).postMessage({ type: 'state', [K.selection]: state[K.selection] }, '*') }
