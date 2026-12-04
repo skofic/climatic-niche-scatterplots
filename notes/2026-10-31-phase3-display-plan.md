@@ -472,3 +472,16 @@ Milko's review note of the common section (Search, Coordinates privacy, Flag ref
 - **The detached map** turns into the joint page, with its species, country and unit, when the page that opened it is closed. A reload of that page still leaves the map's window disconnected.
 - **Published on the showcase server on 2026-11-30**: the whole dictionary (import 0 errors) and the pages; the server's dataset record keys equal the laptop's (`289546028956`, `bf102320-3726-48d1-b3fc-421f131c6666`, `4badf85d-270a-463c-89d3-04bc52d806bd`), so the conditions hold there; the service was not touched, its tests 18 pass / 2 pending.
 
+
+## Iteration 28 — review of the map pane, first part: what needs no new term (2026-12-04)
+
+Milko's review of the map pane (`scrapbook/2026-11-24 Application review-map-pane.md`) was answered with a plan, his eight decisions, and the term request [`2026-12-04-handoff-metadata-store-map-pane-review.md`](2026-12-04-handoff-metadata-store-map-pane-review.md). Built on the laptop the same day, before the terms, because it depends on none of them:
+
+- **A selected unit is always shown on both panes**, whatever the species and the country (Milko's rule: selected units serve to plan migrations and alternative units across countries). The map now loads every unit the level allows once (again only when the level or the manager's country changes) and lets the filter and the selection decide what is drawn; the scatterplot fetches the selected units its species list does not hold. A restricted selected unit still reaches the map only at the level that allows it.
+- **Layers follow their availability, layer by layer**: a legend entry whose layer does not exist for the species is not a switch; the check box and slider of that layer are dimmed and the slider disabled, but the check box still takes clicks, so that a configuration outlasts the species. The chorology row follows the rule too (it was always enabled). The scenario, period, variant and slider of the EU-Trees4F future layer work only while that layer is switched on.
+- **The click area of a layer's check box ends at its name** (the slider was inside the label).
+- **Reset view is a button**: it no longer stays highlighted after the click.
+- **Selected units** sits right after the counts in the common section.
+- The info window no longer shows the number of EU-Trees4F files ("EU-Trees4F (26)").
+
+Waiting for the terms: the info and hints windows as tables, the species list behind a button, the two popups of the future layer, Hide layers, the map selection as a layer of the scatterplot, the Draw warning made conditional on the installation fact, the standard window on the whole map pane.

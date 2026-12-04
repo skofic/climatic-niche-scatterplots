@@ -33,16 +33,16 @@
 </div>
 <div class="toolbar collapsible">
   <span class="group"><span class="cap" data-term="ui_layout_map_label_atlas"></span>
-    <label><input type="checkbox" data-key="ui_layout_map_layer_rpp"> <span data-term="ui_layout_map_layer_rpp"></span> <input type="range" data-key="ui_layout_map_layer_rpp_opacity" min="0" max="100"></label>
-    <label><input type="checkbox" data-key="ui_layout_map_layer_mhs"> <span data-term="ui_layout_map_layer_mhs"></span> <input type="range" data-key="ui_layout_map_layer_mhs_opacity" min="0" max="100"></label>
+    <span class="row"><label><input type="checkbox" data-key="ui_layout_map_layer_rpp"> <span data-term="ui_layout_map_layer_rpp"></span></label> <input type="range" data-key="ui_layout_map_layer_rpp_opacity" min="0" max="100"></span>
+    <span class="row"><label><input type="checkbox" data-key="ui_layout_map_layer_mhs"> <span data-term="ui_layout_map_layer_mhs"></span></label> <input type="range" data-key="ui_layout_map_layer_mhs_opacity" min="0" max="100"></span>
   </span>
   <span class="group"><span class="cap" data-term="ui_layout_map_label_eu-trees4f"></span>
-    <label><input type="checkbox" data-key="ui_layout_map_layer_t4-current"> <span data-term="ui_layout_map_layer_t4-current"></span> <input type="range" data-key="ui_layout_map_layer_t4-current_opacity" min="0" max="100"></label>
-    <label><input type="checkbox" data-key="ui_layout_map_layer_t4-future"> <span data-term="ui_layout_map_layer_t4-future"></span> <select id="t4scenario"></select> <select id="t4period"></select> <select data-key="ui_layout_scatterplot_view_classes_variant"></select> <input type="range" data-key="ui_layout_map_layer_t4-future_opacity" min="0" max="100"></label>
+    <span class="row"><label><input type="checkbox" data-key="ui_layout_map_layer_t4-current"> <span data-term="ui_layout_map_layer_t4-current"></span></label> <input type="range" data-key="ui_layout_map_layer_t4-current_opacity" min="0" max="100"></span>
+    <span class="row"><label><input type="checkbox" data-key="ui_layout_map_layer_t4-future"> <span data-term="ui_layout_map_layer_t4-future"></span></label> <select id="t4scenario"></select> <select id="t4period"></select> <select data-key="ui_layout_scatterplot_view_classes_variant"></select> <input type="range" data-key="ui_layout_map_layer_t4-future_opacity" min="0" max="100"></span>
   </span>
   <span class="group"><span class="cap" data-term="ui_layout_map_layer"></span>
-    <label><input type="checkbox" data-key="ui_layout_map_layer_chorology"> <span data-term="ui_layout_map_layer_chorology"></span> <input type="range" data-key="ui_layout_map_layer_chorology_opacity" min="0" max="100"></label>
-    <label><input type="checkbox" data-key="ui_layout_map_layer_units"> <span data-term="ui_layout_map_layer_units"></span> <input type="range" data-key="ui_layout_map_layer_units_opacity" min="0" max="100"></label>
+    <span class="row"><label><input type="checkbox" data-key="ui_layout_map_layer_chorology"> <span data-term="ui_layout_map_layer_chorology"></span></label> <input type="range" data-key="ui_layout_map_layer_chorology_opacity" min="0" max="100"></span>
+    <span class="row"><label><input type="checkbox" data-key="ui_layout_map_layer_units"> <span data-term="ui_layout_map_layer_units"></span></label> <input type="range" data-key="ui_layout_map_layer_units_opacity" min="0" max="100"></span>
   </span>
 </div>
 <div class="toolbar secondary host" id="search" data-std>
@@ -102,6 +102,16 @@ const LAYER = { rpp: 'ui_layout_map_layer_rpp', mhs: 'ui_layout_map_layer_mhs', 
 const E = (root, ...lids) => lids.map((l) => `${root}_${l}`)
 const OPT = { [K.base]: E('ui_layout_map_layer_base', 'none', 'boundary', 'hillshade', 'gray', 'osm', 'topo'), [K.draw]: E('ui_layout_map_draw-mode', 'none', 'point', 'box', 'polygon'), [K.variant]: E('ui_layout_scatterplot_view_classes_variant', 'potential', 'dispersal') }
 const run = { layers: '' }   // what the "i" mark reports: the species' map layers
+// which layers exist for the chosen species (the units always do). A legend entry of a layer that does not exist is not a
+// switch; its check box and slider are dimmed, but the check box still takes clicks, so that a configuration of layers
+// outlasts the species; the future layer's selectors work only while that layer is switched on (Milko, 2026-12-04)
+const avail = { units: true }
+function dimRows() {
+  for (const [id, g] of Object.entries(LAYER)) {
+    const row = $K(g).closest('.row'), ok = !!avail[id]; row.classList.toggle('na', !ok)
+    for (const el of row.querySelectorAll('input[type=range], select')) el.disabled = !ok || (id === 't4fut' && !state[g])
+  }
+}
 const LBL = { selection: 'ui_layout_units_selection', restricted: 'ui_layout_label_restricted', flagged: 'ui_layout_label_flagged', unit: 'ui_layout_label_unit', neverOnMap: 'ui_layout_map_label_never-on-map', click: 'ui_layout_map_label_click', presence: 'ui_layout_map_label_presence', suitability: 'ui_layout_map_label_suitability', t4cur: 'ui_layout_map_label_t4-current', t4fut: 'ui_layout_map_label_t4-future', chorology: 'ui_layout_map_label_chorology', units: 'ui_layout_map_label_units', mapSel: 'ui_layout_scatterplot_label_map-selection' }
 const DIST = 'gcu_loc_climate_distance'
 const FUT = { '1991-2020': 'fut2035', '2021-2050': 'fut2065', '2051-2080': 'fut2095' }   // climate period → the EU-Trees4F map it drives (30-year lag)
@@ -147,7 +157,8 @@ function resetView() {
 function applyLayers() {
   for (const [k, l] of Object.entries(basemaps)) l.setVisible(k === last(state[K.base]))
   for (const [id, l] of Object.entries(layers)) { l.setVisible(!!state[LAYER[id]] && !!l.getSource()); l.setOpacity((state[LAYER[id] + '_opacity'] ?? 100) / 100) }   // a raster layer without a source is never rendered
-  for (const el of document.querySelectorAll('.legend .tog')) { el.classList.toggle('off', !state[el.dataset.toggle]); el.classList.toggle('na', !state[K.species] && el.dataset.toggle !== LAYER.units) }   // the legend chips show and toggle the layers
+  for (const el of document.querySelectorAll('.legend .tog')) { el.classList.toggle('off', !state[el.dataset.toggle]); el.classList.toggle('na', !avail[Object.keys(LAYER).find((id) => LAYER[id] === el.dataset.toggle)]) }   // the legend chips show and toggle the layers that exist
+  dimRows()
   if (typeof remember === 'function' && cat) remember()
 }
 
@@ -156,25 +167,26 @@ const t4futKey = () => { const c = cat.climates.find((k) => k[K.period] === stat
 async function showSpeciesLayers(name) {
   const T = Dict.title
   if (!name) {   // nothing chosen: no rasters, no chorology, every unit the level allows (the empty state, 2026-11-12)
-    for (const [l, g] of [[rpp, LAYER.rpp], [mhs, LAYER.mhs], [t4cur, LAYER.t4cur], [t4fut, LAYER.t4fut]]) { l.setSource(null); $K(g).parentElement.style.opacity = 0.4 }
-    choro.getSource().clear(); run.layers = ''; applyLayers()
+    for (const [l, id] of [[rpp, 'rpp'], [mhs, 'mhs'], [t4cur, 't4cur'], [t4fut, 't4fut']]) { l.setSource(null); avail[id] = false }
+    avail.choro = false; choro.getSource().clear(); run.layers = ''; applyLayers()
     await loadUnits(null); return
   }
   const e = await Svc.maps(name)
-  const set = (layer, gid, entry) => { layer.setSource(entry ? cogSource(entry.path) : null); $K(gid).parentElement.style.opacity = entry ? 1 : 0.4 }
-  set(rpp, LAYER.rpp, e.atlas_rpp); set(mhs, LAYER.mhs, e.atlas_mhs); set(t4cur, LAYER.t4cur, e.eutrees4f['cur2005|cur|nat']); set(t4fut, LAYER.t4fut, e.eutrees4f[t4futKey()])
+  const set = (layer, id, entry) => { layer.setSource(entry ? cogSource(entry.path) : null); avail[id] = !!entry }
+  set(rpp, 'rpp', e.atlas_rpp); set(mhs, 'mhs', e.atlas_mhs); set(t4cur, 't4cur', e.eutrees4f['cur2005|cur|nat']); set(t4fut, 't4fut', e.eutrees4f[t4futKey()])
+  const ranges = e.chorology.filter((c) => String(c.layer).startsWith('native range')); avail.choro = ranges.length > 0
   applyLayers()
   choro.getSource().clear()
-  for (const c of e.chorology.filter((c) => String(c.layer).startsWith('native range'))) fetch(FILES + c.path).then((r) => r.json()).then((g) => choro.getSource().addFeatures(gj.readFeatures(g)))
-  run.layers = [e.atlas_rpp && T(LBL.presence), e.atlas_mhs && T(LBL.suitability), Object.keys(e.eutrees4f).length && `EU-Trees4F (${Object.keys(e.eutrees4f).length})`, e.chorology.length && T(LBL.chorology)].filter(Boolean).join(', ')
+  for (const c of ranges) fetch(FILES + c.path).then((r) => r.json()).then((g) => choro.getSource().addFeatures(gj.readFeatures(g)))
+  run.layers = [e.atlas_rpp && T(LBL.presence), e.atlas_mhs && T(LBL.suitability), Object.keys(e.eutrees4f).length && 'EU-Trees4F', e.chorology.length && T(LBL.chorology)].filter(Boolean).join(', ')
   await loadUnits(name)
 }
 // the manage level returns the restricted units' points for the requester's country only (service rule): the country
 // selector stands in for the manager's country here, the portal will send it per request
 const manageCountry = () => (String(state[K.level]).endsWith('_manage') && state[K.country] ? { [K.country]: state[K.country] } : {})
-async function loadUnits(name) {
-  const fc = await Svc.unitsGeo(state[K.level], { species: name, ...manageCountry() })
-  units.getSource().clear(); units.getSource().addFeatures(gj.readFeatures(fc))
+async function loadUnits() {   // every unit the level allows, fetched again only when the level or the manager's country changes
+  const key = JSON.stringify([state[K.level], manageCountry()])
+  if (loadUnits.key !== key) { const fc = await Svc.unitsGeo(state[K.level], manageCountry()); units.getSource().clear(); units.getSource().addFeatures(gj.readFeatures(fc)); loadUnits.key = key }
   refill()
 }
 function refill() {
@@ -193,7 +205,7 @@ function refill() {
   const nf = sel.filter(flag).length; $('searchInfo').textContent = `${sel.length} ${T(LBL.unit).toLowerCase()}s · ${sel.filter((u) => u['gcu_loc_coordinates-restriction']).length} ${T(LBL.restricted)}${nf ? ` · ⚠ ${nf}` : ''} · ● ${T(LBL.presence)}`; $('searchInfo').title = `⚠ = ${T(LBL.flagged)} (${Flag.rule(state)})`
   const ids = new Set(sel.map((u) => u.gcu_id_number))
   const mode = last(state[K.unitsMode] ?? '')   // all / only the selection / hide the selection, shared with the scatterplot
-  for (const f of units.getSource().getFeatures()) { const id = f.get('gcu_id_number'); f.set('hidden', !ids.has(id) || (mode === 'only' && !selected(id)) || (mode === 'hide' && selected(id)), true) }   // the points outside the filter are not drawn
+  for (const f of units.getSource().getFeatures()) { const id = f.get('gcu_id_number'); f.set('hidden', !(ids.has(id) || selected(id)) || (mode === 'only' && !selected(id)) || (mode === 'hide' && selected(id)), true) }   // the points outside the filter are not drawn, except the selected units: always shown, whatever the species and the country (Milko, 2026-12-04)
   units.changed()
   run.sel = sel; updateInfo(sel)
 }
@@ -333,7 +345,7 @@ window.addEventListener('message', async (e) => {
   const p = e.data, speciesChanged = K.species in p && p[K.species] !== state[K.species], levelChanged = K.level in p && p[K.level] !== state[K.level], unitChanged = K.unit in p && p[K.unit] !== state[K.unit], countryChanged = K.country in p && p[K.country] !== state[K.country]
   for (const [k, v] of Object.entries(p)) if (k !== 'type') state[k] = v
   if (K.sel in p && !p[K.sel]) drawn.getSource().clear()
-  if (K.selection in p) { units.changed(); picked.changed() }
+  if (K.selection in p) { units.changed(); picked.changed() }   // refill() below shows or hides them
   syncControls(); applyLayers()
   if (Flag.LINES in p) linkSync()
   if (Flag.DS in p) { units.changed(); refill(); Info.refresh() }   // the climate source the flag is read on, reported by the scatterplot through the host
@@ -364,7 +376,7 @@ Promise.all([Svc.catalogue(), Dict.defaults()]).then(async ([c, defaults]) => {
   $('drawClear').addEventListener('click', () => { drawn.getSource().clear(); state[K.sel] = null; post({ [K.sel]: null }) })
   for (const el of document.querySelectorAll('.legend .tog')) { el.addEventListener('click', () => { if (el.classList.contains('na')) return; state[el.dataset.toggle] = !state[el.dataset.toggle]; syncControls(); applyLayers() }) }   // without a species its layers do not exist: their chips are not switches, and keep their setting for when one is chosen
   $('settings').addEventListener('click', () => document.body.classList.toggle('settings')); $('settings').title = Dict.title('ui_layout_map_layer'); Pop.bind($('status')); Pop.bind($('help')); Pop.set($('help'), Dict.title('ui_layout_map_label_hints'), Dict.def('ui_layout_map_label_hints'))
-  $('reset').addEventListener('click', resetView); $('reset').title = Dict.title('ui_layout_label_reset')
+  $('reset').addEventListener('click', () => { resetView(); $('reset').blur() });   // a button, not a switch: it returns to idle $('reset').title = Dict.title('ui_layout_label_reset')
   map.on('moveend', remember)
 }).catch((e) => { $('info').textContent = `service unavailable: ${e.message} (${Svc.BASE})`; Pop.set($('status'), $('info').textContent) })
 </script>

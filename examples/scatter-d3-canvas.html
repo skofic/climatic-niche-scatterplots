@@ -211,7 +211,7 @@ async function refresh() {
   base = await Svc.base(state); basePresent = c.present ? base : await Svc.base(stateFor(p))
   speciesIdx = sp ? await Svc.speciesCells(sp) : []   // no species: the base and every unit the level allows (the empty state, 2026-11-12)
   species = pts(speciesIdx, base); speciesPresent = c.present ? species : pts(speciesIdx, basePresent)
-  units = await Svc.units(sp, state, state[K.level])
+  units = await Svc.units(sp, state, state[K.level]); await loadExtra()
   await Dict.load(units.map((u) => 'ISO_3166_1_' + u.gcu_id_number.slice(0, 3)))   // country names for the list
   const dk = `${c[K.dataset]}|${state[K.X]}|${state[K.Y]}`
   if (domainKey !== dk) { const first = !domainKey; fixDomain(basePresent); domainKey = dk; tx = d3.zoomIdentity; if (!first) state[K.zoom] = null; size() }   // at load a zoom window given in the address is kept (applied after the first refresh)
@@ -252,9 +252,15 @@ const flagged = (u) => Flag.on(u, state)
 const areaOf = (u, g) => (u[g] ?? {})[(classView() ? presentOf(cur()) : cur()).key] ?? null
 const areaPos = (u) => areaOf(u, AREA)
 const selected = (id) => (state[K.selection] ?? []).includes(id)
+// the selected units that the species' list does not hold: a selected unit is always shown, whatever the species and the country (Milko, 2026-12-04)
+let extra = []
+async function loadExtra() {
+  const have = new Set(units.map((u) => u.gcu_id_number)), miss = (state[K.selection] ?? []).filter((id) => !have.has(id))
+  extra = (await Promise.all(miss.map((id) => Svc.units(null, state, state[K.level], { [K.unit]: id }).catch(() => [])))).flat()
+}
 function visibleUnits() {
   const c = cur(), country = state[K.country] ? Dict.aid(state[K.country]) : ''
-  return units.filter((u) => (!country || u.gcu_id_number.startsWith(country)) && unitXY(u, c)   // the chosen unit is a highlight, never a filter (decided 2026-11-10)
+  return units.concat(extra.filter((u) => selected(u.gcu_id_number))).filter((u) => (selected(u.gcu_id_number) || !country || u.gcu_id_number.startsWith(country)) && unitXY(u, c)   // the chosen unit is a highlight, never a filter (decided 2026-11-10)
     && (is(K.unitsMode, 'all') || (is(K.unitsMode, 'only') ? selected(u.gcu_id_number) : !selected(u.gcu_id_number))))
 }
 function arrow(ax, ay, bx, by, w, head) {
@@ -432,7 +438,7 @@ async function applyState(partial) {
   if (K.mapSel in partial) state[K.mapSel] = partial[K.mapSel]
   const light = Object.keys(partial).every((k) => k === 'type' || k === K.unit || k === K.selection || k === K.unitsMode)   // no data to reload
   if (!noData && !light) await refresh()
-  if (K.selection in partial) $('selCount').textContent = (state[K.selection] ?? []).length
+  if (K.selection in partial) { $('selCount').textContent = (state[K.selection] ?? []).length; if (light && !noData) await loadExtra() }
   // a unit chosen elsewhere (the map, the search box): highlighted and pulsed here, no echo back to the host
   if (K.unit in partial && !noData) chooseUnit(state[K.unit], { echo: false }); else if (light && !noData) draw()
 }
