@@ -180,3 +180,5 @@ body.busy .wait { display: inline-block; animation: tilt 1.1s ease-in-out infini
 /* the counts of the search group: three labels, each with its own hover */
 #counts > span + span:not([hidden])::before { content: ' · ' }
 #counts > span { cursor: default }
+
+.toolbar .fixed { color: var(--ink, #2b2721); cursor: help; white-space: nowrap }   /* a value shown where a control would be, when the server allows no choice */

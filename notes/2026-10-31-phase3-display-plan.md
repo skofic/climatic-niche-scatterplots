@@ -484,4 +484,6 @@ Milko's review of the map pane (`scrapbook/2026-11-24 Application review-map-pan
 - **Selected units** sits right after the counts in the common section.
 - The info window no longer shows the number of EU-Trees4F files ("EU-Trees4F (26)").
 
+- **Coordinates privacy on a server that allows the public level only** (the showcase and work servers): the group was left with a title and nothing else. It now shows the level as a value that cannot be changed, "Public", with the level's own window, so that a visitor learns that some units are withheld (Milko's point 8; no new term).
+
 Waiting for the terms: the info and hints windows as tables, the species list behind a button, the two popups of the future layer, Hide layers, the map selection as a layer of the scatterplot, the Draw warning made conditional on the installation fact, the standard window on the whole map pane.

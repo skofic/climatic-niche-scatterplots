@@ -61,6 +61,12 @@ const $ = (id) => document.getElementById(id), $K = (k) => document.querySelecto
 const K = { species: 'species', country: 'gcu_id_country', unit: 'gcu_id_number', level: 'gcu_loc_coordinates-restriction_level', flagSet: 'gcu_loc_climate_flag', flagD: 'gcu_loc_climate_flag_distance', flagT: 'gcu_loc_climate_flag_temperature', flagP: 'gcu_loc_climate_flag_precipitation', mode: 'ui_layout_mode', placement: 'ui_layout_map_placement', selection: 'ui_layout_units_selection', unitsMode: 'ui_layout_units_mode', sel: 'ui_layout_map_selection' }
 const SHARED = [K.species, K.country, K.unit, K.level, K.flagSet, K.flagD, K.flagT, K.flagP, Flag.LINES, K.selection, K.unitsMode]   // what the panes receive
 const E = (root, ...lids) => lids.map((l) => `${root}_${l}`)
+// a server that allows the public level only: the group keeps its place and shows the level as a value that cannot be
+// changed, with the level's own window, so that a visitor learns that some units are withheld (Milko, 2026-12-04)
+function fixedLevel(gid) {
+  const label = document.querySelector(`[data-key="${K.level}"]`).closest('label'); label.style.display = 'none'
+  label.insertAdjacentHTML('afterend', `<span class="fixed" data-info="${gid}"><span data-term="${gid}"></span></span>`)
+}
 const OPT = { [K.level]: E('gcu_loc_coordinates-restriction', 'public', 'value', 'manage'), [K.mode]: E('ui_layout_mode', 'auto', 'side', 'stack'), [K.placement]: E('ui_layout_map_placement', 'page', 'tab', 'window'), [K.unitsMode]: E('ui_layout_units', 'all', 'only', 'hide') }
 const CLIMATE = ['env_climate_scenario', 'env_climate_period']
 const DS = Flag.DS   // the flag's climate criteria are read on the scatterplot's climate source, which that pane reports
@@ -144,7 +150,7 @@ Promise.all([Svc.catalogue(), Dict.defaults()]).then(async ([c, defaults]) => {
   // the restriction level follows the service: its maximum clamps the level, and an instance limited to public shows
   // no level control at all (the rule itself is enforced by the service, maxLevel; the page only mirrors it)
   const max = (await Svc.health().catch(() => null))?.configuration?.maxLevel, lv = OPT[K.level]
-  if (lv.includes(max)) { OPT[K.level] = lv.slice(0, lv.indexOf(max) + 1); if (!OPT[K.level].includes(state[K.level])) state[K.level] = max; if (max === lv[0]) document.querySelector(`[data-key="${K.level}"]`).closest('label').style.display = 'none' }
+  if (lv.includes(max)) { OPT[K.level] = lv.slice(0, lv.indexOf(max) + 1); if (!OPT[K.level].includes(state[K.level])) state[K.level] = max; if (max === lv[0]) fixedLevel(max) }
   ix = await Svc.unitsIndex(state[K.level])
   await Dict.load([...Object.values(K), ...Object.values(OPT).flat(), ...c.countries.map((x) => x[K.country]), 'ui_layout', 'ui_layout_scatterplot', 'ui_layout_scatterplot_label_map-selection', 'gcu_loc_coordinates-restriction', 'ui_layout_label_country', 'ui_layout_label_unit', 'ui_layout_label_clear', 'ui_layout_label_restricted', 'ui_layout_label_flagged', ...Object.values(NEW)])
   if (known(NEW.mapClear)) $('clear').dataset.term = NEW.mapClear   // the button that removes what was drawn on the map has its own term
