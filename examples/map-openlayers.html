@@ -24,6 +24,7 @@
   <span class="tog" data-toggle="ui_layout_map_layer_t4-future" data-info="ui_layout_map_layer_t4-future"><i class="sq" style="background:var(--t4fut)"></i><span data-term="ui_layout_map_label_t4-future"></span></span>
   <span class="tog" data-toggle="ui_layout_map_layer_chorology" data-info="ui_layout_map_layer_chorology"><i class="sq" style="border:2px dashed var(--chorology);background:none;height:5px"></i><span data-term="ui_layout_map_label_chorology"></span></span>
   <span class="tog" data-toggle="ui_layout_map_layer_units" data-info="ui_layout_map_layer_units"><i style="background:var(--unit)"></i><span data-term="ui_layout_map_label_units"></span></span>
+  <span class="tog" data-toggle="ui_layout_map_layer_region" data-info="ui_layout_map_layer_region"><i class="sq" style="border-top:1.5px dashed #777;background:none;height:0;border-radius:0;vertical-align:3px"></i><span data-term="ui_layout_map_label_region"></span></span>
   <span><i style="border:1.5px dashed var(--flag);background:none;width:8px;height:8px"></i><span data-term="ui_layout_label_flagged"></span></span>
 </div>
 <div class="toolbar" data-std>
@@ -43,6 +44,7 @@
   <span class="group"><span class="cap" data-term="ui_layout_map_label_overlays"></span>
     <span class="row"><label><input type="checkbox" data-key="ui_layout_map_layer_chorology"> <span data-term="ui_layout_map_layer_chorology"></span></label> <input type="range" data-key="ui_layout_map_layer_chorology_opacity" data-info="ui_layout_map_layer_chorology_opacity" min="0" max="100"></span>
     <span class="row"><label><input type="checkbox" data-key="ui_layout_map_layer_units"> <span data-term="ui_layout_map_layer_units"></span></label> <input type="range" data-key="ui_layout_map_layer_units_opacity" data-info="ui_layout_map_layer_units_opacity" min="0" max="100"></span>
+    <span class="row"><label><input type="checkbox" data-key="ui_layout_map_layer_region"> <span data-term="ui_layout_map_layer_region"></span></label> <input type="range" data-key="ui_layout_map_layer_region_opacity" data-info="ui_layout_map_layer_region_opacity" min="0" max="100"></span>
   </span>
 </div>
 <div class="toolbar secondary host" id="search" data-std>
@@ -98,21 +100,21 @@ const hidden = new ol.style.Style({})
 
 // ---- the pane state, keyed by dictionary gids (ui_layout_state)
 const K = { species: 'species', country: 'gcu_id_country', unit: 'gcu_id_number', flagSet: 'gcu_loc_climate_flag', flagD: 'gcu_loc_climate_flag_distance', flagT: 'gcu_loc_climate_flag_temperature', flagP: 'gcu_loc_climate_flag_precipitation', level: 'gcu_loc_coordinates-restriction_level', base: 'ui_layout_map_layer_base', draw: 'ui_layout_map_draw-mode', sel: 'ui_layout_map_selection', fScenario: 'ui_layout_map_layer_t4-future_scenario', fPeriod: 'ui_layout_map_layer_t4-future_period', hidden: 'ui_layout_map_layers-hidden', variant: 'ui_layout_scatterplot_view_classes_variant', selection: 'ui_layout_units_selection', unitsMode: 'ui_layout_units_mode' }
-const LAYER = { rpp: 'ui_layout_map_layer_rpp', mhs: 'ui_layout_map_layer_mhs', t4cur: 'ui_layout_map_layer_t4-current', t4fut: 'ui_layout_map_layer_t4-future', choro: 'ui_layout_map_layer_chorology', units: 'ui_layout_map_layer_units' }
+const LAYER = { rpp: 'ui_layout_map_layer_rpp', mhs: 'ui_layout_map_layer_mhs', t4cur: 'ui_layout_map_layer_t4-current', t4fut: 'ui_layout_map_layer_t4-future', choro: 'ui_layout_map_layer_chorology', units: 'ui_layout_map_layer_units', region: 'ui_layout_map_layer_region' }
 const E = (root, ...lids) => lids.map((l) => `${root}_${l}`)
 const OPT = { [K.base]: E('ui_layout_map_layer_base', 'none', 'boundary', 'hillshade', 'gray', 'osm', 'topo'), [K.draw]: E('ui_layout_map_draw-mode', 'none', 'point', 'box', 'polygon'), [K.variant]: E('ui_layout_scatterplot_view_classes_variant', 'potential', 'dispersal') }
 const run = { layers: [] }   // what the "i" mark reports: the species' map layers
 // which layers exist for the chosen species (the units always do). A legend entry of a layer that does not exist is not a
 // switch; its check box and slider are dimmed, but the check box still takes clicks, so that a configuration of layers
 // outlasts the species; the future layer's selectors work only while that layer is switched on (Milko, 2026-12-04)
-const avail = { units: true }
+const avail = { units: true, region: true }
 function dimRows() {
   for (const [id, g] of Object.entries(LAYER)) {
     const row = $K(g).closest('.row'), ok = !!avail[id]; row.classList.toggle('na', !ok)
     for (const el of row.querySelectorAll('input[type=range], select')) el.disabled = !ok || (id === 't4fut' && !state[g])
   }
 }
-const LBL = { selection: 'ui_layout_units_selection', restricted: 'ui_layout_label_restricted', flagged: 'ui_layout_label_flagged', unit: 'ui_layout_label_unit', neverOnMap: 'ui_layout_map_label_never-on-map', click: 'ui_layout_map_label_click', presence: 'ui_layout_map_label_presence', suitability: 'ui_layout_map_label_suitability', t4cur: 'ui_layout_map_label_t4-current', t4fut: 'ui_layout_map_label_t4-future', chorology: 'ui_layout_map_label_chorology', units: 'ui_layout_map_label_units', mapSel: 'ui_layout_scatterplot_label_map-selection',
+const LBL = { selection: 'ui_layout_units_selection', restricted: 'ui_layout_label_restricted', flagged: 'ui_layout_label_flagged', unit: 'ui_layout_label_unit', neverOnMap: 'ui_layout_map_label_never-on-map', click: 'ui_layout_map_label_click', presence: 'ui_layout_map_label_presence', suitability: 'ui_layout_map_label_suitability', t4cur: 'ui_layout_map_label_t4-current', t4fut: 'ui_layout_map_label_t4-future', chorology: 'ui_layout_map_label_chorology', units: 'ui_layout_map_label_units', region: 'ui_layout_map_label_region', mapSel: 'ui_layout_scatterplot_label_map-selection',
   search: 'ui_layout_label_search', country: 'ui_layout_label_country', layersRow: 'ui_layout_map_label_available-layers', futureRow: 'ui_layout_map_label_future-settings', unitsRow: 'ui_layout_label_units-summary',
   nUnits: 'ui_layout_label_units-count', nRestricted: 'ui_layout_label_restricted-count', nFlagged: 'ui_layout_label_flagged-count', nSelected: 'ui_layout_label_selected-count', nHidden: 'ui_layout_label_selected-hidden', hints: 'ui_layout_map_label_hints', point: 'ui_layout_map_draw-mode_point', box: 'ui_layout_map_draw-mode_box', polygon: 'ui_layout_map_draw-mode_polygon' }
 const DIST = 'gcu_loc_climate_distance'
@@ -133,7 +135,20 @@ const linkStyle = new ol.style.Style({ stroke: new ol.style.Stroke({ color: '#b7
 const unitsStyle = (f) => { if (f.get('link')) return linkStyle; if (f.get('hidden')) return hidden; const id = f.get('gcu_id_number'), s = [flagged(f) ? flagStyle : unitStyle]; if (selected(id)) s.push(selRing); if (id === state[K.unit]) s.push(chosenHalo, chosenRing); return s }
 const units = new ol.layer.Vector({ source: new ol.source.Vector(), style: unitsStyle })
 const picked = new ol.layer.Vector({ source: new ol.source.Vector(), style: unitsStyle })   // the chosen unit's polygon, fetched on demand
-const layers = { rpp, mhs, t4cur, t4fut, choro, units }
+// the outline of the EUFGIS project region, the limit of the climate grids (Milko, 2026-12-04): outside it no source has
+// values. The grids were extracted on sides that are straight in longitude and latitude (checked on the WorldClim cells
+// along three land sides), so every side gets intermediate points before it is projected, else OpenLayers would draw
+// the straight line of the map's projection between two corners up to 3 000 km apart.
+const region = new ol.layer.Vector({ source: new ol.source.Vector(), style: new ol.style.Style({ stroke: new ol.style.Stroke({ color: '#777', width: 1.2, lineDash: [3, 5] }) }) })
+fetch(FILES + 'maps/basemap/eufgis_region.geojson').then((r) => r.json()).then((g) => {
+  const geom = (g.features ? g.features[0].geometry : g), polys = geom.type === 'Polygon' ? [geom.coordinates] : geom.coordinates
+  for (const poly of polys) for (const ring of poly) {
+    const line = []
+    for (let i = 0; i < ring.length - 1; i++) { const [ax, ay] = ring[i], [bx, by] = ring[i + 1], n = Math.max(1, Math.ceil(Math.max(Math.abs(bx - ax), Math.abs(by - ay)) / 0.25)); for (let k = 0; k < n; k++) line.push(ol.proj.fromLonLat([ax + (bx - ax) * k / n, ay + (by - ay) * k / n], laea)) }
+    line.push(ol.proj.fromLonLat(ring[ring.length - 1], laea)); region.getSource().addFeature(new ol.Feature(new ol.geom.LineString(line)))
+  }
+}).catch(() => {})
+const layers = { rpp, mhs, t4cur, t4fut, choro, region, units }
 // base maps (raster tiles in Web Mercator, reprojected by OpenLayers to EPSG:3035), keyed by the element's last segment
 const xyz = (url, attributions) => new ol.layer.Tile({ source: new ol.source.XYZ({ url, attributions, crossOrigin: 'anonymous', maxZoom: 17 }), opacity: 0.7 })
 const basemaps = {
@@ -374,6 +389,7 @@ Promise.all([Svc.catalogue(), Dict.defaults()]).then(async ([c, defaults]) => {
   const stored = Store.load('map')
   state = { ...defaults, [K.species]: null, [K.variant]: OPT[K.variant][1], ...Object.fromEntries(Object.entries(stored).filter(([k]) => REMEMBER.includes(k))), [K.hidden]: false }
   for (const k of [K.fScenario, K.fPeriod]) if (!OPT[k].includes(state[k])) state[k] = OPT[k][0]
+  if (state[LAYER.region] == null) state[LAYER.region] = true   // on unless switched off
   if (stored.view && stored.view.center && stored.view.zoom) map.getView().setCenter(stored.view.center), map.getView().setZoom(stored.view.zoom)
   const q = new URLSearchParams(location.search)
   for (const k of [...Object.values(K), ...Object.values(LAYER), ...Object.values(LAYER).map((l) => l + '_opacity')]) if (q.has(k)) state[k] = parse(q.get(k))

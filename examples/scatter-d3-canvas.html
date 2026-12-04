@@ -129,7 +129,7 @@ const OPT = {
   [K.bin]: E('ui_layout_scatterplot_view_classes_bin', '0-5x50', '1x100', '2x200'),
 }
 const LEGEND = E('ui_layout_scatterplot_view_classes_legend', '0', '1', '2', '3')
-const LBL = { base: 'ui_layout_scatterplot_label_base', species: 'ui_layout_scatterplot_label_species', unitsPresent: 'ui_layout_scatterplot_label_units-present', unitsFuture: 'ui_layout_scatterplot_label_units-future', mapSel: 'ui_layout_scatterplot_label_map-selection', envPresent: 'ui_layout_scatterplot_label_envelope-present', binArrows: 'ui_layout_scatterplot_label_bin-arrows', projection: 'ui_layout_scatterplot_label_projection', restricted: 'ui_layout_label_restricted', flagged: 'ui_layout_label_flagged', refPoint: 'ui_layout_label_reference-point', area: 'ui_layout_label_area', areaLine: 'ui_layout_scatterplot_label_area-line', selMoved: 'ui_layout_scatterplot_label_selection-moved', selEmpty: 'ui_layout_scatterplot_label_selection-empty', selTooLarge: 'ui_layout_scatterplot_label_selection-too-large', selOutside: 'ui_layout_scatterplot_label_selection-outside', noGrids: 'ui_layout_issue_no-grids', noData: 'ui_layout_label_no-data', unit: 'ui_layout_label_unit' }
+const LBL = { base: 'ui_layout_scatterplot_label_base', species: 'ui_layout_scatterplot_label_species', unitsPresent: 'ui_layout_scatterplot_label_units-present', unitsFuture: 'ui_layout_scatterplot_label_units-future', mapSel: 'ui_layout_scatterplot_label_map-selection', envPresent: 'ui_layout_scatterplot_label_envelope-present', binArrows: 'ui_layout_scatterplot_label_bin-arrows', projection: 'ui_layout_scatterplot_label_projection', restricted: 'ui_layout_label_restricted', flagged: 'ui_layout_label_flagged', refPoint: 'ui_layout_label_reference-point', area: 'ui_layout_label_area', areaLine: 'ui_layout_scatterplot_label_area-line', selMoved: 'ui_layout_scatterplot_label_selection-moved', selEmpty: 'ui_layout_scatterplot_label_selection-empty', selTooLarge: 'ui_layout_scatterplot_label_selection-too-large', selOutside: 'ui_layout_scatterplot_label_selection-outside', selOff: 'ui_layout_scatterplot_label_selection-off-region', noGrids: 'ui_layout_issue_no-grids', noData: 'ui_layout_label_no-data', unit: 'ui_layout_label_unit' }
 const DIST = 'gcu_loc_climate_distance', AREA = 'gcu_loc_climate_area', AMIN = AREA + '_min', AMAX = AREA + '_max', PELEV = 'gcu_loc_climate_elevation'   // the unit's area: mean, minimum and maximum of its climate; the flag is Flag (panes.js)
 const NUMERIC = new Set([K.flagT, K.flagP, K.binMin, K.radius, K.baseOp, K.speciesOp, K.unitsOp, K.selOp])
 let state = {}
@@ -455,6 +455,12 @@ function pulse(px, py, rgb = '0,137,123') {
   }
   requestAnimationFrame(frame)
 }
+// the EUFGIS project region (the polygon the map draws, the limit of the climate grids): a selection that lies wholly
+// outside it says so. Its sides are straight in longitude and latitude, as the grids were extracted, so a plain test does.
+let regionRings = null
+fetch('../maps/basemap/eufgis_region.geojson').then((r) => r.json()).then((g) => { const geom = g.features ? g.features[0].geometry : g; regionRings = (geom.type === 'Polygon' ? [geom.coordinates] : geom.coordinates).map((p) => p[0]) }).catch(() => {})
+const inRing = ([px, py], r) => { let c = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) { const [xi, yi] = r[i], [xj, yj] = r[j]; if ((yi > py) !== (yj > py) && px < (xj - xi) * (py - yi) / (yj - yi) + xi) c = !c } return c }
+const offRegion = (geom) => { if (!regionRings) return false; const ps = geom.type === 'Point' ? [geom.coordinates] : (geom.type === 'Polygon' ? [geom.coordinates] : geom.coordinates).flatMap((p) => p[0]); return ps.every((p) => !regionRings.some((r) => inRing(p, r))) && !regionRings.some((r) => r.some((q) => geom.type !== 'Point' && (geom.type === 'Polygon' ? [geom.coordinates] : geom.coordinates).some((p) => inRing(q, p[0])))) }
 // ---- the map → scatterplot link: ui_layout_map_selection, a GeoJSON Point or Polygon (WGS84), arrives in a state message
 // (or as ?point= / ?bbox=); the service answers with the surveyed cells inside and, for a point, the climate at that place
 async function selectFromMap(geom, { quiet = false } = {}) {
@@ -472,13 +478,13 @@ async function selectFromMap(geom, { quiet = false } = {}) {
     const where = `${T('latitude')} ${lat.toFixed(3)}° · ${T('longitude')} ${lon.toFixed(3)}°` + (r[ELEV] != null ? ` · ${Math.round(r[ELEV])} ${Dict.unit(ELEV)}` : '')
     if (r.cells.length) say(where)
     else if (run.point) say(`${where} — ${low(r.reading ?? state[K.selCells])}${r.nearest ? `, ${(r.nearest.metres / 1000).toFixed(1)} km` : ''}`)
-    else say(`${where} — ${T(LBL.selEmpty)}`, Dict.def(LBL.selEmpty), true)
+    else { const off = offRegion(geom) ? LBL.selOff : LBL.selEmpty; say(`${where} — ${T(off)}`, Dict.def(off), true) }
   } else if (r.too_large) {   // refused before anything was read: the shape's cells and the installation's limit
     run.tooLarge = r.too_large; say(`${T(LBL.selTooLarge)}: ${N(r.too_large.cells)} > ${N(r.too_large.limit)}`, Dict.def(LBL.selTooLarge), true)
   } else {
     if (r.grid) { run.grid = r.grid; if (!c.present) run.gridPresent = (await Svc.selection(geom, stateFor(presentOf(c)))).grid ?? null }
     const cells = areaCells(), [xa, xb] = x0.domain(), [ya, yb] = y0.domain(), out = cells.filter((d) => d[0] < xa || d[0] > xb || d[1] < ya || d[1] > yb).length   // the axes are fixed by the surveyed cells and do not stretch
-    if (!cells.length) say(T(LBL.selEmpty), Dict.def(LBL.selEmpty), true)
+    if (!cells.length) { const off = offRegion(geom) ? LBL.selOff : LBL.selEmpty; say(T(off), Dict.def(off), true) }
     else say(`${N(cells.length)} ${low(r.reading ?? state[K.selCells])}${out ? ` · ${N(out)} ${T(LBL.selOutside)}` : ''}`, out ? Dict.def(LBL.selOutside) : '')
   }
   $('mapSel').style.display = ''; buildLegend(); draw()
