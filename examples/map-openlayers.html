@@ -371,8 +371,9 @@ async function infoAt(coordinate, pixel, head) {
 // clicked point (Milko, 2026-12-07): it is hidden while the pointer is outside the map and returns when it comes back.
 // A shape being drawn stays visible, so a box or polygon begun is not lost from sight.
 let sketching = false
-map.getViewport().addEventListener('pointerleave', () => { if (drawInt && !sketching) drawInt.getOverlay().setVisible(false) })
-map.getViewport().addEventListener('pointerenter', () => { if (drawInt) drawInt.getOverlay().setVisible(true) })
+// (the tool's own layer is not one of the map's layers: changing its visibility does not redraw the map, so the map is asked to)
+map.getViewport().addEventListener('pointerleave', () => { if (drawInt && !sketching) { drawInt.getOverlay().setVisible(false); map.render() } })
+map.getViewport().addEventListener('pointerenter', () => { if (drawInt) { drawInt.getOverlay().setVisible(true); map.render() } })
 /** the read-out of a drawn box or polygon (Milko, 2026-12-07): what it is and how many corners, its extent, its area
  *  (computed here, on the sphere), then the elevation range over its 1 km cells from the service — which refuses a shape
  *  above the installation's grid cells limit and has no answer where the grids are not installed. Kept in run.shape
