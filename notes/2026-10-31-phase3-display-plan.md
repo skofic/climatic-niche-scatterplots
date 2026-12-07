@@ -539,3 +539,5 @@ Milko's last three points on the map pane (`scrapbook/2026-12-04 Aoolication rev
 Service tests 21 pass / 1 pending. Terms requested in [this note](2026-12-07-handoff-metadata-store-shape-read-out.md). Laptop only.
 
 **Milko's choice the same day:** ramp *b* (the same green, 80 % opaque at the lowest values, fully opaque from 0.3) is now the presence layer's ramp; the try-out parameter is removed. The footer is approved as built.
+
+**Terms created the same day** ([reply](2026-12-07-metadata-store-shape-read-out-done.md)), identifiers as proposed. The pages now use the short labels: "Box, 4 corners · Latitude … · Longitude … · Area: 1,797 km² · Elevation: 521 m (142–1,374)", "Shape too large for its elevation (1,010,041 > 50,000)", and "Elevation" for a point and in the unit hover windows of both panes. Not published.

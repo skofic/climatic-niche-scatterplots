@@ -325,7 +325,7 @@ function setDraw() {   // changing the mode keeps what was drawn (draw, switch o
 // ---- units under the pointer: the hover window, option-click = toggle in the selection, click = choose the unit
 const unitAt = (pixel) => map.forEachFeatureAtPixel(pixel, (f) => f, { layerFilter: (l) => l === units || l === picked, hitTolerance: 4 })
 const ELEV = 'geo_shape_elevation'   // the unit polygon's mean elevation (with gcu_loc_elevation-min / -max) and, at a clicked point, the WorldClim elevation layer — both from the service (2026-11-12)
-const elevation = (get) => get(ELEV) == null ? '' : `${Dict.title(ELEV)}: ${Math.round(get(ELEV))} ${Dict.unit(ELEV)}` + (get('gcu_loc_elevation-min') != null ? ` (${get('gcu_loc_elevation-min')}–${get('gcu_loc_elevation-max')})` : '')
+const elevation = (get) => get(ELEV) == null ? '' : `${Dict.title('ui_layout_map_label_elevation')}: ${Math.round(get(ELEV))} ${Dict.unit(ELEV)}` + (get('gcu_loc_elevation-min') != null ? ` (${get('gcu_loc_elevation-min')}–${get('gcu_loc_elevation-max')})` : '')
 const unitHtml = (f) => { const T = Dict.title, id = f.get('gcu_id_number'), el = elevation((k) => f.get(k)); return `<b>${id}</b>${f.get('gcu_loc_coordinates-restriction') ? ` (${T(LBL.restricted)})` : ''}${flagged(f) ? `<br><span style="color:#b71c1c">⚠ ${T(LBL.flagged)}: ${Flag.text((k) => f.get(k), state)}</span>` : ''}${f.get(DIST) > 0 ? `<br>${T(DIST)}: ${f.get(DIST).toFixed(1)} ${Dict.unit(DIST)}` : ''}${el ? `<br>${el}` : ''}<br>${f.get('species_list').join(', ')}<br>${T('ISO_3166_1_' + id.slice(0, 3))}` }
 
 window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && state[K.unit]) { state[K.unit] = null; picked.getSource().clear(); syncControls(); refill(); post({ [K.unit]: null }) } })
@@ -369,13 +369,13 @@ async function infoAt(coordinate, pixel, head) {
  *  (computed here, on the sphere), then the elevation range over its 1 km cells from the service — which refuses a shape
  *  above the installation's grid cells limit and has no answer where the grids are not installed. Kept in run.shape
  *  for the information window, which also lists the corners. */
-const SHAPE = { corners: 'ui_layout_map_label_corners', area: 'geo_shape_area', min: 'geo_shape_elevation_min', max: 'geo_shape_elevation_max', tooLarge: 'ui_layout_map_label_elevation-too-large' }
+const SHAPE = { corners: 'ui_layout_map_label_corners', area: 'ui_layout_map_label_area', elevation: 'ui_layout_map_label_elevation', min: 'geo_shape_elevation_min', max: 'geo_shape_elevation_max', tooLarge: 'ui_layout_map_label_elevation-too-large' }
 const N = (v, d = 0) => v.toLocaleString('en', { maximumFractionDigits: d })
 function shapeText(s, sep = ' · ') {
   const T = Dict.title, parts = [`<b>${T(run.drawnAs)}</b>, ${s.corners.length} ${T(SHAPE.corners)}`,
     `${T('latitude')} ${s.box[1].toFixed(4)}° – ${s.box[3].toFixed(4)}°`, `${T('longitude')} ${s.box[0].toFixed(4)}° – ${s.box[2].toFixed(4)}°`,
     `${T(SHAPE.area)}: ${N(s.km2, s.km2 < 100 ? 1 : 0)} km²`]
-  if (s.elev) parts.push(`${T(ELEV)}: ${N(s.elev[ELEV])} ${Dict.unit(ELEV)} (${N(s.elev[SHAPE.min])}–${N(s.elev[SHAPE.max])})`)
+  if (s.elev) parts.push(`${T(SHAPE.elevation)}: ${N(s.elev[ELEV])} ${Dict.unit(ELEV)} (${N(s.elev[SHAPE.min])}–${N(s.elev[SHAPE.max])})`)
   else if (s.tooLarge) parts.push(`${T(SHAPE.tooLarge)} (${N(s.tooLarge.cells)} > ${N(s.tooLarge.limit)})`)
   return parts.join(sep)
 }
