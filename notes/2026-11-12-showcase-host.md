@@ -188,3 +188,7 @@ to the application: `publish.sh` (pages and map files; `pages` as second argumen
 Wherever the sections above say `deploy/slim.mjs`, `deploy/import-on-server.sh`, `deploy/users.sh` or the
 Caddy and Compose files, read `../skofic.io/`. Nothing changed on the server. Checked: the dictionary
 export runs from the new place; the new repository is local only (no GitHub remote yet).
+
+## The sites are open (2026-12-07)
+
+On 2026-12-07 both sites refused connections: the login guard had banned Milko's own address, because a browser opening the pages before the login fires dozens of refused requests at once (33 in a minute against a limit of 30 in ten). Milko decided to remove the login: no restricted data is on the machine, and the password was there against overload. Done the same day: the three users set aside (`auth/users.off.txt`), a `fail2ban` guard on the request rate in its place (`caddy-flood`: over 300 requests to the services from one address within a one-minute window, one hour's ban; a visit counts about 45, a test flood of 800 was banned), a `robots.txt` on both sites asking search engines to stay out, and the login guard changed to count only refused requests that sent credentials. Files and recipe in `../skofic.io`; record in `../shared/deployments.md`.
