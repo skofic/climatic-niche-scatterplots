@@ -525,3 +525,15 @@ Built on the laptop: the service (`/selection` takes `ui_layout_scatterplot_sele
 **Terms created the same day** ([reply](2026-12-04-metadata-store-surveyed-reading-warning-done.md)), pages verified in the joint page: the warning mark stands beside the Cells switch and beside Draw with EU-Trees4F and with WorldClim under Surveyed cells, and is absent with WorldClim under Grid cells; the legend reads "project region", the check box "Project region"; a point at 60° E, 50° N reads "Outside the project region". Not published.
 
 **Iterations 30–31 published on both servers on 2026-12-04, at Milko's word, before his validation:** on each the dictionary (work server by `metadata-store`, showcase copied from the laptop, 0 errors), the service (tests 19 pass / 2 pending; on the work server the base test failed once right after the upgrade and passed on the rerun), the pages, the region file with the map files, the base cache warmed for 58 pairs. The facts read grids true / limit 50,000 on the work server and false / 0 on the showcase server, where every selection reads the surveyed cells. Checked in a browser on the work server: the region is drawn and the Serbian box gives 2,880 grid cells with WorldClim.
+
+## Iteration 32 — closing the map pane: the read-out of a shape, server settings, a stronger presence layer (2026-12-07)
+
+Milko's last three points on the map pane (`scrapbook/2026-12-04 Aoolication revision-map-pane.md`), decided the same day.
+
+**The read-out of a drawn shape.** The footer showed nothing for a box or polygon. It now shows the tool and the number of corners, the extent in latitude and longitude, the area (computed by the page on the sphere) and the elevation — mean, with minimum and maximum in brackets — from the WorldClim elevation of the 1 km cells whose centre lies inside (new route `POST /selection/elevation`). The elevation is held to the grid cells limit (reused, Milko) and is absent where the grids are not installed; above the limit the footer says so with both numbers. The Map selection row of the information window repeats the figures and lists every corner as latitude, longitude. Measured on the laptop: 2,880 cells 0.6 s, 25,344 cells 6.9 s the first time.
+
+**Server-specific settings.** The mechanism exists since the grid cells limit: a setting of the service, reported in the catalogue's facts. The 5 km within which a point takes the nearest surveyed cell moved into it (`nearestCellKm`, fact `ui_layout_fact_nearest-cell-distance`). The default climate source stays in the pages until asked for.
+
+**The presence layer.** Too pale among other layers or over a painted base map: most of a species' area has low values, which the ramp drew at a quarter opacity. Three stronger ramps can be tried with `?ramp=a`, `b` or `c` on the map page or the joint page; without the parameter the first ramp stays until Milko picks one. Suitability is not changed (Milko: perfect as it is). The test browser does not draw these rasters, so only Milko can judge them.
+
+Service tests 21 pass / 1 pending. Terms requested in [this note](2026-12-07-handoff-metadata-store-shape-read-out.md). Laptop only.

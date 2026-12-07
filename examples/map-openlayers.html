@@ -83,7 +83,16 @@ const cogSource = (path) => new ol.source.GeoTIFF({ sources: [{ url: FILES + pat
 const cog = (style) => new ol.layer.WebGLTile({ style, opacity: 0.85, visible: false })   // shown by applyLayers() once the state is known
 // Atlas RPP: Float32 0…1 with −1 = uncertain / no data; MHS: 0…1; EU-Trees4F bin: 0/1 Int16 on the 10 km INSPIRE grid
 const ramp = (from, to) => ['interpolate', ['linear'], ['band', 1], 0, [255, 255, 255, 0], 0.05, [...from, 0.25], 1, [...to, 1]]
-const rpp = cog({ color: ['case', ['<', ['band', 1], 0], [0, 0, 0, 0], ramp([200, 230, 180], [26, 122, 26])] })
+// The presence layer was too pale to read over a painted base map or among other layers (Milko, 2026-12-07): most of a
+// species' area has low values, which the first ramp drew at a quarter opacity. TRY-OUT: ?ramp=a|b|c (on this page or on
+// the joint page) chooses among three stronger ramps; without it the first ramp stays, until Milko picks one.
+const RAMPS = {
+  a: [0, [255, 255, 255, 0], 0.05, [150, 205, 120, 0.65], 0.4, [60, 150, 50, 0.9], 1, [15, 90, 20, 1]],
+  b: [0, [255, 255, 255, 0], 0.05, [120, 190, 90, 0.8], 0.3, [40, 135, 40, 1], 1, [5, 70, 15, 1]],
+  c: [0, [255, 255, 255, 0], 0.05, [90, 180, 120, 0.85], 0.3, [0, 120, 70, 1], 1, [0, 60, 40, 1]],
+}
+const rampChoice = (() => { try { return new URLSearchParams(location.search).get('ramp') ?? new URLSearchParams(parent.location.search).get('ramp') } catch { return null } })()
+const rpp = cog({ color: ['case', ['<', ['band', 1], 0], [0, 0, 0, 0], RAMPS[rampChoice] ? ['interpolate', ['linear'], ['band', 1], ...RAMPS[rampChoice]] : ramp([200, 230, 180], [26, 122, 26])] })
 const mhs = cog({ color: ramp([200, 215, 240], [31, 78, 156]) })
 // EU-Trees4F binary layers: the realised ("nat") variant exists for the current period only; future periods come
 // as potential ("pot"), natural dispersal ("disp") and their land-use clips.
@@ -245,7 +254,7 @@ function infoCard() {
     avail.t4fut && state[LAYER.t4fut] && { term: LBL.futureRow, html: [K.fScenario, K.fPeriod, K.variant].map((k) => E(T(state[k]))).join(SEP) },
     state[K.country] && { term: LBL.country, html: E(T(state[K.country])) },
     u && { term: LBL.unit, html: `${E(u.gcu_id_number)}${u['gcu_loc_coordinates-restriction'] ? ` (${E(T(LBL.restricted))})` : ''}${Flag.on(u, state) ? ` ⚠ ${E(Flag.text(u, state))}` : ''}` },
-    g && { term: K.sel, html: g.type === 'Point' ? `${E(T(LBL.point))}${SEP}${E(T('latitude'))} ${g.coordinates[1].toFixed(4)}°${SEP}${E(T('longitude'))} ${g.coordinates[0].toFixed(4)}°` : E(T(run.drawnAs === LBL.box ? LBL.box : LBL.polygon)) },   // named by the tool that drew it
+    g && { term: K.sel, html: g.type === 'Point' ? `${E(T(LBL.point))}${SEP}${E(T('latitude'))} ${g.coordinates[1].toFixed(4)}°${SEP}${E(T('longitude'))} ${g.coordinates[0].toFixed(4)}°` : (run.shape ? shapeText(run.shape, SEP) + `<div class="corners">${run.shape.corners.map((c, i) => `<span>${i + 1}. ${c[1].toFixed(4)}°, ${c[0].toFixed(4)}°</span>`).join('')}</div>` : E(T(run.drawnAs === LBL.box ? LBL.box : LBL.polygon))) },   // named by the tool that drew it; its figures and its corners (latitude, longitude)
     { term: LBL.unitsRow, html: [n(sel.length, LBL.nUnits), n(sel.filter((x) => x['gcu_loc_coordinates-restriction']).length, LBL.nRestricted), n(sel.filter((x) => Flag.on(x, state)).length, LBL.nFlagged), n(picks.length, LBL.nSelected) + (off ? ` (${n(off, LBL.nHidden)})` : '')].join(SEP) },
   ])
 }
@@ -316,7 +325,7 @@ function setDraw() {   // changing the mode keeps what was drawn (draw, switch o
   drawInt.on('drawstart', () => drawn.getSource().clear())
   drawInt.on('drawend', (ev) => {
     const geom = ev.feature.getGeometry(), g = JSON.parse(wgs.writeGeometry(geom)); state[K.sel] = g; run.drawnAs = state[K.draw]; post({ [K.sel]: g }); updateInfo()
-    if (g.type === 'Point') infoAt(geom.getCoordinates(), map.getPixelFromCoordinate(geom.getCoordinates()), Dict.title(LBL.mapSel)); else $('info').textContent = `${g.type} → ${Dict.title(LBL.mapSel)}`
+    if (g.type === 'Point') { run.shape = null; infoAt(geom.getCoordinates(), map.getPixelFromCoordinate(geom.getCoordinates()), Dict.title(LBL.mapSel)) } else shapeInfo(g, geom)
   })
   map.addInteraction(drawInt)
 }
@@ -363,12 +372,36 @@ async function infoAt(coordinate, pixel, head) {
   const r = await Svc.selection({ type: 'Point', coordinates: [lon, lat] }).catch(() => null)
   if (r && r[ELEV] != null && seq === infoSeq) $('info').innerHTML += ` · ${elevation((k) => (k === ELEV ? r[ELEV] : null))}`
 }
+/** the read-out of a drawn box or polygon (Milko, 2026-12-07): what it is and how many corners, its extent, its area
+ *  (computed here, on the sphere), then the elevation range over its 1 km cells from the service — which refuses a shape
+ *  above the installation's grid cells limit and has no answer where the grids are not installed. Kept in run.shape
+ *  for the information window, which also lists the corners. */
+const SHAPE = { corners: 'ui_layout_map_label_corners', area: 'geo_shape_area', min: 'geo_shape_elevation_min', max: 'geo_shape_elevation_max', tooLarge: 'ui_layout_map_label_elevation-too-large' }
+const N = (v, d = 0) => v.toLocaleString('en', { maximumFractionDigits: d })
+function shapeText(s, sep = ' · ') {
+  const T = Dict.title, parts = [`<b>${T(run.drawnAs)}</b>, ${s.corners.length} ${T(SHAPE.corners)}`,
+    `${T('latitude')} ${s.box[1].toFixed(4)}° – ${s.box[3].toFixed(4)}°`, `${T('longitude')} ${s.box[0].toFixed(4)}° – ${s.box[2].toFixed(4)}°`,
+    `${T(SHAPE.area)}: ${N(s.km2, s.km2 < 100 ? 1 : 0)} km²`]
+  if (s.elev) parts.push(`${T(ELEV)}: ${N(s.elev[ELEV])} ${Dict.unit(ELEV)} (${N(s.elev[SHAPE.min])}–${N(s.elev[SHAPE.max])})`)
+  else if (s.tooLarge) parts.push(`${T(SHAPE.tooLarge)} (${N(s.tooLarge.cells)} > ${N(s.tooLarge.limit)})`)
+  return parts.join(sep)
+}
+async function shapeInfo(g, geom) {
+  const ring = g.type === 'Polygon' ? g.coordinates[0] : g.coordinates[0][0], corners = ring.slice(0, -1), xs = corners.map((c) => c[0]), ys = corners.map((c) => c[1]), seq = ++infoSeq
+  const s = run.shape = { corners, box: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)], km2: ol.sphere.getArea(geom, { projection: laea }) / 1e6, elev: null, tooLarge: null }
+  $('info').innerHTML = shapeText(s)
+  const r = await Svc.shapeElevation(g).catch(() => null)
+  if (!r || run.shape !== s) return
+  s.elev = r.elevation; s.tooLarge = r.too_large ?? null
+  if (seq === infoSeq) $('info').innerHTML = shapeText(s)
+  updateInfo()
+}
 // the host page's state arrives as messages; a cleared selection from the host or the scatterplot clears the drawing without echo
 window.addEventListener('message', async (e) => {
   if (e.data?.type !== 'state' || !cat) return
   const p = e.data, speciesChanged = K.species in p && p[K.species] !== state[K.species], levelChanged = K.level in p && p[K.level] !== state[K.level], unitChanged = K.unit in p && p[K.unit] !== state[K.unit], countryChanged = K.country in p && p[K.country] !== state[K.country]
   for (const [k, v] of Object.entries(p)) if (k !== 'type') state[k] = v
-  if (K.sel in p && !p[K.sel]) drawn.getSource().clear()
+  if (K.sel in p && !p[K.sel]) { drawn.getSource().clear(); run.shape = null }
   if (K.hidden in p) state[K.hidden] = !!p[K.hidden]
   if (K.selection in p) { units.changed(); picked.changed() }   // refill() below shows or hides them
   syncControls(); applyLayers()
@@ -396,11 +429,11 @@ Promise.all([Svc.catalogue(), Dict.defaults()]).then(async ([c, defaults]) => {
   if (q.get('embedded')) document.body.classList.add('embedded')
   if (q.get('settings')) document.body.classList.add('settings')   // the drawing settings open at load (dev and presets)
   ix = await Svc.unitsIndex(state[K.level])
-  await Dict.load([...Object.values(K), ...Object.values(LAYER), ...Object.values(LAYER).map((l) => l + '_opacity'), ...Object.values(OPT).flat(), ...Object.values(LBL), ...c.countries.map((x) => x[K.country]), 'ui_layout_map', 'ui_layout_map_layer', 'ui_layout_label_unit', 'ui_layout_label_flagged', 'ui_layout_label_clear', 'ui_layout_label_country', 'ui_layout_label_reset', 'latitude', 'longitude', DIST, ELEV, ...Flag.TERMS])
+  await Dict.load([...Object.values(K), ...Object.values(LAYER), ...Object.values(LAYER).map((l) => l + '_opacity'), ...Object.values(OPT).flat(), ...Object.values(LBL), ...Object.values(SHAPE), ...c.countries.map((x) => x[K.country]), 'ui_layout_map', 'ui_layout_map_layer', 'ui_layout_label_unit', 'ui_layout_label_flagged', 'ui_layout_label_clear', 'ui_layout_label_country', 'ui_layout_label_reset', 'latitude', 'longitude', DIST, ELEV, ...Flag.TERMS])
   await Dict.load(['ui_layout_map_label_clear', 'ui_layout_input_search']); if (Dict.terms.get('ui_layout_map_label_clear')) $('drawClear').dataset.term = 'ui_layout_map_label_clear'   // asked for on 2026-11-30: used once the dictionary knows them
   await Dict.labels(); Pop.shortLabels(); bindControls(); Flag.bind(() => state, (k) => { if (k === Flag.LINES) linkSync(); refill(); units.changed(); remember() }); syncControls(); applyLayers(); Info.use(() => ({ ...state, ...(cat.facts ?? {}) })); Info.init()   // the installation's facts beside the state: the conditions of the warnings may name them
   await showSpeciesLayers(state[K.species])
-  $('drawClear').addEventListener('click', () => { drawn.getSource().clear(); state[K.sel] = null; post({ [K.sel]: null }); updateInfo() })
+  $('drawClear').addEventListener('click', () => { drawn.getSource().clear(); state[K.sel] = null; run.shape = null; post({ [K.sel]: null }); updateInfo() })
   for (const el of document.querySelectorAll('.legend .tog')) { el.addEventListener('click', () => { if (el.classList.contains('na')) return; state[el.dataset.toggle] = !state[el.dataset.toggle]; syncControls(); applyLayers() }) }   // without a species its layers do not exist: their chips are not switches, and keep their setting for when one is chosen
   $('settings').addEventListener('click', () => document.body.classList.toggle('settings'))
   $('hide').addEventListener('click', () => { state[K.hidden] = !state[K.hidden]; applyLayers() })   // not remembered between sessions
