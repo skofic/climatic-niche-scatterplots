@@ -537,3 +537,5 @@ Milko's last three points on the map pane (`scrapbook/2026-12-04 Aoolication rev
 **The presence layer.** Too pale among other layers or over a painted base map: most of a species' area has low values, which the ramp drew at a quarter opacity. Three stronger ramps can be tried with `?ramp=a`, `b` or `c` on the map page or the joint page; without the parameter the first ramp stays until Milko picks one. Suitability is not changed (Milko: perfect as it is). The test browser does not draw these rasters, so only Milko can judge them.
 
 Service tests 21 pass / 1 pending. Terms requested in [this note](2026-12-07-handoff-metadata-store-shape-read-out.md). Laptop only.
+
+**Milko's choice the same day:** ramp *b* (the same green, 80 % opaque at the lowest values, fully opaque from 0.3) is now the presence layer's ramp; the try-out parameter is removed. The footer is approved as built.
