@@ -241,14 +241,14 @@ function infoCard() {
   const head = state[K.species] ? `<div class="taxon">${E(state[K.species])}</div>` : `<div class="ask">${E(T(LBL.search))}</div>`
   const pill = (id) => `<span class="pill"><i style="${SWATCH[id]}"></i><b>${E(T(LBL[LEGEND_OF[id]]))}</b></span>`
   const g = state[K.sel], picks = state[K.selection] ?? [], onMap = new Set(units.getSource().getFeatures().map((f) => f.get('gcu_id_number'))), off = picks.filter((id) => !onMap.has(id)).length
-  const n = (v, term) => `<span title="${E(Dict.def(term))}"><b>${v}</b> ${E(T(term))}</span>`
+  const nF = sel.filter((x) => Flag.on(x, state)).length, n = (v, term) => `<span title="${E(Dict.def(term))}"><b>${v.toLocaleString('en')}</b> ${E(T(term))}</span>`
   return Info.table(head, [
     state[K.species] && { term: LBL.layersRow, html: run.layers.length ? run.layers.map(pill).join('') : '—' },
     avail.t4fut && state[LAYER.t4fut] && { term: LBL.futureRow, html: [K.fScenario, K.fPeriod, K.variant].map((k) => E(T(state[k]))).join(SEP) },
     state[K.country] && { term: LBL.country, html: E(T(state[K.country])) },
     u && { term: LBL.unit, html: `${E(u.gcu_id_number)}${u['gcu_loc_coordinates-restriction'] ? ` (${E(T(LBL.restricted))})` : ''}${Flag.on(u, state) ? ` ⚠ ${E(Flag.text(u, state))}` : ''}` },
     g && { term: K.sel, html: g.type === 'Point' ? `${E(T(LBL.point))}${SEP}${E(T('latitude'))} ${g.coordinates[1].toFixed(4)}°${SEP}${E(T('longitude'))} ${g.coordinates[0].toFixed(4)}°` : (run.shape ? shapeText(run.shape, SEP) + `<div class="corners">${run.shape.corners.map((c, i) => `<span>${i + 1}. ${c[1].toFixed(4)}°, ${c[0].toFixed(4)}°</span>`).join('')}</div>` : E(T(run.drawnAs === LBL.box ? LBL.box : LBL.polygon))) },   // named by the tool that drew it; its figures and its corners (latitude, longitude)
-    { term: LBL.unitsRow, html: [n(sel.length, LBL.nUnits), n(sel.filter((x) => x['gcu_loc_coordinates-restriction']).length, LBL.nRestricted), n(sel.filter((x) => Flag.on(x, state)).length, LBL.nFlagged), n(picks.length, LBL.nSelected) + (off ? ` (${n(off, LBL.nHidden)})` : '')].join(SEP) },
+    { term: LBL.unitsRow, html: [n(sel.length, LBL.nUnits), n(sel.filter((x) => x['gcu_loc_coordinates-restriction']).length, LBL.nRestricted), n(nF, LBL.nFlagged), n(picks.length, LBL.nSelected) + (off ? ` (${n(off, LBL.nHidden)})` : '')].join(SEP) + (nF ? `<div>${E(Flag.rule(state))}</div>` : '') },   // the rule of the flag under the counts, as on the scatterplot
   ])
 }
 function updateInfo() { Pop.set($('status'), '·'); remember() }   // the mark glows; its window is drawn from the state when opened
@@ -399,8 +399,10 @@ async function shapeInfo(g, geom) {
   updateInfo()
 }
 // the host page's state arrives as messages; a cleared selection from the host or the scatterplot clears the drawing without echo
+const early = []; let started = false
 window.addEventListener('message', async (e) => {
-  if (e.data?.type !== 'state' || !cat) return
+  if (e.data?.type !== 'state') return
+  if (!started) { early.push(e.data); return }   // the host may speak before this pane is ready: kept and applied at the end of the start (2026-12-09)
   const p = e.data, speciesChanged = K.species in p && p[K.species] !== state[K.species], levelChanged = K.level in p && p[K.level] !== state[K.level], unitChanged = K.unit in p && p[K.unit] !== state[K.unit], countryChanged = K.country in p && p[K.country] !== state[K.country]
   for (const [k, v] of Object.entries(p)) if (k !== 'type') state[k] = v
   if (K.sel in p && !p[K.sel]) clearSel()
@@ -441,6 +443,8 @@ Promise.all([Svc.catalogue(), Dict.defaults()]).then(async ([c, defaults]) => {
   $('status')._card = infoCard; Pop.bind($('status')); Info.mark($('help'), LBL.hints)   // the "i" table and the "?" window, the hints term's own: title, definition, its table
   $('reset').addEventListener('click', () => { resetView(); $('reset').blur() })   // a button, not a switch: it returns to idle
   map.on('moveend', remember)
+  started = true; for (const p of early.splice(0)) window.postMessage(p, '*')
+  for (const w of [window.parent !== window && window.parent, window.opener]) if (w) w.postMessage({ type: 'ready' }, '*')   // the host answers with the shared state
 }).catch((e) => { $('info').textContent = `service unavailable: ${e.message} (${Svc.BASE})`; Pop.set($('status'), $('info').textContent) })
 </script>
 </body>
