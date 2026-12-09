@@ -148,6 +148,19 @@ const FUT_MAP = { '1991-2020': '2035', '2021-2050': '2065', '2051-2080': '2095' 
 const busy = () => status.classList.add('busy')
 const setStatus = (text) => { status.classList.remove('busy'); Pop.set(status, text) }
 
+/** the climates offered: the dictionary's climate graph says which scenarios and periods a source has (and which period is its
+ *  reference one, the period under the reference scenario); the service's catalogue says which of them this installation holds,
+ *  with their indicators, and gives the order. A dictionary without the graph leaves the catalogue's list as it is (2026-12-10) */
+const REFERENCE = 'env_climate_scenario_historical'
+function fromGraph(c, graph) {
+  const paths = new Map(); for (const s of graph) { const ds = c.datasets.find((d) => d.code === s.code); if (ds) for (const sc of s.scenarios) for (const pe of sc.periods) paths.set(`${ds[K.dataset]}|${sc.gid}|${pe}`, s.gid) }
+  if (!paths.size) return c.climates
+  const id = (k) => `${k[K.dataset]}|${k[K.scenario]}|${k[K.period]}`, held = new Set(c.climates.map(id))
+  const stray = c.climates.filter((k) => !paths.has(id(k))).map(id), absent = [...paths.keys()].filter((p) => !held.has(p))
+  if (stray.length) console.warn('climates of the catalogue that the climate graph does not list (not offered):', stray)
+  if (absent.length) console.info('climates of the graph this installation does not hold:', absent)
+  return c.climates.filter((k) => paths.has(id(k))).map((k) => ({ ...k, source: paths.get(id(k)), present: k[K.scenario] === REFERENCE }))
+}
 // ---- the climate: the state holds a dataset key, a scenario gid and a period gid; the catalogue maps them to climates
 const cur = () => climates.find((k) => k[K.dataset] === state[K.dataset]?.[0] && k[K.scenario] === state[K.scenario] && k[K.period] === state[K.period])
 // a change of source keeps the scenario when the new source has it and moves to its period nearest in time; otherwise the source's reference period (2026-12-09)
@@ -665,8 +678,8 @@ function drawCursor(px, py) {
 
 // ---- start: the dictionary's defaults, then the URL (any state key by its gid; shorthand species / point / bbox), then the service
 const parse = (v) => { if (v === 'true') return true; if (v === 'false') return false; if (/^[\[{]/.test(v)) { try { return JSON.parse(v) } catch { return v } } return v !== '' && !isNaN(v) ? Number(v) : v }
-Promise.all([Svc.catalogue(), Dict.defaults()]).then(async ([c, defaults]) => {
-  cat = c; climates = c.climates
+Promise.all([Svc.catalogue(), Dict.defaults(), Dict.climateGraph()]).then(async ([c, defaults, graph]) => {
+  cat = c; climates = fromGraph(c, graph)
   // nothing chosen at first: no species, country or unit — the search is the first thing to use (Milko, 2026-11-12); then the settings remembered in this browser, then the URL
   state = { [K.cursor]: false, [K.lines]: true, ...defaults, [K.species]: null, [K.X]: c.axes.pairs[0][K.X], [K.Y]: c.axes.pairs[0][K.Y], [K.selection]: [], ...Store.load('scatter', REMEMBER) }
   const q = new URLSearchParams(location.search)

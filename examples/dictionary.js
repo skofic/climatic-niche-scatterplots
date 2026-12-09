@@ -66,6 +66,19 @@ window.Dict = (() => {
   async function enumeration(root) {
     try { const r = await fetch(`${BASE}/enum/${encodeURIComponent(root)}`).then((x) => x.json()); const ts = (r.rows ?? []).map((x) => x.term).filter(Boolean); for (const t of ts) terms.set(t._code._gid, t); return ts.map((t) => t._code._gid) } catch { return [] }
   }
+  /** the climate graph (metadata-store, 2026-12-10): the sources of `root`, each with its dataset code, its scenarios and,
+   *  per scenario, its periods; a period under two scenarios is listed under each. [] when the dictionary lacks the graph */
+  async function climateGraph(root = 'env_climate_source') {
+    try {
+      const get = (path) => fetch(`${BASE}/enum/${path}`).then((x) => (x.ok ? x.json() : { rows: [] }))
+      const sources = ((await get(encodeURIComponent(root))).rows ?? []).map((x) => x.term).filter(Boolean)
+      return await Promise.all(sources.map(async (t) => {
+        terms.set(t._code._gid, t)
+        const rows = (await get(`${encodeURIComponent(t._code._gid)}?levels=2&shape=compact`)).rows ?? [], gid = (handle) => String(handle).replace(/^terms\//, '')
+        return { gid: t._code._gid, code: (t._prop ?? {}).std_dataset_code, scenarios: rows.filter((r) => r.level === 1).map((r) => ({ gid: r.gid, periods: rows.filter((x) => x.level === 2 && gid(x.parent) === r.gid).map((x) => x.gid) })) }
+      }))
+    } catch { return [] }
+  }
   /** the dictionary's defaults for the pane state (ui_layout_state, every constant filled), {} when unreachable */
   async function defaults() {
     try { const r = await post('/validate/document', { descriptor: 'ui_layout_state', document: {}, compute: true }); return r.document ?? {} } catch { return {} }
@@ -73,5 +86,5 @@ window.Dict = (() => {
   /** validate a (partial) state against ui_layout_state; returns { ok, errors, warnings } */
   const validate = (doc) => post('/validate/document', { descriptor: 'ui_layout_state', document: doc }).catch((e) => ({ ok: null, errors: [{ message: e.message }], warnings: [] }))
 
-  return { BASE, LANG, load, title, def, desc, info, plain, aid, unit, last, label, options, hover, labels, defaults, validate, enumeration, terms }
+  return { BASE, LANG, load, title, def, desc, info, plain, aid, unit, last, label, options, hover, labels, defaults, validate, enumeration, climateGraph, terms }
 })()
