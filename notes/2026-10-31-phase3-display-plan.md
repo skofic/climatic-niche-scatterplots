@@ -560,3 +560,5 @@ Milko's review: `scrapbook/2026-12-09 Application review-scatterplot-pane.md`. S
 Milko's idea of the climate controls as one enumeration tree is a separate question to `metadata-store`: [note](2026-12-09-handoff-metadata-store-climate-tree.md).
 
 Verified in a headless browser: reference and future legends, a point with and without a cell, the legend switches, the information table, the windows of the Source, Period and X popups, the joint page without errors.
+
+**Clearing the map selection (Milko, same day).** The common bar's Map selection group is retired: it held only a second Clear button, and the map's Draw group and the scatterplot's Map selection group already describe what passes from the map to the scatterplot. The two remaining Clear buttons now act on both panes: on the map the drawing goes, the footer returns to its hint and the information window forgets the shape; on the scatterplot the map selection layer and its group go. Before, a clear made on the map left the scatterplot's layer and group in place, and a clear made on the scatterplot left the map's footer. No term changes.

@@ -43,7 +43,6 @@
   <span class="group"><span class="cap" data-term="ui_layout_label_flag-climate"></span>
     <label><span data-term="gcu_loc_climate_flag_distance"></span> &gt; <select data-flag="gcu_loc_climate_flag_distance"></select></label><label><span data-term="gcu_loc_climate_flag_temperature"></span> &gt; <select data-flag="gcu_loc_climate_flag_temperature"></select></label><label><span data-term="gcu_loc_climate_flag_precipitation"></span> &gt; <select data-flag="gcu_loc_climate_flag_precipitation"></select></label>
   </span>
-  <span class="group" id="clearGroup" style="display:none"><span class="cap" data-term="ui_layout_scatterplot_label_map-selection" data-info="ui_layout_map_selection"></span><button id="clear" data-term="ui_layout_label_clear"></button></span>
   <span class="group right"><span class="cap" data-term="ui_layout_label_layout"></span><label><span data-term="ui_layout_mode"></span> <select data-key="ui_layout_mode"></select></label>
     <label><span data-term="ui_layout_map_placement"></span> <select data-key="ui_layout_map_placement"></select></label>
   </span>
@@ -74,7 +73,7 @@ const DS = Flag.DS   // the flag's climate criteria are read on the scatterplot'
 const last = Dict.last
 // terms asked for on 2026-11-30 (common section review): used when the dictionary knows them, the earlier ones until then
 const BROWSE = 'ui_layout_input_search_browse', PRESENCE = 'ui_layout_input_search_presence-only'
-const NEW = { input: 'ui_layout_input_search', units: 'ui_layout_label_units-count', restricted: 'ui_layout_label_restricted-count', flagged: 'ui_layout_label_flagged-count', mapClear: 'ui_layout_map_label_clear' }
+const NEW = { input: 'ui_layout_input_search', units: 'ui_layout_label_units-count', restricted: 'ui_layout_label_restricted-count', flagged: 'ui_layout_label_flagged-count' }
 const known = (g) => !!Dict.terms.get(g)
 let state = {}, cat, ix = [], popup = null
 // the map pane is the iframe, or the detached tab / window while that is open
@@ -170,8 +169,7 @@ Promise.all([Svc.catalogue(), Dict.defaults()]).then(async ([c, defaults]) => {
   const max = (await Svc.health().catch(() => null))?.configuration?.maxLevel, lv = OPT[K.level]
   if (lv.includes(max)) { OPT[K.level] = lv.slice(0, lv.indexOf(max) + 1); if (!OPT[K.level].includes(state[K.level])) state[K.level] = max; if (max === lv[0]) fixedLevel(max) }
   ix = await Svc.unitsIndex(state[K.level])
-  await Dict.load([...Object.values(K), ...Object.values(OPT).flat(), ...c.countries.map((x) => x[K.country]), 'ui_layout', 'ui_layout_scatterplot', 'ui_layout_scatterplot_label_map-selection', 'gcu_loc_coordinates-restriction', 'ui_layout_label_country', 'ui_layout_label_unit', 'ui_layout_label_clear', 'ui_layout_label_restricted', 'ui_layout_label_flagged', ...Object.values(NEW), BROWSE, PRESENCE])
-  if (known(NEW.mapClear)) $('clear').dataset.term = NEW.mapClear   // the button that removes what was drawn on the map has its own term
+  await Dict.load([...Object.values(K), ...Object.values(OPT).flat(), ...c.countries.map((x) => x[K.country]), 'ui_layout', 'ui_layout_scatterplot', 'gcu_loc_coordinates-restriction', 'ui_layout_label_country', 'ui_layout_label_unit', 'ui_layout_label_clear', 'ui_layout_label_restricted', 'ui_layout_label_flagged', ...Object.values(NEW), BROWSE, PRESENCE])
   await Dict.load(Flag.TERMS); await Dict.labels(); Flag.bind(() => state, () => { refill(); send() }); Info.use(() => ({ ...state, ...(cat.facts ?? {}) })); Info.init()   // the installation's facts beside the state: the conditions of the warnings may name them
   for (const el of document.querySelectorAll('[data-key]')) {
     const k = el.dataset.key
@@ -209,7 +207,6 @@ Promise.all([Svc.catalogue(), Dict.defaults()]).then(async ([c, defaults]) => {
     window.addEventListener('mousemove', move); window.addEventListener('mouseup', up)
   })
   $('divider').addEventListener('dblclick', () => panes.style.removeProperty('--split'))
-  $('clear').addEventListener('click', () => { for (const w of [mapW(), scatterW()]) w.postMessage({ type: 'state', [K.sel]: null }, '*'); $('clearGroup').style.display = 'none' })
   // the panes load after this page: send the shared state once both are ready
   let loaded = 0; for (const id of ['map', 'scatter']) $(id).addEventListener('load', () => { if (++loaded === 2) setTimeout(() => send(), 1200) })
   $('map').src = paneUrl('map-openlayers.html')
@@ -222,7 +219,6 @@ window.addEventListener('message', (e) => {
   if (K.sel in d) {
     if (e.source === mapW()) scatterW().postMessage(d, '*')
     else if (e.source === scatterW()) mapW().postMessage({ type: 'state', [K.sel]: null }, '*')
-    $('clearGroup').style.display = d[K.sel] ? '' : 'none'
   }
   // the climate source belongs to the scatterplot; the flag is read on it here and on the map
   if (DS in d && e.source === scatterW()) {

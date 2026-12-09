@@ -546,7 +546,8 @@ async function applyState(partial) {
   $('disabled').innerHTML = noData ? `<div><b>${sp}</b><br>${Dict.title(LBL.noData)}<br><small>${Dict.def(LBL.noData)}</small></div>` : ''
   if (!cur()) setClimate(climates.find((k) => k.src === 'eutrees4f' && k.present))   // an incomplete or unknown climate triple falls back to the default climate
   if (K.mapSel in partial) state[K.mapSel] = partial[K.mapSel]
-  const light = Object.keys(partial).every((k) => k === 'type' || k === K.unit || k === K.selection || k === K.unitsMode)   // no data to reload
+  if (K.mapSel in partial && !partial[K.mapSel]) await selectFromMap(null)   // cleared on the map: the layer, its legend switch and the Map selection group go (Milko, 2026-12-09)
+  const light = Object.keys(partial).every((k) => k === 'type' || k === K.unit || k === K.selection || k === K.unitsMode || (k === K.mapSel && !partial[k]))   // no data to reload
   if (!noData && !light) await refresh()
   if (K.selection in partial) { $('selCount').textContent = (state[K.selection] ?? []).length; if (light && !noData) await loadExtra() }
   // a unit chosen elsewhere (the map, the search box): highlighted and pulsed here, no echo back to the host
