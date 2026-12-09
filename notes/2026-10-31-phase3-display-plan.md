@@ -545,3 +545,18 @@ Service tests 21 pass / 1 pending. Terms requested in [this note](2026-12-07-han
 **Iteration 32 published on the showcase server on 2026-12-07, at Milko's word:** dictionary copied from the laptop (16,451 terms, 0 errors), service upgraded (tests 20 pass / 2 pending; one test, the base layer, failed when run straight after the upgrade and passed on the rerun, as on the work server on 2026-12-04 — the suite is better run after the cache is warmed), base cache warmed for 58 pairs, pages published. No grids there, so a shape reports corners, extent and area without elevation. The work server has the dictionary (by `metadata-store`) but not yet the service and pages.
 
 **The drawing cursor** (Milko, 2026-12-07): the tool's blue dot stayed on the map where the pointer left it and read as a clicked point. It is hidden while the pointer is outside the map; a shape being drawn stays visible. The tool's layer is not one of the map's layers, so the map is asked to redraw (a first fix switched the layer without redrawing and changed nothing on screen). **Published on both servers the same day at Milko's word, with the rest of iteration 32 on the work server:** service upgraded there, cache warmed for 58 pairs, tests 20 pass / 2 pending, the Serbian box's elevation answered (521 m, 142–1,374), pages published on both.
+
+## Iteration 33 — review of the scatterplot pane (2026-12-09)
+
+Milko's review: `scrapbook/2026-12-09 Application review-scatterplot-pane.md`. Six decisions taken with him the same day, built on the laptop on proposed identifiers; terms requested in [this note](2026-12-09-handoff-metadata-store-scatterplot-pane-review.md). Not published.
+
+- **Lines.** The check box left the common bar: the map always draws the line from a chosen unit's polygon to its far reference point; in the scatterplot the lines are a setting of the Units layer (`ui_layout_scatterplot_units_lines`, in place of `ui_layout_units_flag-lines`), also switched by the legend of the mean climate.
+- **Legends.** The standard window on every entry (the layer's term; warnings stay on the layer's group). One units entry, a switch: "Units (present)", or "Units (future)" in the future colour; the same qualifiers on the base and species entries, from two label terms instead of pieces of other titles. The mean climate entry is a small open circle. The projection sentence is gone from the row: it becomes a conditional warning of the Scenario and Period labels.
+- **A point is part of the map selection layer.** The legend switches it, *Hidden* hides it, the opacity applies; *Hexagon density* is disabled for a point with a hover that says why. It is still drawn last, as one mark.
+- **Information window.** The map's table: species as heading; Climate, Axes, View (classes), Available layers with their counts, Country, Unit, Map selection, Units. Drawing time and zoom factor dropped.
+- **Groups.** CLIMATE has a caption and three labels of its own; the popups show their current option (the Source popup the dataset record). Cursor moved into AXES. The whole pane is under the standard window.
+- **Order.** Unchanged (base, species, map selection, units). One list in the code (`ORDER`) drives both the drawing and the order of the groups in Plot layers, ready for a reordering by dragging.
+
+Milko's idea of the climate controls as one enumeration tree is a separate question to `metadata-store`: [note](2026-12-09-handoff-metadata-store-climate-tree.md).
+
+Verified in a headless browser: reference and future legends, a point with and without a cell, the legend switches, the information table, the windows of the Source, Period and X popups, the joint page without errors.

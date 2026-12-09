@@ -197,7 +197,7 @@ window.Info = (() => {
         }))
         // an element named by data-info alone (a mark, a button) whose term has a definition only: the dark hover
         if (!e.dataset.term && !force && !gs0.some((x) => has(x, '_description')) && !e.title) e.title = Dict.def(gs0[0]) || ''
-        targets.push({ e, gs: [...gs0, ...hostOf(e)], sel: null, mark: null, selMark: null, std: true }); continue
+        targets.push({ e, gs: [...gs0, ...hostOf(e)], sel: e.closest('[data-opt-issues]') ? sel : null, mark: null, selMark: null, std: true }); continue   // data-opt-issues: the chosen option's own warnings (a source's periods) get their mark beside the selector
       }
       Pop.card(e, () => build(e, () => {
         const gs = [...new Set([...gs0, ...chosen(sel)])].filter(rich), extra = e._extra ? e._extra() : '', opts = options(sel)
@@ -224,6 +224,7 @@ window.Info = (() => {
   function records(label, sel, records) {
     const cur = () => records().find((r) => String(r.key) === sel.value)
     label._extra = () => `<div class="opts">${records().map((r) => block(String(r.key) === sel.value, r.title, r.code ? dataset(r.code) : null, recordBody(r.info), r.definition && r.definition !== (r.info || {})._description ? r.definition : first(r.info && r.info._description))).join('')}</div>`
+    if (std(sel)) Pop.card(sel, () => build(sel, () => { const r = cur(); if (!r) return null; const d = r.info && r.info._description, def = r.definition && r.definition !== d ? r.definition : ''; sel.removeAttribute('title'); return `<div class="term"><div class="head">${r.code ? `<a ${TERM} href="${dataset(r.code)}">${esc(r.title)} ↗</a>` : esc(r.title)}</div>${def ? `<p class="def std">${esc(Dict.plain(def))}</p>` : ''}${d ? md(d) : ''}</div>` }))   // the standard window of the chosen record: title (the link to its page), definition, description
     const mark = warn(); sel.after(mark); mark._card = () => { const r = cur(); return r && r.info && r.info._issues ? build(mark, () => `<div class="term"><div class="head">${esc(r.title)}</div>${recordBody(r.info, ['_issues'])}</div>`) : null }; Pop.bind(mark)
     const sync = () => { const r = cur(); mark.hidden = !(r && r.info && r.info._issues) }
     sel.addEventListener('change', sync); recordSyncs.push(sync); sync()
@@ -304,7 +305,7 @@ window.Store = {
 window.Flag = (() => {
   const SET = 'gcu_loc_climate_flag', D = SET + '_distance', T = SET + '_temperature', P = SET + '_precipitation', KEYS = [D, T, P]
   const DS = 'std_dataset_ids', DIST = 'gcu_loc_climate_distance', EX = 'climate_excess', OFF = 'ui_layout_label_off'
-  const LINES = 'ui_layout_units_flag-lines'   // the switch of the flagged units' lines on both panes: on unless false
+  const LINES = 'ui_layout_scatterplot_units_lines'   // the switch of the flagged units' lines in the scatterplot (a setting of its Units layer since 2026-12-09; the map always draws its line): on unless false
   const CHOICES = { [D]: [1, 2, 5, 10, 20, 50], [T]: [0.25, 0.5, 1, 2, 3, 5], [P]: [2, 5, 10, 20, 30, 50] }
   const TERMS = [SET, ...KEYS, OFF, DIST, LINES]
   const lines = (state) => state[LINES] !== false
@@ -323,7 +324,7 @@ window.Flag = (() => {
   const text = (u, state) => why(u, state).join(' · ')
   const rule = (state) => KEYS.filter((k) => used(state, k)).map((k) => `${Dict.title(k)} > ${state[k]} ${unit(k)}`).join(' · ') || Dict.title(OFF)
   /** set every [data-flag] selector from the state */
-  function sync(state) { for (const el of document.querySelectorAll('input[data-flag-lines]')) el.checked = lines(state); for (const el of document.querySelectorAll('select[data-flag]')) { const k = el.dataset.flag; el.value = used(state, k) && state[k] != null ? String(state[k]) : 'off' } }
+  function sync(state) { for (const el of document.querySelectorAll('select[data-flag]')) { const k = el.dataset.flag; el.value = used(state, k) && state[k] != null ? String(state[k]) : 'off' } }
   /** fill the [data-flag] selectors (the offered values and Off) and bind them: a value sets the threshold and puts the
    *  criterion in the set, Off takes it out and keeps the number. `getState` returns the page's state object. */
   function bind(getState, onChange) {
@@ -338,7 +339,6 @@ window.Flag = (() => {
         state[SET] = KEYS.filter((x) => set.has(x)); onChange(k)
       })
     }
-    for (const el of document.querySelectorAll('input[data-flag-lines]')) el.addEventListener('change', () => { getState()[LINES] = el.checked; onChange(LINES) })
     sync(getState())
   }
   return { SET, D, T, P, KEYS, DS, DIST, EX, LINES, TERMS, lines, used, why, on, text, rule, sync, bind }
