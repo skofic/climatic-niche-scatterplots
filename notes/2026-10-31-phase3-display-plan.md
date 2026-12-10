@@ -600,3 +600,10 @@ Terms requested: [`ui_layout_label_reset-all`, `ui_layout_label_restored`](2026-
 Checked in a browser session: a view with a species, a country, WorldClim SSP3-7.0 2041-2060, an X indicator, the stacked layout, map bounds over Italy and a drawn box opened with all of them on both panes, memory untouched. Laptop only. [Reply to `metadata-store`](2026-12-10-handoff-metadata-store-view-links.md).
 
 **Published on both servers on 2026-12-10 at Milko's word** (pages only): the browser-memory round and the view links. `metadata-store` writes a view in a manual page as a fenced block, `view panes <words>` with the state as JSON, validated against `ui_layout_state` ([answer](2026-12-10-metadata-store-view-links-done.md)); the joint page names its window `panes` so that a view comes back to the same tab. Checked on each server: a view with *Fagus sylvatica* and Italy opened on both panes, Reset all present, memory left aside.
+
+### Iteration 37 — the unit's hover window in sections (2026-12-10)
+
+Milko: the window of a conservation unit was a run of lines, neither separated nor tied to what they describe. It is now one layout for both panes (`UnitTip` in `panes.js`, styles `.tip.unit`): a head with the unit number, "restricted" and the country; **Target species**, the scientific names in italics separated by semicolons (taxonomic convention, ready for names with authors); **Reference point**, with the flag's reason, the value on each axis, the elevation and the distance; **Area**, with mean (minimum–maximum) on each axis and the elevation. In a future period the two sections show the selected period and the present values in a second column. The map's window has the same sections with elevation and distance only, since the map does not know the axes; its footer keeps the one-line form. The window is placed so that it stays inside the pane.
+
+Checked in a browser session on the scatterplot (present and future period) and on the map. Term requested: [`ui_layout_label_target-species`](2026-12-10-handoff-metadata-store-unit-window-sections.md), shown as a placeholder until it exists. Laptop only.
+

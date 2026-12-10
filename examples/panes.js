@@ -452,3 +452,31 @@ window.Debug = (() => {
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start()
   return { ON, open }
 })()
+
+// THE UNIT'S HOVER WINDOW (Milko, 2026-12-10): one layout for both panes, in sections — the unit number with its country,
+// the target species, the reference point, the unit's area — so that every value is read under what it belongs to.
+// `o` = { id, restricted, country, species: [names], flag: text | '', cols: [caption, caption] | null,
+//         point: [[name, value, value2?]], area: [[name, value, value2?]] }; a row without a value is left out.
+// Scientific names follow the taxonomic convention (genus and species in italics; a future author would not be), separated by semicolons.
+window.UnitTip = (() => {
+  const SPECIES = 'ui_layout_label_target-species', POINT = 'ui_layout_label_reference-point', AREA = 'ui_layout_label_area'
+  const TERMS = [SPECIES, POINT, AREA, 'ui_layout_label_restricted', 'ui_layout_label_flagged']
+  const e = (t) => Info.esc(t), cap = (g, fallback) => (Dict.terms.get(g) ? Dict.title(g) : fallback)
+  const rows = (list, two) => list.filter((r) => r && r[1] != null && r[1] !== '').map((r) => `<tr><td class="k">${e(r[0])}</td><td>${e(r[1])}</td>${two ? `<td>${r[2] != null ? e(r[2]) : ''}</td>` : ''}</tr>`).join('')
+  const section = (title, list, two, cols, extra = '') => { const body = rows(list, two); return body || extra ? `<div class="sec"><div class="cap">${e(title)}</div>${extra}${body ? `<table>${two ? `<tr class="cols"><td></td><td>${e(cols[0])}</td><td>${e(cols[1])}</td></tr>` : ''}${body}</table>` : ''}</div>` : '' }
+  function html(o) {
+    const two = !!o.cols
+    return `<div class="head"><b>${e(o.id)}</b>${o.restricted ? ` <span class="r">${e(Dict.title('ui_layout_label_restricted'))}</span>` : ''}${o.country ? `<span class="c">${e(o.country)}</span>` : ''}</div>`
+      + (o.species?.length ? `<div class="sec"><div class="cap">${e(cap(SPECIES, 'Target species'))}</div><div class="sp">${o.species.map((n) => `<i>${e(n)}</i>`).join('; ')}</div></div>` : '')
+      + section(cap(POINT, 'Reference point'), o.point ?? [], two, o.cols, o.flag ? `<div class="flag">⚠ ${e(Dict.title('ui_layout_label_flagged'))}: ${e(o.flag)}</div>` : '')
+      + section(cap(AREA, 'Unit area'), o.area ?? [], two, o.cols)
+  }
+  /** fills the window and places it beside the pointer, inside its container */
+  function show(tip, o, x, y, W, H) {
+    tip.classList.add('unit'); tip.innerHTML = html(o); tip.style.display = 'block'
+    const w = tip.offsetWidth, h = tip.offsetHeight
+    tip.style.left = Math.max(4, x + 14 + w > W ? x - 14 - w : x + 14) + 'px'; tip.style.top = Math.max(4, y + 14 + h > H ? y - 14 - h : y + 14) + 'px'
+  }
+  return { TERMS, html, show }
+})()
+

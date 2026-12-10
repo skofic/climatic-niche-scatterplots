@@ -328,6 +328,12 @@ function setDraw() {   // changing the mode keeps what was drawn (draw, switch o
 const unitAt = (pixel) => map.forEachFeatureAtPixel(pixel, (f) => f, { layerFilter: (l) => l === units || l === picked, hitTolerance: 4 })
 const ELEV = 'geo_shape_elevation'   // the unit polygon's mean elevation (with gcu_loc_elevation-min / -max) and, at a clicked point, the WorldClim elevation layer — both from the service (2026-11-12)
 const elevation = (get) => get(ELEV) == null ? '' : `${Dict.title('ui_layout_map_label_elevation')}: ${Math.round(get(ELEV))} ${Dict.unit(ELEV)}` + (get('gcu_loc_elevation-min') != null ? ` (${get('gcu_loc_elevation-min')}–${get('gcu_loc_elevation-max')})` : '')
+// the hover window in sections (UnitTip, panes.js); the one-line form below stays for the footer
+const PELEV = 'gcu_loc_climate_elevation'
+const unitTip = (f) => { const T = Dict.title, id = f.get('gcu_id_number'), eu = Dict.unit(ELEV), CT = 'ISO_3166_1_' + id.slice(0, 3)
+  return { id, restricted: f.get('gcu_loc_coordinates-restriction'), country: Dict.terms.get(CT) ? T(CT) : '', species: f.get('species_list'), flag: flagged(f) ? Flag.text((k) => f.get(k), state) : '', cols: null,
+    point: [[T('ui_layout_map_label_elevation'), f.get(PELEV) != null ? `${f.get(PELEV)} ${eu}` : null], [T(DIST), f.get(DIST) != null ? `${f.get(DIST).toFixed(1)} ${Dict.unit(DIST)}` : null]],
+    area: [[T('ui_layout_map_label_elevation'), f.get(ELEV) == null ? null : `${Math.round(f.get(ELEV))}${f.get('gcu_loc_elevation-min') != null ? ` (${f.get('gcu_loc_elevation-min')}–${f.get('gcu_loc_elevation-max')})` : ''} ${eu}`]] } }
 const unitHtml = (f) => { const T = Dict.title, id = f.get('gcu_id_number'), el = elevation((k) => f.get(k)); return `<b>${id}</b>${f.get('gcu_loc_coordinates-restriction') ? ` (${T(LBL.restricted)})` : ''}${flagged(f) ? `<br><span style="color:#b71c1c">⚠ ${T(LBL.flagged)}: ${Flag.text((k) => f.get(k), state)}</span>` : ''}${f.get(DIST) > 0 ? `<br>${T(DIST)}: ${f.get(DIST).toFixed(1)} ${Dict.unit(DIST)}` : ''}${el ? `<br>${el}` : ''}<br>${f.get('species_list').join(', ')}<br>${T('ISO_3166_1_' + id.slice(0, 3))}` }
 
 window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && state[K.unit]) { state[K.unit] = null; picked.getSource().clear(); syncControls(); refill(); post({ [K.unit]: null }) } })
@@ -335,7 +341,7 @@ map.on('pointermove', (e) => {
   const f = e.dragging ? null : unitAt(e.pixel), tip = $('tip')
   map.getTargetElement().style.cursor = f ? 'pointer' : ''
   if (!f) { tip.style.display = 'none'; return }
-  tip.innerHTML = unitHtml(f); tip.style.display = 'block'; tip.style.left = Math.min(e.pixel[0] + 14, map.getSize()[0] - 220) + 'px'; tip.style.top = e.pixel[1] + 14 + 'px'
+  UnitTip.show(tip, unitTip(f), e.pixel[0], e.pixel[1], map.getSize()[0], map.getSize()[1])
 })
 map.on('singleclick', (e) => {
   if (drawInt) return
@@ -436,7 +442,7 @@ Promise.all([Svc.catalogue(), Dict.defaults()]).then(async ([c, defaults]) => {
   if (q.get('embedded')) document.body.classList.add('embedded')
   if (q.get('settings') || stored.settings) document.body.classList.add('settings')   // the drawing settings open at load (dev and presets)
   ix = await Svc.unitsIndex(state[K.level])
-  await Dict.load([...Object.values(K), ...Object.values(LAYER), ...Object.values(LAYER).map((l) => l + '_opacity'), ...Object.values(OPT).flat(), ...Object.values(LBL), ...Object.values(SHAPE), ...c.countries.map((x) => x[K.country]), 'ui_layout_map', 'ui_layout_map_layer', 'ui_layout_label_unit', 'ui_layout_label_flagged', 'ui_layout_label_clear', 'ui_layout_label_country', 'ui_layout_label_reset', 'ui_layout_label_reset-all', 'ui_layout_label_restored', 'latitude', 'longitude', DIST, ELEV, ...Flag.TERMS])
+  await Dict.load([...Object.values(K), ...Object.values(LAYER), ...Object.values(LAYER).map((l) => l + '_opacity'), ...Object.values(OPT).flat(), ...Object.values(LBL), ...Object.values(SHAPE), ...c.countries.map((x) => x[K.country]), 'ui_layout_map', 'ui_layout_map_layer', 'ui_layout_label_unit', 'ui_layout_label_flagged', 'ui_layout_label_clear', 'ui_layout_label_country', 'ui_layout_label_reset', 'ui_layout_label_reset-all', 'ui_layout_label_restored', ...UnitTip.TERMS, 'latitude', 'longitude', DIST, ELEV, ...Flag.TERMS])
   await Dict.load(['ui_layout_map_label_clear', 'ui_layout_input_search']); if (Dict.terms.get('ui_layout_map_label_clear')) $('drawClear').dataset.term = 'ui_layout_map_label_clear'   // asked for on 2026-11-30: used once the dictionary knows them
   await Dict.labels(); Pop.shortLabels(); bindControls(); Flag.bind(() => state, () => { refill(); units.changed(); remember() }); syncControls(); applyLayers(); Info.use(() => ({ ...state, ...(cat.facts ?? {}) })); Info.init()   // the installation's facts beside the state: the conditions of the warnings may name them
   await showSpeciesLayers(state[K.species])

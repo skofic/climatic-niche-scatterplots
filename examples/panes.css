@@ -225,3 +225,19 @@ body.busy .wait { display: inline-block; animation: tilt 1.1s ease-in-out infini
 .restored button { font: inherit; padding: 1px 8px; cursor: pointer }
 .restored .x { cursor: pointer; opacity: .7 }
 .resetAll { margin-left: 8px }
+
+/* the unit's hover window in sections (2026-12-10): head, target species, reference point, unit area */
+.tip.unit { white-space: normal; padding: 6px 10px 8px; max-width: 340px; width: max-content; line-height: 1.35 }
+.tip.unit .head { display: flex; align-items: baseline; gap: 8px; font-size: 13px }
+.tip.unit .head .r { color: #b71c1c; font-size: 11px }
+.tip.unit .head .c { margin-left: auto; color: #555 }
+.tip.unit .sec { border-top: 1px solid #ddd; margin-top: 5px; padding-top: 4px }
+.tip.unit .cap { font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: #777; margin-bottom: 1px }
+.tip.unit .flag { color: #b71c1c; margin-bottom: 2px }
+.tip.unit table { border-collapse: collapse }
+.tip.unit td { padding: 0 12px 0 0; white-space: nowrap; vertical-align: baseline }
+.tip.unit td:last-child { padding-right: 0 }
+.tip.unit td.k { color: #555 }
+.tip.unit tr.cols td { font-size: 10px; color: #777 }
+.tip.unit tr.cols td::first-letter { text-transform: uppercase }
+
