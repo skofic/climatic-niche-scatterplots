@@ -684,6 +684,8 @@ Promise.all([Svc.catalogue(), Dict.defaults(), Dict.climateGraph()]).then(async 
   state = { [K.cursor]: false, [K.lines]: true, ...defaults, [K.species]: null, [K.X]: c.axes.pairs[0][K.X], [K.Y]: c.axes.pairs[0][K.Y], [K.selection]: [], ...Store.load('scatter', REMEMBER) }
   const q = new URLSearchParams(location.search)
   for (const k of Object.values(K)) if (q.has(k)) state[k] = parse(q.get(k))
+  Store.applyView(state, Object.values(K))   // a view of the manual: the defaults plus the state the address carries
+  if (typeof state[K.dataset] === 'string') state[K.dataset] = [state[K.dataset]]   // the source is a list of one record key
   if (!OPT[K.selCells].includes(state[K.selCells])) state[K.selCells] = READING.grid   // the default: grid cells, where the source has them
   wish = state[K.selCells]
   if (q.get('species') && c.species.find((s) => s.species === q.get('species'))) state[K.species] = q.get('species')

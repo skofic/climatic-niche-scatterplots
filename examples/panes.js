@@ -93,9 +93,9 @@ window.Info = (() => {
   let want = new Set()
   const linkText = (txt, g) => { const bare = txt.replace(/^`|`$/g, ''); if (bare !== g) return txt; if (Dict.terms.has(g)) return Dict.terms.get(g) ? esc(Dict.title(g)) : txt; want.add(g); return '…' }
   /** the dictionary's Markdown, as far as its texts use it: paragraphs, lists ("- "), two-column tables (the first column
-   *  in the style of a label), bold, italics, code, links (a `gid.md` link is a term page, a `dataset:CODE` link a dataset page) */
+   *  in the style of a label), bold, italics, code, links (a `gid.md` link is a term page, a `dataset:CODE` link a dataset page, a `#/manual/<key>` link a page of the manual) */
   const inline = (p) => p
-    .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (m, txt, url) => { if (/^https?:/.test(url)) return `<a ${OUT} href="${url}">${txt}</a>`; if (url.startsWith('dataset:')) return `<a ${TERM} href="${dataset(url.slice(8))}">${txt}</a>`; const g = url.replace(/\.md$/, ''); return `<a ${TERM} href="${href(g)}">${linkText(txt, g)}</a>` })
+    .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (m, txt, url) => { if (/^https?:/.test(url)) return `<a ${OUT} href="${url}">${txt}</a>`; if (url.startsWith('#/manual/')) return `<a ${TERM} href="${SITE}${url}">${txt}</a>`; if (url.startsWith('dataset:')) return `<a ${TERM} href="${dataset(url.slice(8))}">${txt}</a>`; const g = url.replace(/\.md$/, ''); return `<a ${TERM} href="${href(g)}">${linkText(txt, g)}</a>` })
     .replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/\*([^*]+)\*/g, '<i>$1</i>').replace(/`([^`]+)`/g, '<code>$1</code>')
   const cells = (l) => l.trim().replace(/^\||\|$/g, '').split('|').map((c) => inline(c.trim()))
   function mdBlock(p) {
@@ -263,7 +263,7 @@ window.Info = (() => {
    *  hover), the value is HTML — or { html } alone for a row that reads as a sentence across both columns. */
   const table = (heading, rows) => `<div class="term">${heading || ''}<table class="tbl">${rows.filter(Boolean).map((r) => (r.term
     ? `<tr><td class="k" title="${esc(Dict.def(r.term))}">${esc(Dict.title(r.term))}</td><td>${r.html}</td></tr>` : `<tr><td colspan="2">${r.html}</td></tr>`)).join('')}</table></div>`
-  return { init, refresh, records, use, mark, table, esc, SITE, href }
+  return { init, refresh, records, use, mark, table, esc, md, SITE, href }
 })()
 
 /* Wait: the activity monitor. service.js reports its pending requests here; the page's body gets the "busy" class while
@@ -294,8 +294,14 @@ window.Wait = (() => {
 // "Reset all" erases both memories and reloads the page on its defaults.
 window.Store = (() => {
   const DAYS = 30, U = 'gcu_id_number', SEL = 'ui_layout_units_selection', KEEP = ['lang', 'dict', 'api', 'debug', 'ramp', 'embedded']
-  const api = { off: false }
-  const read = (store, key) => { try { return JSON.parse(store.getItem(key)) || {} } catch { return {} } }
+  // A VIEW (2026-12-10, for the manual's tutorial): `?view=<JSON of a partial state>` opens the application on the defaults
+  // plus that state. The browser's memory is then neither read nor written, so the view is the same for every reader and
+  // the reader's own last session is left as it was.
+  const VIEW = (() => { try { const v = new URLSearchParams(location.search).get('view'); const o = v ? JSON.parse(v) : null; return o && typeof o === 'object' && !Array.isArray(o) ? o : null } catch { return null } })()
+  const api = { off: !!VIEW, view: VIEW }
+  /** the view's values for the keys a page knows, laid over its state */
+  api.applyView = (state, keys) => { if (VIEW) for (const k of keys) if (k in VIEW) state[k] = VIEW[k]; return state }
+  const read = (store, key) => { if (VIEW) return {}; try { return JSON.parse(store.getItem(key)) || {} } catch { return {} } }
   const fresh = (key) => { const o = read(localStorage, key); if (o._at && Date.now() - o._at > DAYS * 864e5) { try { localStorage.removeItem(key) } catch {} return {} } delete o._at; return o }
   api.load = (page, keys) => { const o = fresh(`panes:${page}`); return keys ? Object.fromEntries(Object.entries(o).filter(([k]) => keys.includes(k))) : o }
   api.save = (page, state, keys, extra = {}) => { if (api.off) return; try { localStorage.setItem(`panes:${page}`, JSON.stringify({ ...Object.fromEntries(keys.filter((k) => state[k] !== undefined).map((k) => [k, state[k]])), ...extra, _at: Date.now() })) } catch {} }

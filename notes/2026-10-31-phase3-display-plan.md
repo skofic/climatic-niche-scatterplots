@@ -592,3 +592,10 @@ Code: `Store` in `panes.js` (`save` / `load` with a time stamp, `saveWork` / `lo
 Verified in a browser session on the joint page: work set, page reloaded (all restored, notice shown), session memory emptied and reloaded (the restricted unit gone from the selection, the two public ones kept), Reset all (everything at its default, no work in memory). One of five runs came back without the drawing and the Draw tool after the reload and could not be reproduced; to watch in Milko's validation.
 
 Terms requested: [`ui_layout_label_reset-all`, `ui_layout_label_restored`](2026-12-10-handoff-metadata-store-session-memory.md), and the existing texts that say what is remembered. The shared guidelines carry the rule (§7).
+
+### Iteration 36 — a view opened from the manual (2026-12-10)
+
+`metadata-store` created the two session-memory terms ([reply](2026-12-10-metadata-store-session-memory-done.md)); the pages were verified on them and the browser memory test passes again. Milko decided the same day that the application has its own manual with a tutorial, written here and stored by `metadata-store` ([handover](2026-12-10-handoff-from-metadata-store-application-manual.md)). Its one open question, how a tutorial step opens the application in the state it describes, is answered by a new parameter of the joint page: `?view=<JSON of a partial state, percent-encoded>`. The host hands it to both panes; each page lays the fields it knows over its defaults (`Store.applyView`); the scatterplot accepts the source as a single record key; the map frames `ui_layout_map_view` (WGS84 bounds, as the dictionary declares it) and draws a `ui_layout_map_selection`. While a view is open the browser's memory is neither read nor written and no restored notice is shown. A link to `#/manual/…` inside a term text opens at the dictionary application's address.
+
+Checked in a browser session: a view with a species, a country, WorldClim SSP3-7.0 2041-2060, an X indicator, the stacked layout, map bounds over Italy and a drawn box opened with all of them on both panes, memory untouched. Laptop only. [Reply to `metadata-store`](2026-12-10-handoff-metadata-store-view-links.md).
+

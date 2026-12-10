@@ -429,6 +429,10 @@ Promise.all([Svc.catalogue(), Dict.defaults()]).then(async ([c, defaults]) => {
   if (stored.view && stored.view.center && stored.view.zoom) map.getView().setCenter(stored.view.center), map.getView().setZoom(stored.view.zoom)
   const q = new URLSearchParams(location.search)
   for (const k of [...Object.values(K), ...Object.values(LAYER), ...Object.values(LAYER).map((l) => l + '_opacity')]) if (q.has(k)) state[k] = parse(q.get(k))
+  Store.applyView(state, [...Object.values(K), ...Object.values(LAYER), ...Object.values(LAYER).map((l) => l + '_opacity')])
+  // a view of the manual may carry a drawing and the map's view, the bounds as a WGS84 polygon (the dictionary's `ui_layout_map_view`)
+  if (Store.view?.[K.sel]) stored.shape = Store.view[K.sel]
+  if (Store.view?.ui_layout_map_view) { const fit = () => { try { map.updateSize(); map.getView().fit(wgs.readGeometry(Store.view.ui_layout_map_view).getExtent()) } catch (e) { console.warn('view: map bounds not read', e) } }; fit(); const again = () => fit(); map.on('change:size', again); setTimeout(() => map.un('change:size', again), 4000) }   // fitted again while the page settles into its layout
   if (q.get('embedded')) document.body.classList.add('embedded')
   if (q.get('settings') || stored.settings) document.body.classList.add('settings')   // the drawing settings open at load (dev and presets)
   ix = await Svc.unitsIndex(state[K.level])
@@ -451,7 +455,7 @@ Promise.all([Svc.catalogue(), Dict.defaults()]).then(async ([c, defaults]) => {
     try {
       const geom = wgs.readGeometry(stored.shape); drawn.getSource().addFeature(new ol.Feature(geom)); state[K.sel] = stored.shape; run.drawnAs = stored.drawnAs ?? null
       post({ [K.sel]: stored.shape }); if (stored.shape.type === 'Point') updateInfo(); else shapeInfo(stored.shape, geom)
-      if (window.parent !== window) window.parent.postMessage({ type: 'restored' }, '*'); else if (window.opener) window.opener.postMessage({ type: 'restored' }, '*'); else Store.notice(resetAll)
+      if (Store.view) { /* a view of the manual is not a restored session */ } else if (window.parent !== window) window.parent.postMessage({ type: 'restored' }, '*'); else if (window.opener) window.opener.postMessage({ type: 'restored' }, '*'); else Store.notice(resetAll)
     } catch {}
   }
   started = true; for (const p of early.splice(0)) window.postMessage(p, '*')

@@ -163,7 +163,7 @@ function place() {
 }
 // the panes get the same language, dictionary and service as this page
 const q = new URLSearchParams(location.search)
-const paneUrl = (page, extra = '') => `${page}?embedded=1${['lang', 'dict', 'api'].filter((k) => q.get(k)).map((k) => `&${k}=${encodeURIComponent(q.get(k))}`).join('')}${q.has('debug') ? '&debug' : ''}${extra}`
+const paneUrl = (page, extra = '') => `${page}?embedded=1${['lang', 'dict', 'api'].filter((k) => q.get(k)).map((k) => `&${k}=${encodeURIComponent(q.get(k))}`).join('')}${q.has('debug') ? '&debug' : ''}${q.get('view') ? `&view=${encodeURIComponent(q.get('view'))}` : ''}${extra}`
 Promise.all([Svc.catalogue(), Dict.defaults()]).then(async ([c, defaults]) => {
   cat = c
   // nothing chosen at first: the search box is the first thing to use (Milko, 2026-11-12); the flag thresholds and the units mode remembered in this browser
@@ -172,6 +172,7 @@ Promise.all([Svc.catalogue(), Dict.defaults()]).then(async ([c, defaults]) => {
   // the work of the last session, unless the address names a species, country or unit of its own (a link always wins)
   const work = [K.species, K.country, K.unit, K.selection].some((k) => q.has(k)) ? {} : Store.loadWork('host')
   for (const k of Object.values(K)) if (q.has(k)) state[k] = q.get(k)
+  Store.applyView(state, Object.values(K))   // a view of the manual: the defaults plus the state the address carries
   // the restriction level follows the service: its maximum clamps the level, and an instance limited to public shows
   // no level control at all (the rule itself is enforced by the service, maxLevel; the page only mirrors it)
   const max = (await Svc.health().catch(() => null))?.configuration?.maxLevel, lv = OPT[K.level]
