@@ -161,6 +161,8 @@ function place() {
   popup.addEventListener('load', () => setTimeout(() => send(), 1200))
   const watch = setInterval(() => { if (popup.closed) { clearInterval(watch); popup = null; panes.classList.remove('detached'); state[K.placement] = OPT[K.placement][0]; $K(K.placement).value = state[K.placement]; send() } }, 500)
 }
+// this page names its window, so that a view followed from the manual comes back to this tab instead of opening a second one
+if (window.parent === window) window.name = 'panes'
 // the panes get the same language, dictionary and service as this page
 const q = new URLSearchParams(location.search)
 const paneUrl = (page, extra = '') => `${page}?embedded=1${['lang', 'dict', 'api'].filter((k) => q.get(k)).map((k) => `&${k}=${encodeURIComponent(q.get(k))}`).join('')}${q.has('debug') ? '&debug' : ''}${q.get('view') ? `&view=${encodeURIComponent(q.get('view'))}` : ''}${extra}`
