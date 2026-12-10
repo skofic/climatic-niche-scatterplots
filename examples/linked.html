@@ -45,6 +45,7 @@
   </span>
   <span class="group right"><span class="cap" data-term="ui_layout_label_layout"></span><label><span data-term="ui_layout_mode"></span> <select data-key="ui_layout_mode"></select></label>
     <label><span data-term="ui_layout_map_placement"></span> <select data-key="ui_layout_map_placement"></select></label>
+    <button id="resetAll" class="resetAll" data-term="ui_layout_label_reset-all"></button>
   </span>
 </div>
 <div id="panes" class="auto">
@@ -75,11 +76,15 @@ const last = Dict.last
 const BROWSE = 'ui_layout_input_search_browse', PRESENCE = 'ui_layout_input_search_presence-only'
 const NEW = { input: 'ui_layout_input_search', units: 'ui_layout_label_units-count', restricted: 'ui_layout_label_restricted-count', flagged: 'ui_layout_label_flagged-count' }
 const known = (g) => !!Dict.terms.get(g)
-let state = {}, cat, ix = [], popup = null
+let state = {}, cat, ix = [], popup = null, lastSel = null
 // the map pane is the iframe, or the detached tab / window while that is open
 const mapW = () => (popup && !popup.closed ? popup : $('map').contentWindow), scatterW = () => $('scatter').contentWindow
-const REMEMBER = [K.flagSet, K.flagD, K.flagT, K.flagP, K.unitsMode]
-function send(keys = SHARED) { const msg = { type: 'state' }; for (const k of keys) msg[k] = state[k] ?? null; mapW().postMessage({ ...msg, [DS]: state[DS] ?? null, [CELLS]: state[CELLS] ?? null }, '*'); scatterW().postMessage(msg, '*'); Store.save('host', state, REMEMBER) }
+const REMEMBER = [K.flagSet, K.flagD, K.flagT, K.flagP, K.unitsMode, K.mode]   // never the privacy level; the map's placement in a tab or window is not reopened (browsers block it)
+const restrictedId = (id) => !!ix.find((u) => u.gcu_id_number === id)?.['gcu_loc_coordinates-restriction']
+// what this browser remembers (2026-12-10): the settings, the layout and the work (species, country, unit, selected units); restricted units only until the browser window closes
+function remember() { Store.save('host', state, REMEMBER, { split: panes.style.getPropertyValue('--split') || null }); Store.saveWork('host', { [K.species]: state[K.species] ?? null, [K.country]: state[K.country] ?? null, [K.unit]: state[K.unit] ?? null, [K.selection]: state[K.selection] ?? [] }, restrictedId) }
+function resetAll() { if (popup && !popup.closed) popup.close(); for (const w of [$('map').contentWindow, $('scatter').contentWindow]) { try { w.Store.off = true } catch {} } Store.reset() }
+function send(keys = SHARED) { const msg = { type: 'state' }; for (const k of keys) msg[k] = state[k] ?? null; mapW().postMessage({ ...msg, [DS]: state[DS] ?? null, [CELLS]: state[CELLS] ?? null }, '*'); scatterW().postMessage(msg, '*'); remember() }
 const match = (u, c, s) => (!c || u.gcu_id_number.startsWith(c)) && (!s || u.species_list.includes(s))
 const flag = (u) => Flag.on(u, state)
 const flagsOf = (s) => cat.species.find((x) => x.species === s)
@@ -139,7 +144,7 @@ function pick(kind, value) {
 const read = (el) => [K.flagT, K.flagP].includes(el.dataset.key) ? Number(el.value) : (el.value === '' ? null : el.value)
 const ON = {
   [K.flagT]: () => { refill(); send() }, [K.flagP]: () => { refill(); send() }, [K.level]: async () => { ix = await Svc.unitsIndex(state[K.level]); refill(); send() },
-  [K.mode]: () => { $('panes').className = last(state[K.mode]); stackedFlag() }, [K.placement]: place,
+  [K.mode]: () => { $('panes').className = last(state[K.mode]); stackedFlag(); remember() }, [K.placement]: place,
   [K.unitsMode]: () => send([K.unitsMode]),
 }
 const panes = $('panes'), stacked = () => panes.classList.contains('stack') || (panes.classList.contains('auto') && matchMedia('(max-aspect-ratio: 5/4)').matches)
@@ -163,13 +168,24 @@ Promise.all([Svc.catalogue(), Dict.defaults()]).then(async ([c, defaults]) => {
   cat = c
   // nothing chosen at first: the search box is the first thing to use (Milko, 2026-11-12); the flag thresholds and the units mode remembered in this browser
   state = { ...defaults, [K.species]: null, [K.level]: 'gcu_loc_coordinates-restriction_value', [K.selection]: [], ...Store.load('host', REMEMBER) }   // the scatterplot default: restricted units' values are shown
+  const stored = Store.load('host'); if (stored.split) panes.style.setProperty('--split', stored.split)
+  // the work of the last session, unless the address names a species, country or unit of its own (a link always wins)
+  const work = [K.species, K.country, K.unit, K.selection].some((k) => q.has(k)) ? {} : Store.loadWork('host')
   for (const k of Object.values(K)) if (q.has(k)) state[k] = q.get(k)
   // the restriction level follows the service: its maximum clamps the level, and an instance limited to public shows
   // no level control at all (the rule itself is enforced by the service, maxLevel; the page only mirrors it)
   const max = (await Svc.health().catch(() => null))?.configuration?.maxLevel, lv = OPT[K.level]
   if (lv.includes(max)) { OPT[K.level] = lv.slice(0, lv.indexOf(max) + 1); if (!OPT[K.level].includes(state[K.level])) state[K.level] = max; if (max === lv[0]) fixedLevel(max) }
   ix = await Svc.unitsIndex(state[K.level])
-  await Dict.load([...Object.values(K), ...Object.values(OPT).flat(), ...c.countries.map((x) => x[K.country]), 'ui_layout', 'ui_layout_scatterplot', 'gcu_loc_coordinates-restriction', 'ui_layout_label_country', 'ui_layout_label_unit', 'ui_layout_label_clear', 'ui_layout_label_restricted', 'ui_layout_label_flagged', ...Object.values(NEW), BROWSE, PRESENCE])
+  { // only what this server still offers at this level is restored
+    const has = (id) => ix.some((u) => u.gcu_id_number === id)
+    if (work[K.species] && c.species.some((x) => x.species === work[K.species])) state[K.species] = work[K.species]
+    if (work[K.country] && c.countries.some((x) => x[K.country] === work[K.country])) state[K.country] = work[K.country]
+    if (work[K.unit] && has(work[K.unit])) state[K.unit] = work[K.unit]
+    if (work[K.selection]?.length) state[K.selection] = work[K.selection].filter(has)
+  }
+  const restored = !!(work[K.species] && state[K.species] === work[K.species]) || !!(work[K.country] && state[K.country]) || !!(work[K.unit] && state[K.unit]) || (work[K.selection]?.length && state[K.selection].length > 0)
+  await Dict.load([...Object.values(K), ...Object.values(OPT).flat(), ...c.countries.map((x) => x[K.country]), 'ui_layout', 'ui_layout_scatterplot', 'gcu_loc_coordinates-restriction', 'ui_layout_label_country', 'ui_layout_label_unit', 'ui_layout_label_clear', 'ui_layout_label_restricted', 'ui_layout_label_flagged', 'ui_layout_label_reset-all', 'ui_layout_label_restored', ...Object.values(NEW), BROWSE, PRESENCE])
   await Dict.load(Flag.TERMS); await Dict.labels(); Flag.bind(() => state, () => { refill(); send() }); Info.use(() => ({ ...state, ...(cat.facts ?? {}) })); Info.init()   // the installation's facts beside the state: the conditions of the warnings may name them
   for (const el of document.querySelectorAll('[data-key]')) {
     const k = el.dataset.key
@@ -178,6 +194,9 @@ Promise.all([Svc.catalogue(), Dict.defaults()]).then(async ([c, defaults]) => {
     el.addEventListener('change', () => { state[k] = read(el); (ON[k] ?? send)() })
   }
   $('selClear').addEventListener('click', () => { state[K.selection] = []; $('selCount').textContent = 0; send([K.selection]) })
+  $('resetAll').addEventListener('click', resetAll); $('selCount').textContent = (state[K.selection] ?? []).length
+  if (state[K.mode]) $('panes').className = last(state[K.mode])
+  if (restored) Store.notice(resetAll)
   refill(); stackedFlag(); matchMedia('(max-aspect-ratio: 5/4)').addEventListener('change', stackedFlag)
   // the search box: type a species, a country or a unit number; Enter takes the highlighted suggestion, Escape closes
   // the box has its own term: the title is the placeholder, the window shows while the box is empty (it would cover the suggestions)
@@ -203,10 +222,10 @@ Promise.all([Svc.catalogue(), Dict.defaults()]).then(async ([c, defaults]) => {
     e.preventDefault(); panes.classList.add('dragging')
     const r = panes.getBoundingClientRect(), v = stacked()
     const move = (ev) => { const f = v ? (ev.clientY - r.top) / r.height : (ev.clientX - r.left) / r.width; panes.style.setProperty('--split', `${Math.min(85, Math.max(15, f * 100)).toFixed(1)}%`) }
-    const up = () => { panes.classList.remove('dragging'); window.removeEventListener('mousemove', move); window.removeEventListener('mouseup', up) }
+    const up = () => { remember(); panes.classList.remove('dragging'); window.removeEventListener('mousemove', move); window.removeEventListener('mouseup', up) }
     window.addEventListener('mousemove', move); window.addEventListener('mouseup', up)
   })
-  $('divider').addEventListener('dblclick', () => panes.style.removeProperty('--split'))
+  $('divider').addEventListener('dblclick', () => { panes.style.removeProperty('--split'); remember() })
   // the panes load after this page: send the shared state once both are ready
   let loaded = 0; for (const id of ['map', 'scatter']) $(id).addEventListener('load', () => { if (++loaded === 2) setTimeout(() => send(), 1200) })
   $('map').src = paneUrl('map-openlayers.html')
@@ -215,9 +234,12 @@ Promise.all([Svc.catalogue(), Dict.defaults()]).then(async ([c, defaults]) => {
 // relay: a message is a partial state; the map's selection goes to the scatterplot, the scatterplot's clear to the map,
 // a species chosen on the map becomes the shared species. In the portal the host checks the origin of every message.
 window.addEventListener('message', (e) => {
-  const d = e.data; if (d?.type === 'ready') { send(); return }   // a pane has finished starting: it gets the shared state, whatever was said while it was loading
+  const d = e.data; if (d?.type === 'reset') { resetAll(); return }   // Reset all pressed in the map's own tab or window
+  if (d?.type === 'restored') { Store.notice(resetAll); return }   // a pane restored something of its own (the shape drawn on the map)
+  if (d?.type === 'ready') { send(); if (e.source === scatterW() && lastSel) scatterW().postMessage({ type: 'state', [K.sel]: lastSel }, '*'); return }   // a pane has finished starting: it gets the shared state, whatever was said while it was loading
   if (d?.type !== 'state') return
   if (K.sel in d) {
+    lastSel = d[K.sel] ?? null   // kept for a scatterplot that becomes ready after the map restored its drawing
     if (e.source === mapW()) scatterW().postMessage(d, '*')
     else if (e.source === scatterW()) mapW().postMessage({ type: 'state', [K.sel]: null }, '*')
   }
@@ -228,7 +250,7 @@ window.addEventListener('message', (e) => {
     refill(); mapW().postMessage({ type: 'state', [DS]: d[DS], [CELLS]: state[CELLS] ?? null }, '*'); Info.refresh()
   }
   // the units selected by option-click, on either pane, are drawn on both; a unit clicked on the map is chosen as in the search box
-  if (K.selection in d) { state[K.selection] = d[K.selection] ?? []; $('selCount').textContent = state[K.selection].length; (e.source === mapW() ? scatterW() : mapW()).postMessage({ type: 'state', [K.selection]: state[K.selection] }, '*') }
+  if (K.selection in d) { state[K.selection] = d[K.selection] ?? []; $('selCount').textContent = state[K.selection].length; (e.source === mapW() ? scatterW() : mapW()).postMessage({ type: 'state', [K.selection]: state[K.selection] }, '*'); remember() }
   if (K.unit in d && (e.source === mapW() || e.source === scatterW()) && (d[K.unit] ?? null) !== (state[K.unit] ?? null)) { state[K.unit] = d[K.unit] ?? null; refill(); send([K.unit]) }
   if (K.species in d && e.source === mapW() && d[K.species] !== state[K.species]) { state[K.species] = d[K.species]; state[K.country] = null; state[K.unit] = null; refill(); scatterW().postMessage({ type: 'state', [K.species]: state[K.species], [K.country]: null, [K.unit]: null }, '*') }
 })

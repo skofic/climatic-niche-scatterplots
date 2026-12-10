@@ -20,7 +20,7 @@
      the pane state (data-key = the term's gid), whose values are the gids of the enumeration elements. The data comes
      from the panes' Foxx service (service.js), the texts from the dictionary service (dictionary.js). -->
 <!-- the legend row first, on both panes: the marks ("i" status, "?" hints, reset view, the hourglass while waiting), then the chips (Milko, 2026-11-12) -->
-<div class="legend" data-std><span class="info" id="status">i</span><span class="help" id="help">?</span><span class="reset" id="reset" tabindex="0" data-info="ui_layout_label_reset">↺</span><span class="gear" id="settings" tabindex="0" data-info="ui_layout_scatterplot_layer">⚙</span><span class="wait">⏳</span><span id="legend"></span></div>
+<div class="legend" data-std><span class="info" id="status">i</span><span class="help" id="help">?</span><span class="reset" id="reset" tabindex="0" data-info="ui_layout_label_reset">↺</span><span class="gear" id="settings" tabindex="0" data-info="ui_layout_scatterplot_layer">⚙</span><button id="resetAll" class="resetAll" data-term="ui_layout_label_reset-all" hidden></button><span class="wait">⏳</span><span id="legend"></span></div>
 <div class="toolbar" data-std>
   <strong class="pane-title" data-term="ui_layout_scatterplot"></strong>
   <span class="group" data-opt-issues><span class="cap" data-term="ui_layout_scatterplot_label_climate"></span>
@@ -115,7 +115,7 @@ const K = {
 const READING = { surveyed: 'ui_layout_scatterplot_selection_surveyed', grid: 'ui_layout_scatterplot_selection_grid' }, FACT = { grids: 'ui_layout_fact_climate-grids', limit: 'ui_layout_fact_grid-cells-limit' }
 const E = (root, ...lids) => lids.map((l) => `${root}_${l}`)   // the elements of an enumeration, in display order
 // what this pane remembers between visits (browser storage): the climate, the pair, the views and every drawing setting — not the filter, the selections or the zoom
-const REMEMBER = [K.dataset, K.period, K.scenario, K.X, K.Y, K.view, K.variant, K.position, K.bin, K.binMin, K.baseMode, K.baseOp, K.basePos, K.speciesMode, K.speciesOp, K.envelope, K.selCells, K.selMode, K.selOp, K.unitsMode, K.unitsOp, K.radius, K.arrows, K.flagSet, K.flagD, K.flagT, K.flagP, Flag.LINES, K.cursor]
+const REMEMBER = [K.dataset, K.period, K.scenario, K.X, K.Y, K.view, K.variant, K.position, K.bin, K.binMin, K.baseMode, K.baseOp, K.basePos, K.speciesMode, K.speciesOp, K.envelope, K.selCells, K.selMode, K.selOp, K.unitsMode, K.unitsOp, K.radius, K.arrows, K.flagSet, K.flagD, K.flagT, K.flagP, Flag.LINES, K.cursor, K.zoom]
 const OPT = {
   [K.view]: E('ui_layout_scatterplot_view', 'layer', 'classes'),
   [K.baseMode]: E('ui_layout_scatterplot_base', 'point', 'hex', 'none'),
@@ -297,7 +297,7 @@ function buildLegend() {
   for (const el of $('legend').querySelectorAll('.tog')) el.addEventListener('click', () => { if (el.classList.contains('na')) return; toggleLayer(el.dataset.toggle); remember() })
   Info.init($('legend'))
 }
-const remember = () => Store.save('scatter', { ...state, [K.selCells]: wish }, REMEMBER)   // the reading is remembered as chosen, not as moved by the climate source
+const remember = () => Store.save('scatter', { ...state, [K.selCells]: wish }, REMEMBER, { settings: document.body.classList.contains('settings') })   // the reading is remembered as chosen, not as moved by the climate source
 /** the legend switches: base, species and map selection switch their drawing to hidden and back, the units their opacity, the open circle the lines */
 const MODE_OF = { base: K.baseMode, species: K.speciesMode, selection: K.selMode }
 const layerOff = (l) => l === 'lines' ? !Flag.lines(state) : MODE_OF[l] ? is(MODE_OF[l], 'none') : state[K.unitsOp] === 0
@@ -609,7 +609,7 @@ function refill() {
   $('selCount').textContent = (state[K.selection] ?? []).length
 }
 // ---- interaction: wheel = zoom, shift-drag = pan, drag = box zoom, double-click = reset; hover on the overlay canvas
-const zoom = d3.zoom().scaleExtent([1, 80]).filter((e) => e.type === 'wheel' || (e.type !== 'dblclick' && e.shiftKey)).on('zoom', (e) => { tx = e.transform; const x = tx.rescaleX(x0), y = tx.rescaleY(y0); state[K.zoom] = tx.k === 1 ? null : [x.invert(M.left), x.invert(W - M.right), y.invert(H - M.bottom), y.invert(M.top)]; draw() })
+const zoom = d3.zoom().scaleExtent([1, 80]).filter((e) => e.type === 'wheel' || (e.type !== 'dblclick' && e.shiftKey)).on('zoom', (e) => { tx = e.transform; const x = tx.rescaleX(x0), y = tx.rescaleY(y0); state[K.zoom] = tx.k === 1 ? null : [x.invert(M.left), x.invert(W - M.right), y.invert(H - M.bottom), y.invert(M.top)]; draw() }).on('end', () => remember())
 const resetView = () => { d3.select(canvas).call(zoom.transform, d3.zoomIdentity) }
 /** show the data window [x0, x1, y0, y1]: screen = k · x0(d) + t  ⇒  t = corner − k · x0(corner data) */
 function zoomTo([dx0, dx1, dy0, dy1]) {
@@ -689,8 +689,8 @@ Promise.all([Svc.catalogue(), Dict.defaults(), Dict.climateGraph()]).then(async 
   if (q.get('species') && c.species.find((s) => s.species === q.get('species'))) state[K.species] = q.get('species')
   if (!cur()) setClimate(climates.find((k) => k.src === 'eutrees4f' && k.present))   // the default climate: EU-Trees4F, reference period, historical scenario (Milko, 2026-11-12)
   if (q.get('embedded')) document.body.classList.add('embedded')
-  if (q.get('settings')) document.body.classList.add('settings')   // the drawing settings open at load (dev and presets)
-  await Dict.load([DIST, PELEV, UNAVAIL, AVAIL_FROM, AXIS_MOVED, ...Flag.TERMS, ...Object.values(K), ...Object.values(OPT).flat(), ...LEGEND, ...Object.values(LBL), ...climates.flatMap((k) => [k[K.period], k[K.scenario]]), ...c.axes[K.X], ...c.axes[K.Y], 'ui_layout_scatterplot', 'ui_layout_scatterplot_base', 'ui_layout_scatterplot_species', 'ui_layout_scatterplot_selection', 'ui_layout_scatterplot_units', 'ui_layout_scatterplot_layer', 'ui_layout_scatterplot_label_shared-settings', 'ui_layout_label_reset', 'ui_layout_label_clear', 'ui_layout_label_source', 'ui_layout_scatterplot_label_hints', 'ui_layout_units_selection', 'ui_layout_label_search', 'latitude', 'longitude', ELEV])
+  if (q.get('settings') || Store.load('scatter').settings) document.body.classList.add('settings')   // the drawing settings open at load (dev and presets)
+  await Dict.load([DIST, PELEV, UNAVAIL, AVAIL_FROM, AXIS_MOVED, ...Flag.TERMS, ...Object.values(K), ...Object.values(OPT).flat(), ...LEGEND, ...Object.values(LBL), ...climates.flatMap((k) => [k[K.period], k[K.scenario]]), ...c.axes[K.X], ...c.axes[K.Y], 'ui_layout_scatterplot', 'ui_layout_scatterplot_base', 'ui_layout_scatterplot_species', 'ui_layout_scatterplot_selection', 'ui_layout_scatterplot_units', 'ui_layout_scatterplot_layer', 'ui_layout_scatterplot_label_shared-settings', 'ui_layout_label_reset', 'ui_layout_label_reset-all', 'ui_layout_label_restored', 'ui_layout_label_clear', 'ui_layout_label_source', 'ui_layout_scatterplot_label_hints', 'ui_layout_units_selection', 'ui_layout_label_search', 'latitude', 'longitude', ELEV])
   await Dict.load(['ui_layout_map_label_clear', 'ui_layout_input_search']); if (Dict.terms.get('ui_layout_map_label_clear')) $('mapSelClear').dataset.term = 'ui_layout_map_label_clear'   // asked for on 2026-11-30: used once the dictionary knows them
   { const bar = document.querySelector('.toolbar.collapsible'), shared = bar.querySelector('.group:not([data-layer])'); for (const l of ORDER) bar.insertBefore(bar.querySelector(`[data-layer=${l}]`), shared) }   // the layers' groups in the drawing order, the shared settings last
   await Dict.labels(); Pop.shortLabels(); bindControls(); Flag.bind(() => state, () => { refill(); draw(); remember() }); size(); Info.use(() => ({ ...state, ...(cat.facts ?? {}) })); Info.init()   // the installation's facts beside the state: the conditions of the warnings may name them
@@ -701,7 +701,8 @@ Promise.all([Svc.catalogue(), Dict.defaults(), Dict.climateGraph()]).then(async 
   if (state[K.zoom]) zoomTo(state[K.zoom])
   $('mapSelClear').addEventListener('click', () => { selectFromMap(null); post({ [K.mapSel]: null }) })   // the host clears the map too
   $('reset').addEventListener('click', resetView)
-  $('settings').addEventListener('click', () => document.body.classList.toggle('settings'))
+  $('settings').addEventListener('click', () => { document.body.classList.toggle('settings'); remember() })
+  if (window.parent === window) { $('resetAll').hidden = false; $('resetAll').addEventListener('click', () => Store.reset()) }   // Reset all, where this pane is a page of its own
   Info.records(document.querySelector('[data-term=ui_layout_label_source]'), $('product'), () => cat.datasets.map((d) => ({ key: d[K.dataset], title: d.title, code: d.code, definition: d.definition, info: d.info })))
   status._card = infoCard; Pop.bind(status); Info.mark($('help'), 'ui_layout_scatterplot_label_hints')   // the hints term's own window: title, definition, its table
   $('selClear').addEventListener('click', () => { state[K.selection] = []; $('selCount').textContent = 0; draw(); post({ [K.selection]: [] }) })

@@ -17,7 +17,7 @@
      gid). The data comes from the panes' Foxx service (service.js), the texts from the dictionary service (dictionary.js);
      the rasters and chorology files come from the static host (here: this repository served by examples/serve.mjs). -->
 <!-- the legend row first, on both panes: the marks ("i" status, "?" hints, reset view, the hourglass while waiting), then the chips (Milko, 2026-11-12) -->
-<div class="legend" data-std><span class="info" id="status">i</span><span class="help" id="help">?</span><span class="reset" id="reset" tabindex="0" data-info="ui_layout_label_reset">↺</span><span class="gear" id="settings" tabindex="0" data-info="ui_layout_map_layer">⚙</span><span class="hide" id="hide" tabindex="0" data-info="ui_layout_map_layers-hidden">◐</span><span class="wait">⏳</span>
+<div class="legend" data-std><span class="info" id="status">i</span><span class="help" id="help">?</span><span class="reset" id="reset" tabindex="0" data-info="ui_layout_label_reset">↺</span><span class="gear" id="settings" tabindex="0" data-info="ui_layout_map_layer">⚙</span><span class="hide" id="hide" tabindex="0" data-info="ui_layout_map_layers-hidden">◐</span><button id="resetAll" class="resetAll" data-term="ui_layout_label_reset-all" hidden></button><span class="wait">⏳</span>
   <span class="tog" data-toggle="ui_layout_map_layer_rpp" data-info="ui_layout_map_layer_rpp"><i class="sq" style="background:var(--presence)"></i><span data-term="ui_layout_map_label_presence"></span></span>
   <span class="tog" data-toggle="ui_layout_map_layer_mhs" data-info="ui_layout_map_layer_mhs"><i class="sq" style="background:var(--suitability)"></i><span data-term="ui_layout_map_label_suitability"></span></span>
   <span class="tog" data-toggle="ui_layout_map_layer_t4-current" data-info="ui_layout_map_layer_t4-current"><i class="sq" style="background:var(--t4cur)"></i><span data-term="ui_layout_map_label_t4-current"></span></span>
@@ -163,8 +163,8 @@ const basemaps = {
 }
 const HOME = { center: ol.proj.fromLonLat([10, 50], laea), zoom: 4 }
 // what this pane remembers between visits (browser storage): the base map, the layers and their opacities, the EU-Trees4F future shown, the flag thresholds, the units mode — and the view (most users are country managers; Milko, 2026-11-12)
-const REMEMBER = [K.base, ...Object.values(LAYER), ...Object.values(LAYER).map((l) => l + '_opacity'), K.fPeriod, K.fScenario, K.variant, K.flagSet, K.flagD, K.flagT, K.flagP, K.unitsMode]
-const remember = () => { const v = map.getView(); Store.save('map', state, REMEMBER, { view: { center: v.getCenter(), zoom: v.getZoom() } }) }
+const REMEMBER = [K.draw, K.base, ...Object.values(LAYER), ...Object.values(LAYER).map((l) => l + '_opacity'), K.fPeriod, K.fScenario, K.variant, K.flagSet, K.flagD, K.flagT, K.flagP, K.unitsMode]
+const remember = () => { const v = map.getView(); Store.save('map', state, REMEMBER, { view: { center: v.getCenter(), zoom: v.getZoom() }, shape: state[K.sel] ?? null, drawnAs: run.drawnAs ?? null, settings: document.body.classList.contains('settings') }) }   // the map view, what was drawn and whether the layer settings are open, beside the settings
 const map = new ol.Map({ target: 'map', layers: [...Object.values(basemaps), ...Object.values(layers), picked, drawn],
   view: new ol.View({ projection: laea, maxResolution: MAX_RES, ...HOME }) })
 /** reset view: fit the species' visible units, else the initial view of Europe */
@@ -430,19 +430,30 @@ Promise.all([Svc.catalogue(), Dict.defaults()]).then(async ([c, defaults]) => {
   const q = new URLSearchParams(location.search)
   for (const k of [...Object.values(K), ...Object.values(LAYER), ...Object.values(LAYER).map((l) => l + '_opacity')]) if (q.has(k)) state[k] = parse(q.get(k))
   if (q.get('embedded')) document.body.classList.add('embedded')
-  if (q.get('settings')) document.body.classList.add('settings')   // the drawing settings open at load (dev and presets)
+  if (q.get('settings') || stored.settings) document.body.classList.add('settings')   // the drawing settings open at load (dev and presets)
   ix = await Svc.unitsIndex(state[K.level])
-  await Dict.load([...Object.values(K), ...Object.values(LAYER), ...Object.values(LAYER).map((l) => l + '_opacity'), ...Object.values(OPT).flat(), ...Object.values(LBL), ...Object.values(SHAPE), ...c.countries.map((x) => x[K.country]), 'ui_layout_map', 'ui_layout_map_layer', 'ui_layout_label_unit', 'ui_layout_label_flagged', 'ui_layout_label_clear', 'ui_layout_label_country', 'ui_layout_label_reset', 'latitude', 'longitude', DIST, ELEV, ...Flag.TERMS])
+  await Dict.load([...Object.values(K), ...Object.values(LAYER), ...Object.values(LAYER).map((l) => l + '_opacity'), ...Object.values(OPT).flat(), ...Object.values(LBL), ...Object.values(SHAPE), ...c.countries.map((x) => x[K.country]), 'ui_layout_map', 'ui_layout_map_layer', 'ui_layout_label_unit', 'ui_layout_label_flagged', 'ui_layout_label_clear', 'ui_layout_label_country', 'ui_layout_label_reset', 'ui_layout_label_reset-all', 'ui_layout_label_restored', 'latitude', 'longitude', DIST, ELEV, ...Flag.TERMS])
   await Dict.load(['ui_layout_map_label_clear', 'ui_layout_input_search']); if (Dict.terms.get('ui_layout_map_label_clear')) $('drawClear').dataset.term = 'ui_layout_map_label_clear'   // asked for on 2026-11-30: used once the dictionary knows them
   await Dict.labels(); Pop.shortLabels(); bindControls(); Flag.bind(() => state, () => { refill(); units.changed(); remember() }); syncControls(); applyLayers(); Info.use(() => ({ ...state, ...(cat.facts ?? {}) })); Info.init()   // the installation's facts beside the state: the conditions of the warnings may name them
   await showSpeciesLayers(state[K.species])
   $('drawClear').addEventListener('click', () => { clearSel(); post({ [K.sel]: null }) })
   for (const el of document.querySelectorAll('.legend .tog')) { el.addEventListener('click', () => { if (el.classList.contains('na')) return; state[el.dataset.toggle] = !state[el.dataset.toggle]; syncControls(); applyLayers() }) }   // without a species its layers do not exist: their chips are not switches, and keep their setting for when one is chosen
-  $('settings').addEventListener('click', () => document.body.classList.toggle('settings'))
+  $('settings').addEventListener('click', () => { document.body.classList.toggle('settings'); remember() })
   $('hide').addEventListener('click', () => { state[K.hidden] = !state[K.hidden]; applyLayers() })   // not remembered between sessions
   $('status')._card = infoCard; Pop.bind($('status')); Info.mark($('help'), LBL.hints)   // the "i" table and the "?" window, the hints term's own: title, definition, its table
   $('reset').addEventListener('click', () => { resetView(); $('reset').blur() })   // a button, not a switch: it returns to idle
   map.on('moveend', remember)
+  // Reset all, where this pane is a page of its own (alone, or the map in its own tab or window: the opener then resets both)
+  const resetAll = () => { if (window.opener && !window.opener.closed) window.opener.postMessage({ type: 'reset' }, '*'); else Store.reset() }
+  if (window.parent === window) { $('resetAll').hidden = false; $('resetAll').addEventListener('click', resetAll) }
+  // what was drawn in the last session is drawn again and passed on, as if just drawn
+  if (stored.shape && !q.has(K.sel)) {
+    try {
+      const geom = wgs.readGeometry(stored.shape); drawn.getSource().addFeature(new ol.Feature(geom)); state[K.sel] = stored.shape; run.drawnAs = stored.drawnAs ?? null
+      post({ [K.sel]: stored.shape }); if (stored.shape.type === 'Point') updateInfo(); else shapeInfo(stored.shape, geom)
+      if (window.parent !== window) window.parent.postMessage({ type: 'restored' }, '*'); else if (window.opener) window.opener.postMessage({ type: 'restored' }, '*'); else Store.notice(resetAll)
+    } catch {}
+  }
   started = true; for (const p of early.splice(0)) window.postMessage(p, '*')
   for (const w of [window.parent !== window && window.parent, window.opener]) if (w) w.postMessage({ type: 'ready' }, '*')   // the host answers with the shared state
 }).catch((e) => { $('info').textContent = `service unavailable: ${e.message} (${Svc.BASE})`; Pop.set($('status'), $('info').textContent) })

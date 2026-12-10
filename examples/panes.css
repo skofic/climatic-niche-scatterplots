@@ -219,3 +219,9 @@ body.busy .wait { display: inline-block; animation: tilt 1.1s ease-in-out infini
 .suggest.list summary:hover { background: #f1f4fa }
 .suggest.list details .item { padding-left: 28px }
 .corners { display: grid; grid-template-columns: repeat(2, max-content); gap: 1px 18px; margin-top: 4px; font-variant-numeric: tabular-nums; color: #555; max-height: 14em; overflow: auto }   /* the corners of a drawn shape, in the information window */
+
+/* the notice that the last session was restored (2026-12-10): a quiet strip at the top, with Reset all beside it */
+.restored { position: fixed; top: 6px; left: 50%; transform: translateX(-50%); z-index: 50; background: #263238; color: #fff; font-size: 13px; padding: 6px 10px; border-radius: 6px; box-shadow: 0 2px 8px rgba(0, 0, 0, .3); display: flex; gap: 10px; align-items: center }
+.restored button { font: inherit; padding: 1px 8px; cursor: pointer }
+.restored .x { cursor: pointer; opacity: .7 }
+.resetAll { margin-left: 8px }

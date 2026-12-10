@@ -574,3 +574,21 @@ The scatterplot reads it at start (`Dict.climateGraph()` in `dictionary.js`: the
 Not done: the service still validates a state against its own configuration, which holds the same sixteen paths. Reading them from the graph there would make the dictionary the only place where they are written; it waits for a decision.
 
 **Published on both servers on 2026-12-10** (iterations 33 and 34, at Milko's word): the pages only, by `rclone` to the work server and `deploy/publish.sh … pages` to the showcase server. Both dictionaries already held the terms of the round and the climate graph; the panes' service is unchanged, so no cache was emptied. Checked on each in a browser session: the scatterplot's legend and captions on the new terms, the 16 climates read from the graph, the map's capitalised legend, the same units and flagged counts on both panes of the joint page (441 and 12 for *Fagus sylvatica*), no Map selection group in the common bar.
+
+## Iteration 35 — what the browser remembers, and Reset all (2026-12-10)
+
+Milko reversed the rule of 2026-11-12 (settings remembered, never the filter or the selections): the application reopens as it was left. Agreed the same day, after his question on shared computers (a page cannot know it runs in an internet café, so the design must not depend on it):
+
+1. **The privacy level is never remembered**; it comes from the server each time.
+2. **A restricted unit, chosen or selected, is written to the session memory only** (`sessionStorage`): it survives a reload and ends with the browser window. The public units of the same selection are kept.
+3. **Everything else is remembered** (`localStorage`): species, country, unit, selected units, the shape or point drawn on the map and the Draw tool, every setting, the arrangement and the divider, the map view, the plot's zoom, the open layer settings. Not the map's own tab or window (browsers block a window opened without a click) and not Hide layers.
+4. **Reset all**: a button at the end of the common bar, and in a pane opened on its own (in the map's own tab or window it asks the joint page, which closes that window). It erases both memories and reloads the page with only the parameters that say where to read (`api`, `dict`, `lang`, `debug`, `ramp`).
+5. **A notice** for twelve seconds when work was restored, with Reset all beside it.
+6. **Expiry**: an entry not written for 30 days is dropped at the next reading.
+7. A link that names a species, country, unit or selection opens on those, not on the remembered work; what the server no longer offers at the level is dropped silently.
+
+Code: `Store` in `panes.js` (`save` / `load` with a time stamp, `saveWork` / `loadWork` splitting the units between the two memories, `clear`, `reset`, `notice`). The joint page keeps the work and the layout; the map keeps its view, tool and drawing and draws it again at start, passing it on as if just drawn (the joint page repeats it to a scatterplot that becomes ready later); the scatterplot keeps its zoom. A pane opened on its own remembers its settings but not a filter of its own. For the portal: its logout should post `{ type: 'reset' }` to the joint page.
+
+Verified in a browser session on the joint page: work set, page reloaded (all restored, notice shown), session memory emptied and reloaded (the restricted unit gone from the selection, the two public ones kept), Reset all (everything at its default, no work in memory). One of five runs came back without the drawing and the Draw tool after the reload and could not be reproduced; to watch in Milko's validation.
+
+Terms requested: [`ui_layout_label_reset-all`, `ui_layout_label_restored`](2026-12-10-handoff-metadata-store-session-memory.md), and the existing texts that say what is remembered. The shared guidelines carry the rule (§7).

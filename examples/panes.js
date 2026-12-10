@@ -288,13 +288,41 @@ window.Wait = (() => {
   return { set }
 })()
 
-/* Store: the settings a pane remembers in the browser (localStorage, one entry per page). What is remembered is each
-   page's list of state keys — never the species, country, unit or selections, which start empty (Milko, 2026-11-12);
-   the restriction level is the portal's. Storage can be absent or blocked: every call is guarded. */
-window.Store = {
-  load(page, keys) { try { const o = JSON.parse(localStorage.getItem(`panes:${page}`)) || {}; return keys ? Object.fromEntries(Object.entries(o).filter(([k]) => keys.includes(k))) : o } catch { return {} } },
-  save(page, state, keys, extra = {}) { try { localStorage.setItem(`panes:${page}`, JSON.stringify({ ...Object.fromEntries(keys.filter((k) => state[k] !== undefined).map((k) => [k, state[k]])), ...extra })) } catch {} },
-}
+// What the browser remembers (Milko, 2026-12-10): everything the user set or chose, so that the application reopens as it was
+// left. Two guarantees: the privacy level is never stored, and a restricted unit (chosen or selected) is written to the
+// session memory only, which survives a reload and ends with the browser window. Memory not used for DAYS days is dropped.
+// "Reset all" erases both memories and reloads the page on its defaults.
+window.Store = (() => {
+  const DAYS = 30, U = 'gcu_id_number', SEL = 'ui_layout_units_selection', KEEP = ['lang', 'dict', 'api', 'debug', 'ramp', 'embedded']
+  const api = { off: false }
+  const read = (store, key) => { try { return JSON.parse(store.getItem(key)) || {} } catch { return {} } }
+  const fresh = (key) => { const o = read(localStorage, key); if (o._at && Date.now() - o._at > DAYS * 864e5) { try { localStorage.removeItem(key) } catch {} return {} } delete o._at; return o }
+  api.load = (page, keys) => { const o = fresh(`panes:${page}`); return keys ? Object.fromEntries(Object.entries(o).filter(([k]) => keys.includes(k))) : o }
+  api.save = (page, state, keys, extra = {}) => { if (api.off) return; try { localStorage.setItem(`panes:${page}`, JSON.stringify({ ...Object.fromEntries(keys.filter((k) => state[k] !== undefined).map((k) => [k, state[k]])), ...extra, _at: Date.now() })) } catch {} }
+  /** the work: `work` is any object; its chosen unit and selected units are split by `restricted(id)` between the two memories */
+  api.saveWork = (page, work, restricted = () => false) => {
+    if (api.off) return
+    const sel = work[SEL] ?? [], hid = work[U] && restricted(work[U])
+    try {
+      localStorage.setItem(`panes:${page}:work`, JSON.stringify({ ...work, [U]: hid ? null : work[U] ?? null, [SEL]: sel.filter((id) => !restricted(id)), _at: Date.now() }))
+      sessionStorage.setItem(`panes:${page}:work`, JSON.stringify({ [U]: hid ? work[U] : null, [SEL]: sel.filter((id) => restricted(id)) }))
+    } catch {}
+  }
+  api.loadWork = (page) => { const o = fresh(`panes:${page}:work`), s = read(sessionStorage, `panes:${page}:work`); return { ...o, [U]: s[U] ?? o[U] ?? null, [SEL]: [...(o[SEL] ?? []), ...(s[SEL] ?? [])] } }
+  api.clear = () => { api.off = true; for (const store of [localStorage, sessionStorage]) try { for (const k of Object.keys(store)) if (k.startsWith('panes:')) store.removeItem(k) } catch {} }
+  /** Reset all: both memories erased, the page reloaded with only the parameters that say where to read, never what to show */
+  api.reset = () => { api.clear(); const q = new URLSearchParams(location.search); for (const k of [...q.keys()]) if (!KEEP.includes(k)) q.delete(k); const s = q.toString().replace(/=(&|$)/g, '$1'); location.href = location.pathname + (s ? `?${s}` : '') }
+  /** the notice that the last session was restored, with the reset beside it; it leaves after a while */
+  api.notice = (onReset, RESTORED = 'ui_layout_label_restored', RESET = 'ui_layout_label_reset-all') => {
+    if (document.getElementById('restored')) return
+    const el = document.createElement('div'); el.id = 'restored'; el.className = 'restored'; el.title = Dict.def(RESTORED)
+    el.innerHTML = `<span></span> <button type="button"></button><span class="x">×</span>`
+    el.children[0].textContent = Dict.title(RESTORED); el.children[1].textContent = Dict.title(RESET); el.children[1].title = Dict.def(RESET)
+    el.children[1].addEventListener('click', onReset); el.children[2].addEventListener('click', () => el.remove())
+    document.body.append(el); setTimeout(() => el.remove(), 12000)
+  }
+  return api
+})()
 
 // ---- the reference point flag (2026-11-25; first built 2026-11-24 as a comparison with the area's mean). A unit is flagged
 // when any criterion in use is met: its reference point lies farther from its polygon than the distance threshold, or the
