@@ -454,12 +454,13 @@ window.Debug = (() => {
 })()
 
 // THE UNIT'S HOVER WINDOW (Milko, 2026-12-10): one layout for both panes, in sections — the unit number with its country,
-// the target species, the reference point, the unit's area — so that every value is read under what it belongs to.
+// the species, the reference point, the unit's area — so that every value is read under what it belongs to.
 // `o` = { id, restricted, country, species: [names], flag: text | '', cols: [caption, caption] | null,
 //         point: [[name, value, value2?]], area: [[name, value, value2?]] }; a row without a value is left out.
-// Scientific names follow the taxonomic convention (genus and species in italics; a future author would not be), separated by semicolons.
+// The species are the names as written (`gcu_pop_species-names`: the species present in the unit), in plain text and separated by
+// semicolons; italics are taken up again when author names are included (Milko, 2026-12-10).
 window.UnitTip = (() => {
-  const SPECIES = 'ui_layout_label_target-species', POINT = 'ui_layout_label_reference-point', AREA = 'ui_layout_label_area'
+  const SPECIES = 'gcu_pop_species-names', POINT = 'ui_layout_label_reference-point', AREA = 'ui_layout_label_area'
   const TERMS = [SPECIES, POINT, AREA, 'ui_layout_label_restricted', 'ui_layout_label_flagged']
   const e = (t) => Info.esc(t), cap = (g, fallback) => (Dict.terms.get(g) ? Dict.title(g) : fallback)
   const rows = (list, two) => list.filter((r) => r && r[1] != null && r[1] !== '').map((r) => `<tr><td class="k">${e(r[0])}</td><td>${e(r[1])}</td>${two ? `<td>${r[2] != null ? e(r[2]) : ''}</td>` : ''}</tr>`).join('')
@@ -467,7 +468,7 @@ window.UnitTip = (() => {
   function html(o) {
     const two = !!o.cols
     return `<div class="head"><b>${e(o.id)}</b>${o.restricted ? ` <span class="r">${e(Dict.title('ui_layout_label_restricted'))}</span>` : ''}${o.country ? `<span class="c">${e(o.country)}</span>` : ''}</div>`
-      + (o.species?.length ? `<div class="sec"><div class="cap">${e(cap(SPECIES, 'Target species'))}</div><div class="sp">${o.species.map((n) => `<i>${e(n)}</i>`).join('; ')}</div></div>` : '')
+      + (o.species?.length ? `<div class="sec"><div class="cap">${e(Dict.title(SPECIES))}</div><div class="sp">${o.species.map(e).join('; ')}</div></div>` : '')
       + section(cap(POINT, 'Reference point'), o.point ?? [], two, o.cols, o.flag ? `<div class="flag">⚠ ${e(Dict.title('ui_layout_label_flagged'))}: ${e(o.flag)}</div>` : '')
       + section(cap(AREA, 'Unit area'), o.area ?? [], two, o.cols)
   }

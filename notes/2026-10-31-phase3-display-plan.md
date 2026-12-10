@@ -607,3 +607,5 @@ Milko: the window of a conservation unit was a run of lines, neither separated n
 
 Checked in a browser session on the scatterplot (present and future period) and on the map. Term requested: [`ui_layout_label_target-species`](2026-12-10-handoff-metadata-store-unit-window-sections.md), shown as a placeholder until it exists. Laptop only.
 
+**Answer the same day** ([note](2026-12-10-metadata-store-unit-window-sections-answer.md)): the caption is the new data descriptor `gcu_pop_species-names`, titled *Species* (the species present in the unit; *target species* are those the unit pledged to monitor, which is another list), and the names are plain text, not italics, until author names are included (Milko). The pages follow; the records keep the key `species_list`. *Area* or *Unit area* is still open.
+
