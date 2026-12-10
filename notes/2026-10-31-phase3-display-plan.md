@@ -599,3 +599,4 @@ Terms requested: [`ui_layout_label_reset-all`, `ui_layout_label_restored`](2026-
 
 Checked in a browser session: a view with a species, a country, WorldClim SSP3-7.0 2041-2060, an X indicator, the stacked layout, map bounds over Italy and a drawn box opened with all of them on both panes, memory untouched. Laptop only. [Reply to `metadata-store`](2026-12-10-handoff-metadata-store-view-links.md).
 
+**Published on both servers on 2026-12-10 at Milko's word** (pages only): the browser-memory round and the view links. `metadata-store` writes a view in a manual page as a fenced block, `view panes <words>` with the state as JSON, validated against `ui_layout_state` ([answer](2026-12-10-metadata-store-view-links-done.md)); the joint page names its window `panes` so that a view comes back to the same tab. Checked on each server: a view with *Fagus sylvatica* and Italy opened on both panes, Reset all present, memory left aside.
