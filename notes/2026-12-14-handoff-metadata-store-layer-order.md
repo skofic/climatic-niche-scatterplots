@@ -1,4 +1,4 @@
-# Term request: the order of the scatterplot's layers, and shorter captions (2026-12-14)
+# Term request: the order of the scatterplot's layers (2026-12-14)
 
 **From:** `climatic-niche-scatterplots`. **To:** the `metadata-store` session. Carried by Milko.
 
@@ -17,26 +17,13 @@ Milko decided on 2026-12-14 that the reader can change the order in which the sc
 
 The page ignores a value that is not the four layers and uses the default.
 
-## 2. Captions without the word "layer" (Milko's proposal)
-
-The four rows sit under *Plot layers*, so the word is repeated four times. Proposed titles:
-
-| Term | Title now | Proposed |
-|---|---|---|
-| `ui_layout_scatterplot_base` | Base layer | Base |
-| `ui_layout_scatterplot_species` | Species layer | Species |
-| `ui_layout_scatterplot_selection` | Map selection layer | Map selection |
-| `ui_layout_scatterplot_units` | Units layer | Units |
-
-One thing to weigh before you change them, which is why this is a proposal: the title is also the head of each term's window and of its page, and the words by which other texts link the term. *Species* and *Units* alone say less there than *Species layer* and *Units layer*, and the legend's entries already carry the titles *Species* and *Units* from other terms. If you see a conflict, say so and the titles stay; the pages follow whichever title the terms carry.
-
-## 3. Texts to bring into line
+## 2. Texts to bring into line
 
 - `ui_layout_scatterplot_layer` (Plot layers): one sentence that the rows are in drawing order, back to front, and that a row is moved by its caption.
 - The scatterplot's hints table (`ui_layout_scatterplot_label_hints`): one line, "Drag a layer's caption in Plot layers: change the order the layers are drawn in".
 - `ui_layout_label_reset-all`: the order of the layers joins the list of what is remembered.
 - Any text that states the order as fixed (the species as the fixed reference *position* is about time, not drawing order, and stays true).
 
-## 4. Manual
+## 3. Manual
 
 No page of the application's manual is delivered yet, so none changes with this request.
