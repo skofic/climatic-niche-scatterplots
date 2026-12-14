@@ -241,3 +241,16 @@ body.busy .wait { display: inline-block; animation: tilt 1.1s ease-in-out infini
 .tip.unit tr.cols td { font-size: 10px; color: #777 }
 .tip.unit tr.cols td::first-letter { text-transform: uppercase }
 
+/* a layer's caption is the handle that moves its row (2026-12-14): a grip before it, the grab pointer, two small arrows after it */
+.toolbar.collapsible .group > .cap.drag { cursor: grab; user-select: none; -webkit-user-select: none; touch-action: none; gap: 5px }
+.toolbar.collapsible .group > .cap.drag::before { content: '⋮⋮'; letter-spacing: -2px; font-size: 12px; color: #aaa; margin-right: 2px }
+.toolbar.collapsible .group > .cap.drag:hover::before, .cap.drag.held::before { color: var(--accent) }
+.cap.drag.held { color: var(--accent); background: #eef3fb }
+body.dragging-layer, body.dragging-layer * { cursor: grabbing !important }
+.cap.drag .mv { margin-left: auto; display: inline-flex; gap: 1px; opacity: 0; transition: opacity .12s }
+.cap.drag:hover .mv, .cap.drag:focus-within .mv { opacity: 1 }
+@media (hover: none) { .cap.drag .mv { opacity: 1 } }
+.cap.drag .mv button { border: 0; background: none; padding: 0 2px; height: auto; min-width: 0; font-size: 9px; line-height: 1; color: var(--faint); cursor: pointer }
+.cap.drag .mv button::before { content: '▲' } .cap.drag .mv button[data-mv="1"]::before { content: '▼' }
+.cap.drag .mv button:hover:not(:disabled) { color: var(--accent) } .cap.drag .mv button:disabled { opacity: .25; cursor: default }
+
