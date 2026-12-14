@@ -484,19 +484,24 @@ window.UnitTip = (() => {
 // REORDERING BY DRAGGING (2026-12-14): a handle moves its item among its siblings, up and down (`axis: 'y'`) or left and right ('x').
 // `o` = { axis, rects(): the siblings' rectangles in their present order, index(): this item's place among them, move(i, j): put it at
 // place j (the page redraws its rows at once), done(): the order changed and the handle was released }. The item takes a
-// sibling's place when the pointer passes that sibling's middle. A press that does not move stays a click; one that moved is not a click.
+// sibling's place when the pointer enters that sibling. A press that does not move stays a click; one that moved is not a click.
 window.Reorder = {
   bind(handle, o) {
-    const pos = (e) => (o.axis === 'x' ? e.clientX : e.clientY), mid = (r) => (o.axis === 'x' ? (r.left + r.right) / 2 : (r.top + r.bottom) / 2)
+    const pos = (e) => (o.axis === 'x' ? e.clientX : e.clientY)
     handle.addEventListener('pointerdown', (e) => {
       if (e.button || e.target.closest('.mv, input, select, button')) return
-      const p0 = pos(e); let moved = false, changed = false
+      const p0 = pos(e); let moved = false, changed = false, last = p0
+      const start = (r) => (o.axis === 'x' ? r.left : r.top), end = (r) => (o.axis === 'x' ? r.right : r.bottom), enter = (r) => Math.min(14, (end(r) - start(r)) / 2)
       const move = (ev) => {
         if (!moved && Math.abs(pos(ev) - p0) < 4) return
         if (!moved) { moved = true; document.body.classList.add('dragging-layer'); handle.classList.add('held'); Pop.hide() }
+        // the item takes a neighbour's place as soon as the pointer has entered that neighbour (a few pixels, at most its middle),
+        // whatever the neighbour's width: with the middle as the rule, a wide block asked for a much longer drag from its left than
+        // from its right (Milko, 2026-12-14). Only in the direction the pointer is moving, so that two blocks never swap back and forth.
+        const p = pos(ev), dir = Math.sign(p - last); if (dir) last = p
         const rects = o.rects(), i = o.index(); let j = i
-        while (j > 0 && pos(ev) < mid(rects[j - 1])) j--
-        while (j < rects.length - 1 && pos(ev) > mid(rects[j + 1])) j++
+        if (dir < 0) while (j > 0 && p < end(rects[j - 1]) - enter(rects[j - 1])) j--
+        if (dir > 0) while (j < rects.length - 1 && p > start(rects[j + 1]) + enter(rects[j + 1])) j++
         if (j !== i) { o.move(i, j); changed = true }
         ev.preventDefault()
       }
