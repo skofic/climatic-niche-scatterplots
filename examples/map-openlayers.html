@@ -33,18 +33,20 @@
   <span class="group"><span class="cap" data-term="ui_layout_map_draw-mode" data-host="ui_layout_map_selection"></span><select data-key="ui_layout_map_draw-mode"></select> <button id="drawClear" data-term="ui_layout_label_clear"></button></span>
 </div>
 <div class="toolbar collapsible" data-std>
-  <span class="group"><span class="cap" data-term="ui_layout_map_label_atlas"></span>
+  <span class="group" data-group="atlas"><span class="cap drag"><span data-term="ui_layout_map_label_atlas"></span><span class="mv"><button type="button" data-mv="-1"></button><button type="button" data-mv="1"></button></span></span>
     <span class="row"><label><input type="checkbox" data-key="ui_layout_map_layer_rpp"> <span data-term="ui_layout_map_layer_rpp"></span></label> <input type="range" data-key="ui_layout_map_layer_rpp_opacity" data-info="ui_layout_map_layer_rpp_opacity" min="0" max="100"></span>
     <span class="row"><label><input type="checkbox" data-key="ui_layout_map_layer_mhs"> <span data-term="ui_layout_map_layer_mhs"></span></label> <input type="range" data-key="ui_layout_map_layer_mhs_opacity" data-info="ui_layout_map_layer_mhs_opacity" min="0" max="100"></span>
   </span>
-  <span class="group"><span class="cap" data-term="ui_layout_map_label_eu-trees4f"></span>
+  <span class="group" data-group="t4"><span class="cap drag"><span data-term="ui_layout_map_label_eu-trees4f"></span><span class="mv"><button type="button" data-mv="-1"></button><button type="button" data-mv="1"></button></span></span>
     <span class="row"><label><input type="checkbox" data-key="ui_layout_map_layer_t4-current"> <span data-term="ui_layout_map_layer_t4-current"></span></label> <input type="range" data-key="ui_layout_map_layer_t4-current_opacity" data-info="ui_layout_map_layer_t4-current_opacity" min="0" max="100"></span>
     <span class="row"><label><input type="checkbox" data-key="ui_layout_map_layer_t4-future"> <span data-term="ui_layout_map_layer_t4-future"></span></label> <select data-key="ui_layout_map_layer_t4-future_scenario"></select> <select data-key="ui_layout_map_layer_t4-future_period"></select> <select data-key="ui_layout_scatterplot_view_classes_variant"></select> <input type="range" data-key="ui_layout_map_layer_t4-future_opacity" data-info="ui_layout_map_layer_t4-future_opacity" min="0" max="100"></span>
   </span>
-  <span class="group"><span class="cap" data-term="ui_layout_map_label_overlays"></span>
+  <span class="group" data-group="region"><span class="cap drag"><span data-term="ui_layout_map_label_region"></span><span class="mv"><button type="button" data-mv="-1"></button><button type="button" data-mv="1"></button></span></span>
+    <span class="row"><label><input type="checkbox" data-key="ui_layout_map_layer_region"> <span data-term="ui_layout_map_layer_region"></span></label></span>   <!-- the project region: no opacity, a hard limit is always fully drawn -->
+  </span>
+  <span class="group" data-group="overlays"><span class="cap drag"><span data-term="ui_layout_map_label_overlays"></span><span class="mv"><button type="button" data-mv="-1"></button><button type="button" data-mv="1"></button></span></span>
     <span class="row"><label><input type="checkbox" data-key="ui_layout_map_layer_chorology"> <span data-term="ui_layout_map_layer_chorology"></span></label> <input type="range" data-key="ui_layout_map_layer_chorology_opacity" data-info="ui_layout_map_layer_chorology_opacity" min="0" max="100"></span>
-    <span class="row"><label><input type="checkbox" data-key="ui_layout_map_layer_units"> <span data-term="ui_layout_map_layer_units"></span></label> <input type="range" data-key="ui_layout_map_layer_units_opacity" data-info="ui_layout_map_layer_units_opacity" min="0" max="100">
-      <label style="margin-left:10px"><input type="checkbox" data-key="ui_layout_map_layer_region"> <span data-term="ui_layout_map_layer_region"></span></label></span>   <!-- the project region: no opacity, a hard limit is always fully drawn; in the Units cell so that it follows the Units slider -->
+    <span class="row"><label><input type="checkbox" data-key="ui_layout_map_layer_units"> <span data-term="ui_layout_map_layer_units"></span></label> <input type="range" data-key="ui_layout_map_layer_units_opacity" data-info="ui_layout_map_layer_units_opacity" min="0" max="100"></span>
   </span>
 </div>
 <div class="toolbar secondary host" id="search" data-std>
@@ -101,7 +103,7 @@ const flagStyle = new ol.style.Style({ stroke: new ol.style.Stroke({ color: '#b7
 const hidden = new ol.style.Style({})
 
 // ---- the pane state, keyed by dictionary gids (ui_layout_state)
-const K = { species: 'species', country: 'gcu_id_country', unit: 'gcu_id_number', flagSet: 'gcu_loc_climate_flag', flagD: 'gcu_loc_climate_flag_distance', flagT: 'gcu_loc_climate_flag_temperature', flagP: 'gcu_loc_climate_flag_precipitation', level: 'gcu_loc_coordinates-restriction_level', base: 'ui_layout_map_layer_base', draw: 'ui_layout_map_draw-mode', sel: 'ui_layout_map_selection', fScenario: 'ui_layout_map_layer_t4-future_scenario', fPeriod: 'ui_layout_map_layer_t4-future_period', hidden: 'ui_layout_map_layers-hidden', variant: 'ui_layout_scatterplot_view_classes_variant', selection: 'ui_layout_units_selection', unitsMode: 'ui_layout_units_mode' }
+const K = { species: 'species', country: 'gcu_id_country', unit: 'gcu_id_number', flagSet: 'gcu_loc_climate_flag', flagD: 'gcu_loc_climate_flag_distance', flagT: 'gcu_loc_climate_flag_temperature', flagP: 'gcu_loc_climate_flag_precipitation', level: 'gcu_loc_coordinates-restriction_level', base: 'ui_layout_map_layer_base', draw: 'ui_layout_map_draw-mode', sel: 'ui_layout_map_selection', fScenario: 'ui_layout_map_layer_t4-future_scenario', fPeriod: 'ui_layout_map_layer_t4-future_period', hidden: 'ui_layout_map_layers-hidden', order: 'ui_layout_map_layer_order', variant: 'ui_layout_scatterplot_view_classes_variant', selection: 'ui_layout_units_selection', unitsMode: 'ui_layout_units_mode' }
 const LAYER = { rpp: 'ui_layout_map_layer_rpp', mhs: 'ui_layout_map_layer_mhs', t4cur: 'ui_layout_map_layer_t4-current', t4fut: 'ui_layout_map_layer_t4-future', choro: 'ui_layout_map_layer_chorology', units: 'ui_layout_map_layer_units', region: 'ui_layout_map_layer_region' }
 const E = (root, ...lids) => lids.map((l) => `${root}_${l}`)
 const OPT = { [K.base]: E('ui_layout_map_layer_base', 'none', 'boundary', 'hillshade', 'gray', 'osm', 'topo'), [K.draw]: E('ui_layout_map_draw-mode', 'none', 'point', 'box', 'polygon'), [K.variant]: E('ui_layout_scatterplot_view_classes_variant', 'potential', 'dispersal') }
@@ -163,7 +165,7 @@ const basemaps = {
 }
 const HOME = { center: ol.proj.fromLonLat([10, 50], laea), zoom: 4 }
 // what this pane remembers between visits (browser storage): the base map, the layers and their opacities, the EU-Trees4F future shown, the flag thresholds, the units mode — and the view (most users are country managers; Milko, 2026-11-12)
-const REMEMBER = [K.draw, K.base, ...Object.values(LAYER), ...Object.values(LAYER).map((l) => l + '_opacity'), K.fPeriod, K.fScenario, K.variant, K.flagSet, K.flagD, K.flagT, K.flagP, K.unitsMode]
+const REMEMBER = [K.draw, K.base, ...Object.values(LAYER), ...Object.values(LAYER).map((l) => l + '_opacity'), K.fPeriod, K.fScenario, K.variant, K.flagSet, K.flagD, K.flagT, K.flagP, K.unitsMode, K.order]
 const remember = () => { const v = map.getView(); Store.save('map', state, REMEMBER, { view: { center: v.getCenter(), zoom: v.getZoom() }, shape: state[K.sel] ?? null, drawnAs: run.drawnAs ?? null, settings: document.body.classList.contains('settings') }) }   // the map view, what was drawn and whether the layer settings are open, beside the settings
 const map = new ol.Map({ target: 'map', layers: [...Object.values(basemaps), ...Object.values(layers), picked, drawn],
   view: new ol.View({ projection: laea, maxResolution: MAX_RES, ...HOME }) })
@@ -174,6 +176,46 @@ function resetView() {
   else map.getView().animate({ ...HOME, duration: 600 })
 }
 /** the state → the map: base map, layer visibility and opacity */
+// THE ORDER OF THE LAYERS (Milko, 2026-12-14). Map layers has one row per group and, in a row, one block per layer. A row is moved up
+// and down by its caption (or the caption's arrows), a block left and right inside its row by its name: a layer stays in its group.
+// One rule reads both: the first is at the back — the top row under the rows below it, the leftmost block under the ones to its right.
+// The state holds one list, the seven layers' terms from back to front; a list that is not the seven layers, each once and each
+// group's layers together, is ignored. The base map stays under everything; the chosen unit and the drawing stay on top.
+const GROUPS = { atlas: ['rpp', 'mhs'], t4: ['t4cur', 't4fut'], region: ['region'], overlays: ['choro', 'units'] }
+const GROUP_OF = Object.fromEntries(Object.entries(GROUPS).flatMap(([g, ls]) => ls.map((l) => [l, g]))), ORDER = Object.values(GROUPS).flat()
+const order = () => {
+  const v = (Array.isArray(state?.[K.order]) ? state[K.order] : []).map((g) => Object.keys(LAYER).find((id) => LAYER[id] === g))
+  if (v.length !== ORDER.length || !ORDER.every((l) => v.includes(l))) return ORDER
+  const runs = v.map((l) => GROUP_OF[l]).filter((g, i, a) => g !== a[i - 1])   // each group once: its layers are together
+  return runs.length === Object.keys(GROUPS).length ? v : ORDER
+}
+const groupOrder = () => order().map((l) => GROUP_OF[l]).filter((g, i, a) => g !== a[i - 1])
+/** the stacking, the rows, their blocks and the legend, all from the one list */
+function layerRows() {
+  const o = order(), bar = document.querySelector('.toolbar.collapsible'), leg = document.querySelector('.legend'), gs = groupOrder()
+  o.forEach((l, i) => layers[l].setZIndex(i + 1)); picked.setZIndex(20); drawn.setZIndex(21)
+  for (const g of gs) bar.appendChild(bar.querySelector(`[data-group=${g}]`))
+  for (const l of o) { const row = $K(LAYER[l]).closest('.row'); row.parentNode.appendChild(row) }
+  const end = [...leg.children].find((c) => c.tagName === 'SPAN' && !c.dataset.toggle && c.querySelector('[data-term="ui_layout_label_flagged"]'))
+  for (const l of o) { const chip = leg.querySelector(`.tog[data-toggle="${LAYER[l]}"]`); if (chip) leg.insertBefore(chip, end ?? null) }
+  gs.forEach((g, i) => { const b = bar.querySelectorAll(`[data-group=${g}] .mv button`); b[0].disabled = i === 0; b[1].disabled = i === gs.length - 1 })
+}
+function setOrder(o, quiet) { state[K.order] = o.map((l) => LAYER[l]); layerRows(); if (!quiet) remember() }
+const withGroups = (gs) => gs.flatMap((g) => order().filter((l) => GROUP_OF[l] === g))   // the list for a new order of the rows
+function bindLayerOrder() {
+  const bar = document.querySelector('.toolbar.collapsible'), at = (a, i, j) => { const o = [...a], [x] = o.splice(i, 1); o.splice(j, 0, x); return o }
+  for (const grp of bar.querySelectorAll('.group[data-group]')) {
+    const cap = grp.querySelector('.cap'), g = grp.dataset.group
+    for (const b of cap.querySelectorAll('.mv button')) b.addEventListener('click', () => { const gs = groupOrder(), i = gs.indexOf(g), j = i + Number(b.dataset.mv); if (j >= 0 && j < gs.length) setOrder(withGroups(at(gs, i, j))) })
+    Reorder.bind(cap, { axis: 'y', index: () => groupOrder().indexOf(g), rects: () => groupOrder().map((k) => bar.querySelector(`[data-group=${k}] .cap`).getBoundingClientRect()), move: (i, j) => setOrder(withGroups(at(groupOrder(), i, j)), true), done: remember })
+    for (const l of GROUPS[g]) {
+      const row = $K(LAYER[l]).closest('.row'); if (GROUPS[g].length < 2) continue
+      row.classList.add('drag'); const mine = () => order().filter((k) => GROUP_OF[k] === g)
+      Reorder.bind(row.querySelector('label'), { axis: 'x', index: () => mine().indexOf(l), rects: () => mine().map((k) => $K(LAYER[k]).closest('.row').getBoundingClientRect()),
+        move: (i, j) => { const m = at(mine(), i, j); let n = 0; setOrder(order().map((k) => (GROUP_OF[k] === g ? m[n++] : k)), true) }, done: remember })
+    }
+  }
+}
 function applyLayers() {
   for (const [k, l] of Object.entries(basemaps)) l.setVisible(k === last(state[K.base]))
   const veil = !!state[K.hidden]   // Hide layers: the base map alone; the layers' switches and opacities are untouched (the drawing stays: it is yours)
@@ -444,7 +486,7 @@ Promise.all([Svc.catalogue(), Dict.defaults()]).then(async ([c, defaults]) => {
   ix = await Svc.unitsIndex(state[K.level])
   await Dict.load([...Object.values(K), ...Object.values(LAYER), ...Object.values(LAYER).map((l) => l + '_opacity'), ...Object.values(OPT).flat(), ...Object.values(LBL), ...Object.values(SHAPE), ...c.countries.map((x) => x[K.country]), 'ui_layout_map', 'ui_layout_map_layer', 'ui_layout_label_unit', 'ui_layout_label_flagged', 'ui_layout_label_clear', 'ui_layout_label_country', 'ui_layout_label_reset', 'ui_layout_label_reset-all', 'ui_layout_label_restored', ...UnitTip.TERMS, 'latitude', 'longitude', DIST, ELEV, ...Flag.TERMS])
   await Dict.load(['ui_layout_map_label_clear', 'ui_layout_input_search']); if (Dict.terms.get('ui_layout_map_label_clear')) $('drawClear').dataset.term = 'ui_layout_map_label_clear'   // asked for on 2026-11-30: used once the dictionary knows them
-  await Dict.labels(); Pop.shortLabels(); bindControls(); Flag.bind(() => state, () => { refill(); units.changed(); remember() }); syncControls(); applyLayers(); Info.use(() => ({ ...state, ...(cat.facts ?? {}) })); Info.init()   // the installation's facts beside the state: the conditions of the warnings may name them
+  await Dict.labels(); Pop.shortLabels(); bindControls(); bindLayerOrder(); Flag.bind(() => state, () => { refill(); units.changed(); remember() }); syncControls(); layerRows(); applyLayers(); Info.use(() => ({ ...state, ...(cat.facts ?? {}) })); Info.init()   // the installation's facts beside the state: the conditions of the warnings may name them
   await showSpeciesLayers(state[K.species])
   $('drawClear').addEventListener('click', () => { clearSel(); post({ [K.sel]: null }) })
   for (const el of document.querySelectorAll('.legend .tog')) { el.addEventListener('click', () => { if (el.classList.contains('na')) return; state[el.dataset.toggle] = !state[el.dataset.toggle]; syncControls(); applyLayers() }) }   // without a species its layers do not exist: their chips are not switches, and keep their setting for when one is chosen

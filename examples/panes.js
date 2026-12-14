@@ -481,3 +481,33 @@ window.UnitTip = (() => {
   return { TERMS, html, show }
 })()
 
+// REORDERING BY DRAGGING (2026-12-14): a handle moves its item among its siblings, up and down (`axis: 'y'`) or left and right ('x').
+// `o` = { axis, rects(): the siblings' rectangles in their present order, index(): this item's place among them, move(i, j): put it at
+// place j (the page redraws its rows at once), done(): the order changed and the handle was released }. The item takes a
+// sibling's place when the pointer passes that sibling's middle. A press that does not move stays a click; one that moved is not a click.
+window.Reorder = {
+  bind(handle, o) {
+    const pos = (e) => (o.axis === 'x' ? e.clientX : e.clientY), mid = (r) => (o.axis === 'x' ? (r.left + r.right) / 2 : (r.top + r.bottom) / 2)
+    handle.addEventListener('pointerdown', (e) => {
+      if (e.button || e.target.closest('.mv, input, select, button')) return
+      const p0 = pos(e); let moved = false, changed = false
+      const move = (ev) => {
+        if (!moved && Math.abs(pos(ev) - p0) < 4) return
+        if (!moved) { moved = true; document.body.classList.add('dragging-layer'); handle.classList.add('held'); Pop.hide() }
+        const rects = o.rects(), i = o.index(); let j = i
+        while (j > 0 && pos(ev) < mid(rects[j - 1])) j--
+        while (j < rects.length - 1 && pos(ev) > mid(rects[j + 1])) j++
+        if (j !== i) { o.move(i, j); changed = true }
+        ev.preventDefault()
+      }
+      const up = () => {
+        for (const t of ['pointermove', 'pointerup', 'pointercancel']) window.removeEventListener(t, t === 'pointermove' ? move : up)
+        document.body.classList.remove('dragging-layer'); handle.classList.remove('held')
+        if (moved) { const stop = (c) => { c.preventDefault(); c.stopPropagation() }; window.addEventListener('click', stop, { capture: true, once: true }); setTimeout(() => window.removeEventListener('click', stop, { capture: true }), 0) }
+        if (changed) o.done()
+      }
+      window.addEventListener('pointermove', move); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up)
+    })
+  },
+}
+

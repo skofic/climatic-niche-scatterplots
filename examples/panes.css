@@ -254,3 +254,9 @@ body.dragging-layer, body.dragging-layer * { cursor: grabbing !important }
 .cap.drag .mv button::before { content: '▲' } .cap.drag .mv button[data-mv="1"]::before { content: '▼' }
 .cap.drag .mv button:hover:not(:disabled) { color: var(--accent) } .cap.drag .mv button:disabled { opacity: .25; cursor: default }
 
+/* a map layer's block is moved left and right inside its row by its name (2026-12-14): a grip before it, the grab pointer */
+.toolbar.collapsible .row.drag > label { cursor: grab; user-select: none; -webkit-user-select: none; touch-action: none }
+.toolbar.collapsible .row.drag::before { content: '⋮⋮'; letter-spacing: -2px; font-size: 12px; color: #aaa; margin-right: -2px }
+.toolbar.collapsible .row.drag:hover::before { color: var(--accent) }
+.toolbar.collapsible .row.drag > label.held { color: var(--accent) }
+
