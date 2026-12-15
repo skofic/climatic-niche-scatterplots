@@ -41,10 +41,8 @@
     <span class="row"><label><input type="checkbox" data-key="ui_layout_map_layer_t4-current"> <span data-term="ui_layout_map_layer_t4-current"></span></label> <input type="range" data-key="ui_layout_map_layer_t4-current_opacity" data-info="ui_layout_map_layer_t4-current_opacity" min="0" max="100"></span>
     <span class="row"><label><input type="checkbox" data-key="ui_layout_map_layer_t4-future"> <span data-term="ui_layout_map_layer_t4-future"></span></label> <select data-key="ui_layout_map_layer_t4-future_scenario"></select> <select data-key="ui_layout_map_layer_t4-future_period"></select> <select data-key="ui_layout_scatterplot_view_classes_variant"></select> <input type="range" data-key="ui_layout_map_layer_t4-future_opacity" data-info="ui_layout_map_layer_t4-future_opacity" min="0" max="100"></span>
   </span>
-  <span class="group" data-group="region"><span class="cap drag"><span data-term="ui_layout_map_label_region"></span><span class="mv"><button type="button" data-mv="-1"></button><button type="button" data-mv="1"></button></span></span>
-    <span class="row"><label><input type="checkbox" data-key="ui_layout_map_layer_region"> <span data-term="ui_layout_map_layer_region"></span></label></span>   <!-- the project region: no opacity, a hard limit is always fully drawn -->
-  </span>
   <span class="group" data-group="overlays"><span class="cap drag"><span data-term="ui_layout_map_label_overlays"></span><span class="mv"><button type="button" data-mv="-1"></button><button type="button" data-mv="1"></button></span></span>
+    <span class="row"><label><input type="checkbox" data-key="ui_layout_map_layer_region"> <span data-term="ui_layout_map_layer_region"></span></label></span>   <!-- the project region: no opacity, a hard limit is always fully drawn -->
     <span class="row"><label><input type="checkbox" data-key="ui_layout_map_layer_chorology"> <span data-term="ui_layout_map_layer_chorology"></span></label> <input type="range" data-key="ui_layout_map_layer_chorology_opacity" data-info="ui_layout_map_layer_chorology_opacity" min="0" max="100"></span>
     <span class="row"><label><input type="checkbox" data-key="ui_layout_map_layer_units"> <span data-term="ui_layout_map_layer_units"></span></label> <input type="range" data-key="ui_layout_map_layer_units_opacity" data-info="ui_layout_map_layer_units_opacity" min="0" max="100"></span>
   </span>
@@ -181,7 +179,7 @@ function resetView() {
 // One rule reads both: the first is at the back — the top row under the rows below it, the leftmost block under the ones to its right.
 // The state holds one list, the seven layers' terms from back to front; a list that is not the seven layers, each once and each
 // group's layers together, is ignored. The base map stays under everything; the chosen unit and the drawing stay on top.
-const GROUPS = { atlas: ['rpp', 'mhs'], t4: ['t4cur', 't4fut'], region: ['region'], overlays: ['choro', 'units'] }
+const GROUPS = { atlas: ['rpp', 'mhs'], t4: ['t4cur', 't4fut'], overlays: ['region', 'choro', 'units'] }   // the project region with the outlines and units (Milko, 2026-12-15), first: it is drawn under them by default
 const GROUP_OF = Object.fromEntries(Object.entries(GROUPS).flatMap(([g, ls]) => ls.map((l) => [l, g]))), ORDER = Object.values(GROUPS).flat()
 const order = () => {
   const v = (Array.isArray(state?.[K.order]) ? state[K.order] : []).map((g) => Object.keys(LAYER).find((id) => LAYER[id] === g))
