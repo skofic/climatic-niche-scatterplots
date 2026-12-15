@@ -649,3 +649,4 @@ Milko: with so many layers, opacities and orders the panes will be used to make 
 
 Terms requested: [`2026-12-15-handoff-metadata-store-download.md`](2026-12-15-handoff-metadata-store-download.md) (`ui_layout_label_download`, `ui_layout_download-format` and four elements). Laptop only.
 
+**Tried and published (2026-12-15).** Milko tried the downloads, the map's raster layers included: "It works perfectly." Pages published on both servers; on each the scatterplot's figure and its PNG at 2× and the map's PNG at 2× were made headless, and the map's pixel ratio was back at 1 after. The terms are not yet in the dictionaries: the menu shows its stand-in words.
