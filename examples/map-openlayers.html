@@ -42,7 +42,7 @@
     <span class="row"><label><input type="checkbox" data-key="ui_layout_map_layer_t4-future"> <span data-term="ui_layout_map_layer_t4-future"></span></label> <select data-key="ui_layout_map_layer_t4-future_scenario"></select> <select data-key="ui_layout_map_layer_t4-future_period"></select> <select data-key="ui_layout_scatterplot_view_classes_variant"></select> <input type="range" data-key="ui_layout_map_layer_t4-future_opacity" data-info="ui_layout_map_layer_t4-future_opacity" min="0" max="100"></span>
   </span>
   <span class="group" data-group="overlays"><span class="cap drag"><span data-term="ui_layout_map_label_overlays"></span><span class="mv"><button type="button" data-mv="-1"></button><button type="button" data-mv="1"></button></span></span>
-    <span class="row"><label><input type="checkbox" data-key="ui_layout_map_layer_region"> <span data-term="ui_layout_map_layer_region"></span></label></span>   <!-- the project region: no opacity, a hard limit is always fully drawn -->
+    <span class="row"><label><input type="checkbox" data-key="ui_layout_map_layer_region"> <span data-term="ui_layout_map_layer_region"></span></label><span class="noslider"></span></span>   <!-- the project region: no opacity, a hard limit is always fully drawn -->
     <span class="row"><label><input type="checkbox" data-key="ui_layout_map_layer_chorology"> <span data-term="ui_layout_map_layer_chorology"></span></label> <input type="range" data-key="ui_layout_map_layer_chorology_opacity" data-info="ui_layout_map_layer_chorology_opacity" min="0" max="100"></span>
     <span class="row"><label><input type="checkbox" data-key="ui_layout_map_layer_units"> <span data-term="ui_layout_map_layer_units"></span></label> <input type="range" data-key="ui_layout_map_layer_units_opacity" data-info="ui_layout_map_layer_units_opacity" min="0" max="100"></span>
   </span>
@@ -197,6 +197,13 @@ function layerRows() {
   const end = [...leg.children].find((c) => c.tagName === 'SPAN' && !c.dataset.toggle && c.querySelector('[data-term="ui_layout_label_flagged"]'))
   for (const l of o) { const chip = leg.querySelector(`.tog[data-toggle="${LAYER[l]}"]`); if (chip) leg.insertBefore(chip, end ?? null) }
   gs.forEach((g, i) => { const b = bar.querySelectorAll(`[data-group=${g}] .mv button`); b[0].disabled = i === 0; b[1].disabled = i === gs.length - 1 })
+}
+/** the blocks' names take the width of the longest one, and the project region (no slider) keeps a slider's width free, so that the
+ *  blocks of every row start on the same vertical lines (Milko, 2026-12-15); the Future block is wider by its selectors */
+function alignBlocks() {
+  const bar = document.querySelector('.toolbar.collapsible'), labels = [...bar.querySelectorAll('.blocks .row > label')]
+  bar.style.removeProperty('--lblw'); const w = Math.max(0, ...labels.map((l) => l.getBoundingClientRect().width)), sl = bar.querySelector('.blocks input[type=range]')
+  if (w) bar.style.setProperty('--lblw', Math.ceil(w) + 'px'); if (sl && sl.offsetWidth) bar.style.setProperty('--sldw', sl.offsetWidth + 'px')
 }
 function setOrder(o, quiet) { state[K.order] = o.map((l) => LAYER[l]); layerRows(); if (!quiet) remember() }
 const withGroups = (gs) => gs.flatMap((g) => order().filter((l) => GROUP_OF[l] === g))   // the list for a new order of the rows
@@ -486,11 +493,11 @@ Promise.all([Svc.catalogue(), Dict.defaults()]).then(async ([c, defaults]) => {
   ix = await Svc.unitsIndex(state[K.level])
   await Dict.load([...Object.values(K), ...Object.values(LAYER), ...Object.values(LAYER).map((l) => l + '_opacity'), ...Object.values(OPT).flat(), ...Object.values(LBL), ...Object.values(SHAPE), ...c.countries.map((x) => x[K.country]), 'ui_layout_map', 'ui_layout_map_layer', 'ui_layout_label_unit', 'ui_layout_label_flagged', 'ui_layout_label_clear', 'ui_layout_label_country', 'ui_layout_label_reset', 'ui_layout_label_reset-all', 'ui_layout_label_restored', ...UnitTip.TERMS, 'latitude', 'longitude', DIST, ELEV, ...Flag.TERMS])
   await Dict.load(['ui_layout_map_label_clear', 'ui_layout_input_search']); if (Dict.terms.get('ui_layout_map_label_clear')) $('drawClear').dataset.term = 'ui_layout_map_label_clear'   // asked for on 2026-11-30: used once the dictionary knows them
-  await Dict.labels(); Pop.shortLabels(); bindControls(); bindLayerOrder(); Flag.bind(() => state, () => { refill(); units.changed(); remember() }); syncControls(); layerRows(); applyLayers(); Info.use(() => ({ ...state, ...(cat.facts ?? {}) })); Info.init()   // the installation's facts beside the state: the conditions of the warnings may name them
+  await Dict.labels(); Pop.shortLabels(); bindControls(); bindLayerOrder(); Flag.bind(() => state, () => { refill(); units.changed(); remember() }); syncControls(); layerRows(); applyLayers(); alignBlocks(); Info.use(() => ({ ...state, ...(cat.facts ?? {}) })); Info.init()   // the installation's facts beside the state: the conditions of the warnings may name them
   await showSpeciesLayers(state[K.species])
   $('drawClear').addEventListener('click', () => { clearSel(); post({ [K.sel]: null }) })
   for (const el of document.querySelectorAll('.legend .tog')) { el.addEventListener('click', () => { if (el.classList.contains('na')) return; state[el.dataset.toggle] = !state[el.dataset.toggle]; syncControls(); applyLayers() }) }   // without a species its layers do not exist: their chips are not switches, and keep their setting for when one is chosen
-  $('settings').addEventListener('click', () => { document.body.classList.toggle('settings'); remember() })
+  $('settings').addEventListener('click', () => { document.body.classList.toggle('settings'); alignBlocks(); remember() })   // measured when shown: a hidden row has no width
   $('hide').addEventListener('click', () => { state[K.hidden] = !state[K.hidden]; applyLayers() })   // not remembered between sessions
   $('status')._card = infoCard; Pop.bind($('status')); Info.mark($('help'), LBL.hints)   // the "i" table and the "?" window, the hints term's own: title, definition, its table
   $('reset').addEventListener('click', () => { resetView(); $('reset').blur() })   // a button, not a switch: it returns to idle

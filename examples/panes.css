@@ -260,3 +260,5 @@ body.dragging-layer, body.dragging-layer * { cursor: grabbing !important }
 .toolbar.collapsible .row.drag:hover::before { color: var(--accent) }
 .toolbar.collapsible .row.drag > label.held { color: var(--accent) }
 .toolbar.collapsible .blocks { grid-column: 2 / -1; display: inline-flex; gap: 22px; align-items: center }   /* a map row's blocks, side by side whatever the other rows' widths */
+.toolbar.collapsible .blocks .row > label { min-width: var(--lblw, 0); box-sizing: border-box }
+.toolbar.collapsible .blocks .noslider { display: inline-block; width: var(--sldw, 0) }
