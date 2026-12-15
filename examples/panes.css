@@ -259,4 +259,4 @@ body.dragging-layer, body.dragging-layer * { cursor: grabbing !important }
 .toolbar.collapsible .row.drag::before { content: '⋮⋮'; letter-spacing: -2px; font-size: 12px; color: #aaa; margin-right: -2px }
 .toolbar.collapsible .row.drag:hover::before { color: var(--accent) }
 .toolbar.collapsible .row.drag > label.held { color: var(--accent) }
-
+.toolbar.collapsible .blocks { grid-column: 2 / -1; display: inline-flex; gap: 22px; align-items: center }   /* a map row's blocks, side by side whatever the other rows' widths */

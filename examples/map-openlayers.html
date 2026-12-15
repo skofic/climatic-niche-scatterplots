@@ -204,6 +204,8 @@ function bindLayerOrder() {
   const bar = document.querySelector('.toolbar.collapsible'), at = (a, i, j) => { const o = [...a], [x] = o.splice(i, 1); o.splice(j, 0, x); return o }
   for (const grp of bar.querySelectorAll('.group[data-group]')) {
     const cap = grp.querySelector('.cap'), g = grp.dataset.group
+    // a row's blocks sit side by side in one cell, so that a wide block of another row (the Future layer) does not push them apart (Milko, 2026-12-15)
+    { const cell = document.createElement('span'); cell.className = 'blocks'; grp.appendChild(cell); for (const r of grp.querySelectorAll(':scope > .row')) cell.appendChild(r) }
     for (const b of cap.querySelectorAll('.mv button')) b.addEventListener('click', () => { const gs = groupOrder(), i = gs.indexOf(g), j = i + Number(b.dataset.mv); if (j >= 0 && j < gs.length) setOrder(withGroups(at(gs, i, j))) })
     Reorder.bind(cap, { axis: 'y', index: () => groupOrder().indexOf(g), rects: () => groupOrder().map((k) => bar.querySelector(`[data-group=${k}] .cap`).getBoundingClientRect()), move: (i, j) => setOrder(withGroups(at(groupOrder(), i, j)), true), done: remember })
     for (const l of GROUPS[g]) {
