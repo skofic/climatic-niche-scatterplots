@@ -262,3 +262,7 @@ body.dragging-layer, body.dragging-layer * { cursor: grabbing !important }
 .toolbar.collapsible .blocks { grid-column: 2 / -1; display: inline-flex; gap: 22px; align-items: center }   /* a map row's blocks, side by side whatever the other rows' widths */
 .toolbar.collapsible .blocks .row > label { min-width: var(--lblw, 0); box-sizing: border-box }
 .toolbar.collapsible .blocks .noslider { display: inline-block; width: var(--sldw, 0) }
+/* the map's layers faded together: their legend entries dim in proportion */
+.legend .tog:not(.off):not(.na) { opacity: calc(.35 + .65 * var(--fade, 1)) }
+.legend.veiled .tog { opacity: .4 }
+#fadeCtl { margin-left: 10px } #fadeCtl input { width: 90px }
