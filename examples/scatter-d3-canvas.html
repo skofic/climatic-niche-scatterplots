@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Scatterplot — D3 + Canvas</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="stylesheet" href="panes.css">
+<link rel="stylesheet" href="panes.css?v=7c19b56a">
 <style>
   #wrap { position: relative; flex: 1 1 auto; min-height: 320px; margin: 4px 10px; overflow: hidden; cursor: crosshair }
   canvas, svg { position: absolute; left: 0; top: 0 }
@@ -88,9 +88,9 @@
 <div id="wrap"><canvas id="c"></canvas><canvas id="over"></canvas><svg id="s"></svg><div id="tip" class="tip"></div><div id="disabled"></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3-hexbin/0.2.2/d3-hexbin.min.js"></script>
-<script src="dictionary.js"></script>
-<script src="panes.js"></script>
-<script src="service.js"></script>
+<script src="dictionary.js?v=71559f34"></script>
+<script src="panes.js?v=963cfc76"></script>
+<script src="service.js?v=61204056"></script>
 <script>
 const $ = (id) => document.getElementById(id), $K = (k) => document.querySelector(`[data-key="${k}"]`), css = (v) => getComputedStyle(document.body).getPropertyValue(v)
 const M = { top: 10, right: 16, bottom: 44, left: 84 }   // left: the Y axis' title, then room for the cursor's value beside it (Milko, 2026-12-15), then the tick values

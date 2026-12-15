@@ -7,6 +7,7 @@
 set -eu
 [ $# -ge 1 ] || { echo "usage: $0 user@server:/path/to/deploy [pages]"; exit 1; }
 cd "$(dirname "$0")/.."
+node deploy/stamp.mjs   # the pages name their scripts, styles and panes by a stamp of their content
 rsync -a --delete --exclude 'serve.mjs' examples "$1/site/"
 [ "${2:-}" = pages ] && exit 0
 for part in maps/basemap maps/chorology/geojson maps/eutrees4f maps/atlas; do rsync -a --partial -R "$part" "$1/site/"; done
