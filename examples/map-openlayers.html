@@ -32,6 +32,7 @@
   <span class="group"><span class="cap" data-term="ui_layout_map_layer_base"></span><select data-key="ui_layout_map_layer_base"></select>
     <label id="fadeCtl"><span data-term="ui_layout_map_layers-opacity"></span> <input type="range" data-key="ui_layout_map_layers-opacity" data-info="ui_layout_map_layers-opacity" min="0" max="100"></label></span>   <!-- all the layers above the base map, faded together (2026-12-15) -->
   <span class="group"><span class="cap" data-term="ui_layout_map_draw-mode" data-host="ui_layout_map_selection"></span><select data-key="ui_layout_map_draw-mode"></select> <button id="drawClear" data-term="ui_layout_label_clear"></button></span>
+  <span class="group" id="dlCtl"><span class="cap" data-term="ui_layout_label_download"></span><select id="download"></select></span>
 </div>
 <div class="toolbar collapsible" data-std>
   <span class="group" data-group="atlas"><span class="cap drag"><span data-term="ui_layout_map_label_atlas"></span><span class="mv"><button type="button" data-mv="-1"></button><button type="button" data-mv="1"></button></span></span>
@@ -160,7 +161,7 @@ const basemaps = {
   gray: new ol.layer.Tile({ source: new ol.source.OSM({ crossOrigin: 'anonymous' }), opacity: 0.7, className: 'basemap-gray' }),
   topo: xyz('https://tile.opentopomap.org/{z}/{x}/{y}.png', '© OpenStreetMap contributors, SRTM | © OpenTopoMap (CC-BY-SA)'),
   hillshade: xyz('https://server.arcgisonline.com/ArcGIS/rest/services/Elevation/World_Hillshade/MapServer/tile/{z}/{y}/{x}', 'Esri, USGS, NOAA'),
-  osm: new ol.layer.Tile({ source: new ol.source.OSM(), opacity: 0.7 }),
+  osm: new ol.layer.Tile({ source: new ol.source.OSM({ crossOrigin: 'anonymous' }), opacity: 0.7 }),   // anonymous: the map can be read back as a picture (Download)
 }
 const HOME = { center: ol.proj.fromLonLat([10, 50], laea), zoom: 4 }
 // what this pane remembers between visits (browser storage): the base map, the layers and their opacities, the EU-Trees4F future shown, the flag thresholds, the units mode — and the view (most users are country managers; Milko, 2026-11-12)
@@ -224,6 +225,42 @@ function bindLayerOrder() {
     }
   }
 }
+// ---- Download (Milko, 2026-12-15): the map as it stands, as a PNG at 1, 2 or 4 times its size on the page. The map is rendered
+// once more at that pixel ratio: outlines, units and the data layers are drawn anew at the finer size. A tiled base map is a set of
+// pictures from its server and is enlarged (asking the server for a deeper level through the reprojection did not work, 2026-12-15).
+// The layers' canvases are then laid on one picture in their order,
+// each with its opacity. Under the map: the legend's entries that are shown, the species, and the credits the licences ask for.
+const CREDIT = { atlas: 'European Atlas of Forest Tree Species (San-Miguel-Ayanz et al. 2016), CC BY 4.0', t4: 'EU-Trees4F (Mauri et al. 2022), CC BY 4.0', choro: 'Chorology: Caudullo et al. 2017, CC BY 4.0', units: 'Conservation units: EUFGIS' }
+async function mapPicture(k) {
+  const [w, h] = map.getSize(), was = map.pixelRatio_
+  const cv = document.createElement('canvas'); cv.width = w * k; cv.height = h * k; const c = cv.getContext('2d'); c.fillStyle = '#fff'; c.fillRect(0, 0, cv.width, cv.height)
+  try {
+    map.pixelRatio_ = k
+    for (const l of map.getLayers().getArray()) if (l instanceof ol.layer.Vector) l.changed()   // outlines and symbols are prepared anew for the pixel ratio
+    await new Promise((ok, no) => { const t = setTimeout(() => no(new Error('the map did not finish drawing')), 60000)
+      map.once('rendercomplete', () => { clearTimeout(t)
+        for (const el of map.getViewport().querySelectorAll('.ol-layers canvas')) {
+          if (!el.width) continue
+          const par = el.parentNode, op = par.style.opacity || el.style.opacity, m = (el.style.transform.match(/^matrix\(([^(]*)\)$/) ?? [])[1]?.split(',').map(Number) ?? [parseFloat(el.style.width) / el.width, 0, 0, parseFloat(el.style.height) / el.height, 0, 0]
+          const f = getComputedStyle(el).filter; c.filter = f && f !== 'none' ? f : 'none'; c.globalAlpha = op === '' ? 1 : Number(op); c.setTransform(k, 0, 0, k, 0, 0); c.transform(...m)
+          if (par.style.backgroundColor) { c.fillStyle = par.style.backgroundColor; c.fillRect(0, 0, el.width, el.height) }
+          c.drawImage(el, 0, 0)
+        }
+        ok() })
+      map.render() })
+  } finally { map.pixelRatio_ = was; for (const l of map.getLayers().getArray()) if (l instanceof ol.layer.Vector) l.changed(); map.render() }
+  return { url: cv.toDataURL('image/png'), w, h }
+}
+async function download(format, scale) {
+  const credits = [...document.querySelectorAll('#map .ol-attribution li')].map((li) => li.textContent.trim()).filter(Boolean)   // the base map's, as the map shows it
+  const pic = await mapPicture(scale), on = (id) => layers[id].getVisible(), word = (k) => $K(k)?.selectedOptions?.[0]?.textContent.trim() ?? ''
+  if (on('rpp') || on('mhs')) credits.push(CREDIT.atlas); if (on('t4cur') || on('t4fut')) credits.push(CREDIT.t4); if (on('choro')) credits.push(CREDIT.choro); if (on('units')) credits.push(CREDIT.units)
+  const lines = [state[K.species] ?? '', on('t4fut') ? `${Dict.title(LAYER.t4fut)}: ${[word(K.fScenario), word(K.fPeriod), word(K.variant)].filter(Boolean).join(' · ')}` : '', credits.join(' · ')]
+  if (!lines[0]) lines[0] = Dict.title('ui_layout_map')
+  const fig = Export.figure(pic.w, pic.h, `<image x="0" y="0" width="${pic.w}" height="${pic.h}" href="${pic.url}"/>`, Export.legend(document.querySelector('.legend')), lines)
+  Export.save(await Export.png(fig, scale), `${Export.slug(state[K.species], 'map')}${scale > 1 ? `@${scale}x` : ''}.png`)
+}
+
 function applyLayers() {
   for (const [k, l] of Object.entries(basemaps)) l.setVisible(k === last(state[K.base]))
   const veil = !!state[K.hidden]   // Hide layers: the base map alone; the layers' switches and opacities are untouched (the drawing stays: it is yours)
@@ -500,7 +537,7 @@ Promise.all([Svc.catalogue(), Dict.defaults()]).then(async ([c, defaults]) => {
   await Dict.load([...Object.values(K), ...Object.values(LAYER), ...Object.values(LAYER).map((l) => l + '_opacity'), ...Object.values(OPT).flat(), ...Object.values(LBL), ...Object.values(SHAPE), ...c.countries.map((x) => x[K.country]), 'ui_layout_map', 'ui_layout_map_layer', 'ui_layout_label_unit', 'ui_layout_label_flagged', 'ui_layout_label_clear', 'ui_layout_label_country', 'ui_layout_label_reset', 'ui_layout_label_reset-all', 'ui_layout_label_restored', ...UnitTip.TERMS, 'latitude', 'longitude', DIST, ELEV, ...Flag.TERMS])
   await Dict.load(['ui_layout_map_label_clear', 'ui_layout_input_search']); if (Dict.terms.get('ui_layout_map_label_clear')) $('drawClear').dataset.term = 'ui_layout_map_label_clear'   // asked for on 2026-11-30: used once the dictionary knows them
   await Dict.labels(); if (!Dict.terms.get(K.fade)) $('fadeCtl').firstElementChild.textContent = 'Layers opacity'   /* until the term exists */
-  Pop.shortLabels(); bindControls(); bindLayerOrder(); Flag.bind(() => state, () => { refill(); units.changed(); remember() }); syncControls(); layerRows(); applyLayers(); alignBlocks(); Info.use(() => ({ ...state, ...(cat.facts ?? {}) })); Info.init()   // the installation's facts beside the state: the conditions of the warnings may name them
+  await Export.bind($('dlCtl'), ['png', 'png-2x', 'png-4x'], download); Pop.shortLabels(); bindControls(); bindLayerOrder(); Flag.bind(() => state, () => { refill(); units.changed(); remember() }); syncControls(); layerRows(); applyLayers(); alignBlocks(); Info.use(() => ({ ...state, ...(cat.facts ?? {}) })); Info.init()   // the installation's facts beside the state: the conditions of the warnings may name them
   await showSpeciesLayers(state[K.species])
   $('drawClear').addEventListener('click', () => { clearSel(); post({ [K.sel]: null }) })
   for (const el of document.querySelectorAll('.legend .tog')) { el.addEventListener('click', () => { if (el.classList.contains('na')) return; state[el.dataset.toggle] = !state[el.dataset.toggle]; syncControls(); applyLayers() }) }   // without a species its layers do not exist: their chips are not switches, and keep their setting for when one is chosen

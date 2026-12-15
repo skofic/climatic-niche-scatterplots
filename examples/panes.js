@@ -516,3 +516,98 @@ window.Reorder = {
   },
 }
 
+
+// ---- Download (Milko, 2026-12-15): a pane as a figure for a publication. The scatterplot is drawn a second time into an SVG
+// document by a stand-in for the canvas context: axes, texts, envelope, units, arrows and hexagons stay vector; a cloud of more
+// than a few thousand dots becomes one picture inside the SVG, at four times the screen, in its place among the layers. A PNG is
+// that same SVG rendered at 1×, 2× or 4×. The map is a PNG only (its layers are rasters): the page renders it at the size asked
+// and hands the picture here for the legend, the caption and the credits. The legend is read from the page's own legend.
+window.Export = (() => {
+  const FONT = 'system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif', NS = 'http://www.w3.org/2000/svg', DENSE = 4000, RASTER = 4
+  const mctx = document.createElement('canvas').getContext('2d'), n = (v) => Math.round(v * 100) / 100
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]))
+  const textW = (t, px = 12, w = '') => { mctx.font = `${w} ${px}px ${FONT}`; return mctx.measureText(t).width }
+  const colours = new Map()
+  /** any CSS colour as [rgb, alpha]: an editor that does not read rgba() still gets the colour and its opacity */
+  const colour = (c) => { c = String(c).trim(); let v = colours.get(c); if (v) return v
+    mctx.fillStyle = '#000'; mctx.fillStyle = c; const f = mctx.fillStyle, m = f.match(/rgba?\(([^)]+)\)/)
+    if (m) { const [r, g, b, a = 1] = m[1].split(',').map(Number); v = [`rgb(${r},${g},${b})`, a] } else v = [f, 1]
+    colours.set(c, v); return v }
+  /** the stand-in for a canvas context: the part of the interface the scatterplot's drawing uses */
+  function context(W, H) {
+    const out = [], stack = []; let d = '', pend = null, clips = 0, tx = 0, ty = 0, dash = [], ids = 0
+    const c = { globalAlpha: 1, fillStyle: '#000', strokeStyle: '#000', lineWidth: 1, lineJoin: 'miter', lineCap: 'butt', font: '10px sans-serif', textAlign: 'start', textBaseline: 'alphabetic' }
+    const PROPS = Object.keys(c)
+    const flush = () => { if (!pend) return; const p = pend; pend = null
+      if (p.length <= DENSE) { for (const [x, y, w, h, f, a] of p) { const [rgb, ca] = colour(f); out.push(`<rect x="${n(x)}" y="${n(y)}" width="${n(w)}" height="${n(h)}" fill="${rgb}"${a * ca < 1 ? ` fill-opacity="${n(a * ca)}"` : ''}/>`) } return }
+      const cv = document.createElement('canvas'); cv.width = W * RASTER; cv.height = H * RASTER; const k = cv.getContext('2d'); k.scale(RASTER, RASTER)
+      let lf = null, la = null; for (const [x, y, w, h, f, a] of p) { if (f !== lf) k.fillStyle = lf = f; if (a !== la) k.globalAlpha = la = a; k.fillRect(x, y, w, h) }
+      out.push(`<image x="0" y="0" width="${W}" height="${H}" href="${cv.toDataURL('image/png')}"/>`) }
+    const paint = (kind) => { const [rgb, ca] = colour(kind === 'fill' ? c.fillStyle : c.strokeStyle), a = c.globalAlpha * ca, op = a < 1 ? ` ${kind}-opacity="${n(a)}"` : ''
+      return kind === 'fill' ? `fill="${rgb}"${op}` : `fill="none" stroke="${rgb}"${op} stroke-width="${n(c.lineWidth)}"${dash.length ? ` stroke-dasharray="${dash.join(' ')}"` : ''}${c.lineJoin !== 'miter' ? ` stroke-linejoin="${c.lineJoin}"` : ''}${c.lineCap !== 'butt' ? ` stroke-linecap="${c.lineCap}"` : ''}` }
+    const shape = (kind, p) => { flush(); const own = p?.svg; if (!own && !d) return; out.push(`<path d="${own ?? d}" ${paint(kind)}${own && (tx || ty) ? ` transform="translate(${n(tx)},${n(ty)})"` : ''}/>`) }
+    Object.assign(c, {
+      save() { stack.push({ v: PROPS.map((k) => c[k]), tx, ty, dash, clips }); clips = 0 },
+      restore() { flush(); while (clips-- > 0) out.push('</g>'); const s = stack.pop(); if (!s) { clips = 0; return } PROPS.forEach((k, i) => { c[k] = s.v[i] }); ({ tx, ty, dash, clips } = s) },
+      beginPath() { d = '' }, closePath() { d += 'Z' },
+      moveTo(x, y) { d += `M${n(x + tx)},${n(y + ty)}` }, lineTo(x, y) { d += `L${n(x + tx)},${n(y + ty)}` },
+      rect(x, y, w, h) { d += `M${n(x + tx)},${n(y + ty)}h${n(w)}v${n(h)}h${n(-w)}Z` },
+      arc(x, y, r) { x += tx; y += ty; d += `M${n(x + r)},${n(y)}A${n(r)},${n(r)} 0 1 0 ${n(x - r)},${n(y)}A${n(r)},${n(r)} 0 1 0 ${n(x + r)},${n(y)}Z` },   // whole circles only: the plot draws no other arc
+      clip() { flush(); const id = `clip${++ids}`; out.push(`<clipPath id="${id}"><path d="${d}"/></clipPath><g clip-path="url(#${id})">`); clips++ },
+      fill(p) { shape('fill', p) }, stroke(p) { shape('stroke', p) },
+      fillRect(x, y, w, h) { if (w <= 4 && h <= 4) { (pend ??= []).push([x + tx, y + ty, w, h, c.fillStyle, c.globalAlpha]); return } flush(); out.push(`<rect x="${n(x + tx)}" y="${n(y + ty)}" width="${n(w)}" height="${n(h)}" ${paint('fill')}/>`) },
+      strokeRect(x, y, w, h) { flush(); out.push(`<rect x="${n(x + tx)}" y="${n(y + ty)}" width="${n(w)}" height="${n(h)}" ${paint('stroke')}/>`) },
+      fillText(t, x, y) { flush(); const px = parseFloat(c.font) || 10, [rgb] = colour(c.fillStyle); out.push(`<text x="${n(x + tx)}" y="${n(y + ty)}" font-size="${px}" text-anchor="${{ center: 'middle', right: 'end', end: 'end' }[c.textAlign] ?? 'start'}" fill="${rgb}">${esc(t)}</text>`) },
+      measureText(t) { mctx.font = c.font; return mctx.measureText(t) },
+      translate(x, y) { tx += x; ty += y }, setLineDash(a) { dash = a }, clearRect() {}, setTransform() {},
+      svg() { flush(); while (stack.length) c.restore(); while (clips-- > 0) out.push('</g>'); return out.join('') },
+    })
+    return c
+  }
+  /** the entries of a page's legend that are shown: the swatch as the page draws it, and its words */
+  function legend(el) {
+    const items = []
+    for (const chip of el.querySelectorAll('span')) {
+      const sw = [...chip.children].find((k) => k.matches('.sw, i')); if (!sw || chip.matches('.off, .na') || !chip.offsetWidth) continue
+      const s = getComputedStyle(sw), bw = parseFloat(s.borderTopWidth) || 0
+      items.push({ text: chip.textContent.trim(), w: sw.offsetWidth, h: sw.offsetHeight, bg: s.backgroundColor, bw, bc: s.borderTopColor, dashed: s.borderTopStyle === 'dashed', round: parseFloat(s.borderTopLeftRadius) >= sw.offsetWidth / 2 - 1 })
+    }
+    return items
+  }
+  /** the figure: the body (W × H, SVG markup), under it the legend, the caption and the credits */
+  function figure(W, H, body, items, lines) {
+    let x = 10, y = H + 16, g = ''
+    for (const it of items) {
+      const w = it.w + 5 + textW(it.text) + 14; if (x + w > W - 6 && x > 10) { x = 10; y += 18 }
+      const [bg, ba] = colour(it.bg), [bc, ca] = colour(it.bc), cy = y - 4, st = it.bw ? ` stroke="${bc}" stroke-opacity="${ca}" stroke-width="${it.bw}"${it.dashed ? ' stroke-dasharray="3 2"' : ''}` : ''
+      g += it.h <= 2 ? `<line x1="${x}" y1="${cy}" x2="${x + it.w}" y2="${cy}"${st}/>`
+        : it.round ? `<circle cx="${x + it.w / 2}" cy="${cy}" r="${(it.w - it.bw) / 2}" fill="${bg}" fill-opacity="${ba}"${st}/>`
+        : `<rect x="${x + it.bw / 2}" y="${cy - it.h / 2 + it.bw / 2}" width="${it.w - it.bw}" height="${it.h - it.bw}" rx="1.5" fill="${bg}" fill-opacity="${ba}"${st}/>`
+      g += `<text x="${x + it.w + 5}" y="${y}" font-size="12" fill="#333">${esc(it.text)}</text>`; x += w
+    }
+    if (items.length) y += 20
+    lines.filter(Boolean).forEach((l, i) => { g += `<text x="10" y="${y}" font-size="${i ? 10.5 : 12}" fill="${i ? '#666' : '#111'}"${i ? '' : ' font-weight="600"'}>${esc(l)}</text>`; y += i ? 14 : 17 })
+    const h = Math.ceil(y - 4)
+    return { w: W, h, svg: `<svg xmlns="${NS}" xmlns:xlink="http://www.w3.org/1999/xlink" width="${W}" height="${h}" viewBox="0 0 ${W} ${h}" font-family="${FONT}"><rect width="${W}" height="${h}" fill="#fff"/>${body}${g}</svg>` }
+  }
+  /** the figure as a PNG, `scale` times its size */
+  const png = (fig, scale) => new Promise((ok, no) => {
+    const url = URL.createObjectURL(new Blob([fig.svg], { type: 'image/svg+xml' })), img = new Image()
+    img.onload = () => { const cv = document.createElement('canvas'); cv.width = Math.round(fig.w * scale); cv.height = Math.round(fig.h * scale); cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height); URL.revokeObjectURL(url); cv.toBlob((b) => b ? ok(b) : no(new Error('the picture could not be made')), 'image/png') }
+    img.onerror = () => { URL.revokeObjectURL(url); no(new Error('the figure could not be drawn')) }; img.src = url
+  })
+  const save = (blob, name) => { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 30000) }
+  const slug = (...parts) => parts.filter(Boolean).map((p) => String(p).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9.]+/g, '-').replace(/^-|-$/g, '')).filter(Boolean).join('_')
+  // the control: a menu of formats; choosing one makes the file and the menu returns to its rest. The terms are proposed
+  // (ui_layout_label_download, ui_layout_download-format and its elements): until they exist the words below stand in.
+  const CAP = 'ui_layout_label_download', ROOT = 'ui_layout_download-format', WORDS = { svg: 'SVG', png: 'PNG', 'png-2x': 'PNG 2×', 'png-4x': 'PNG 4×' }
+  async function bind(group, formats, make) {
+    const cap = group.querySelector('.cap'), sel = group.querySelector('select'), gids = formats.map((f) => `${ROOT}_${f}`)
+    await Dict.load([CAP, ...gids]); if (!Dict.terms.get(CAP)) cap.textContent = 'Download'
+    sel.innerHTML = '<option value="">—</option>' + formats.map((f, i) => `<option value="${f}">${esc(Dict.terms.get(gids[i]) ? Dict.title(gids[i]) : WORDS[f])}</option>`).join('')
+    sel.addEventListener('change', async () => { const f = sel.value; if (!f) return; sel.disabled = true; document.body.classList.add('exporting')
+      try { await make(f, f === 'svg' ? 0 : f === 'png' ? 1 : Number(f.match(/(\d)x/)[1])) } catch (e) { console.warn('download:', e); alert(e.message) }
+      sel.value = ''; sel.disabled = false; document.body.classList.remove('exporting') })
+  }
+  return { context, legend, figure, png, save, slug, bind, esc, FONT }
+})()

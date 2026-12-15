@@ -635,3 +635,17 @@ Milko: with many layers the map is in effect two things, the base map and what c
 
 Checked in a browser session: at 50 every layer's opacity is half its own setting, at 100 the settings are back, nothing is written to the browser's memory. Built on the proposed identifier `ui_layout_map_layers-opacity` with a placeholder caption; the term is requested once Milko has tried it. Laptop only.
 
+### Iteration 41 — Download: a pane as a figure (2026-12-15)
+
+Milko: with so many layers, opacities and orders the panes will be used to make figures for papers; he wants the current zoom and position of either pane as a file, ideally SVG. Decided with him: scatterplot SVG and PNG, map PNG, both PNG at 1×, 2× and 4×; the control is a *Download* menu at the end of each pane's first row; legend and caption always included.
+
+**Scatterplot.** `draw()` runs a second time into a stand-in for the canvas context (`Export.context` in `panes.js`) that writes SVG: paths, circles, texts, hexagons and the envelope are vector; small squares (the dots) are collected, and a run of more than 4 000 becomes one PNG at four times the plot, embedded in its place among the layers, fewer stay as rectangles. The axes are the page's own SVG, with their styles written in. A PNG is that SVG rendered at the scale asked. Checked headless for *Fagus sylvatica*: 1.4 MB SVG, one embedded picture, about 900 paths; the PNG renders.
+
+**Map.** The live map is rendered once more at pixel ratio 1, 2 or 4 (`map.pixelRatio_`, restored after), the vector layers prepared anew, and the layers' canvases laid on one picture in order with their opacity and CSS filter (the grey base map). Checked headless at 2× and 4× with outlines, units, the layers' common opacity and the grey base map. **Not checked here: the raster layers (WebGL), which the headless browser does not complete; Milko's to try.** A tiled base map is enlarged, not refetched: declaring the tiles smaller to make the reprojection ask a deeper level was tried and fetched the same levels. The OpenStreetMap base got `crossOrigin: 'anonymous'`, without which the picture cannot be read back.
+
+**Figure.** Under the pane: the legend's entries that are shown, read from the page's legend (`Export.legend`), a caption (species, climate, axes; on the map the future layer's settings) and, on the map, the credits (the base map's from the map, the data's written in the page for now: a question to `metadata-store`).
+
+**Y axis.** The plot's left margin went from 62 to 84 px, so that the cursor's Y value sits between the axis title and the tick values and never over the title.
+
+Terms requested: [`2026-12-15-handoff-metadata-store-download.md`](2026-12-15-handoff-metadata-store-download.md) (`ui_layout_label_download`, `ui_layout_download-format` and four elements). Laptop only.
+
