@@ -661,3 +661,5 @@ Milko wants the interface settled before the manual's pictures are taken.
 
 Checked headless: three captions on three lines, bar 91 px high at 1500 px; both marks open their menus; a PNG at 2× made through the mark. **Not checked: the public servers' variant, where the privacy level is shown as a fixed value.** Terms: the download note amended (it was not yet answered) and `ui_layout_label_page` requested in its section 5. Laptop only.
 
+**Accepted and published (2026-12-16).** Milko: "It now looks a lot tidier, the eye easily identifies the information when one makes the screen smaller." Pages published on both servers with the version stamps; the five page files served are identical to the laptop's. On both: three rows at 91 px, the privacy level shown as the fixed value *Public* in the Page row, the scatterplot's mark with its four formats, the panes addressed by their stamps. The map's mark with its three formats was opened on the work server; on the showcase it was present, but the map had not finished starting within the check's wait: the line from the laptop was slow that evening (40 KB/s on a static file, 17 s for the work server's units).
+
