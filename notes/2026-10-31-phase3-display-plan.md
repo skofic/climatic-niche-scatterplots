@@ -650,3 +650,14 @@ Milko: with so many layers, opacities and orders the panes will be used to make 
 Terms requested: [`2026-12-15-handoff-metadata-store-download.md`](2026-12-15-handoff-metadata-store-download.md) (`ui_layout_label_download`, `ui_layout_download-format` and four elements). Laptop only.
 
 **Tried and published (2026-12-15).** Milko tried the downloads, the map's raster layers included: "It works perfectly." Pages published on both servers; on each the scatterplot's figure and its PNG at 2× and the map's PNG at 2× were made headless, and the map's pixel ratio was back at 1 after. The terms are not yet in the dictionaries: the menu shows its stand-in words.
+
+### Iteration 42 — Download as a mark over the pane; the common pane in three rows (2026-12-16)
+
+Milko wants the interface settled before the manual's pictures are taken.
+
+**Download.** The menu in the first row looked like every other control. It is now a round mark (⤓) over the top right corner of the map and of the plot, faint until the pointer is on it; pressed, it lists the formats under the heading *Download*. It lies over the pane and is not in the figure, which is built from the layers. The events on it are stopped, so the pane under it neither draws, zooms nor hovers. `Export.bind(host, formats, make)` in `panes.js`.
+
+**Common pane.** Two layouts were proposed (two rows by purpose; three rows with a caption column). Milko chose the three rows: 35 px more, but every control has a place and is found. Rows: *Units* (search, chips, counts; Selected units), *Flag reference point* (three thresholds), *Page* (Coordinates privacy; Panes, Windows; Reset all at the right end). The *Search*, *Layout* and *Restriction level* words are no longer shown. A grid of two columns in `linked.html` (`#bar.rows`); the groups inside a row keep together with a thin line between them. If it does not prove tidier, the two-row layout is the fallback.
+
+Checked headless: three captions on three lines, bar 91 px high at 1500 px; both marks open their menus; a PNG at 2× made through the mark. **Not checked: the public servers' variant, where the privacy level is shown as a fixed value.** Terms: the download note amended (it was not yet answered) and `ui_layout_label_page` requested in its section 5. Laptop only.
+

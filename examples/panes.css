@@ -266,3 +266,14 @@ body.dragging-layer, body.dragging-layer * { cursor: grabbing !important }
 .legend .tog:not(.off):not(.na) { opacity: calc(.35 + .65 * var(--fade, 1)) }
 .legend.veiled .tog { opacity: .4 }
 #fadeCtl { margin-left: 10px } #fadeCtl input { width: 90px }
+/* Download: a mark over the pane's top right corner, faint until the pointer is on it; its menu of formats opens under it */
+.dl { position: absolute; top: 8px; right: 8px; z-index: 6; font-size: 12px }
+.dlmark { display: block; width: 24px; height: 24px; border-radius: 50%; border: 1.5px solid var(--accent); background: #fff; color: var(--accent); font-size: 15px; line-height: 21px; text-align: center; cursor: pointer; opacity: .55; box-shadow: 0 1px 3px rgba(0,0,0,.25); outline: none; user-select: none; -webkit-user-select: none }
+.dl:hover .dlmark, .dlmark:focus, .dl.open .dlmark { opacity: 1 } .dl.open .dlmark, .dlmark:hover { background: var(--accent); color: #fff }
+.dl.busy .dlmark { animation: tilt 1.1s ease-in-out infinite alternate; pointer-events: none }
+.dlmenu { display: none; position: absolute; top: 30px; right: 0; background: #fff; border: 1px solid #999; border-radius: 4px; box-shadow: 0 2px 8px rgba(0,0,0,.25); padding: 4px; white-space: nowrap; flex-direction: column; gap: 2px; min-width: 96px }
+.dl.open .dlmenu { display: flex }
+.dlmenu b { font-size: 10.5px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--faint); padding: 2px 6px 3px }
+.dlmenu button { font: inherit; text-align: left; border: 0; background: none; padding: 3px 8px; border-radius: 3px; cursor: pointer; color: var(--ink) }
+.dlmenu button:hover, .dlmenu button:focus { background: var(--accent); color: #fff; outline: none }
+

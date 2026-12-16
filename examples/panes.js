@@ -598,16 +598,24 @@ window.Export = (() => {
   })
   const save = (blob, name) => { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 30000) }
   const slug = (...parts) => parts.filter(Boolean).map((p) => String(p).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9.]+/g, '-').replace(/^-|-$/g, '')).filter(Boolean).join('_')
-  // the control: a menu of formats; choosing one makes the file and the menu returns to its rest. The terms are proposed
-  // (ui_layout_label_download, ui_layout_download-format and its elements): until they exist the words below stand in.
+  // the control (Milko, 2026-12-16): a round mark over the pane's top right corner, as the other marks are drawn, faint until the
+  // pointer is on it; pressed, it lists the formats; choosing one makes the file. It lies over the pane and is no part of the
+  // figure, which is built from the layers. The terms are proposed (ui_layout_label_download, ui_layout_download-format and its
+  // elements): until they exist the words below stand in.
   const CAP = 'ui_layout_label_download', ROOT = 'ui_layout_download-format', WORDS = { svg: 'SVG', png: 'PNG', 'png-2x': 'PNG 2×', 'png-4x': 'PNG 4×' }
-  async function bind(group, formats, make) {
-    const cap = group.querySelector('.cap'), sel = group.querySelector('select'), gids = formats.map((f) => `${ROOT}_${f}`)
-    await Dict.load([CAP, ...gids]); if (!Dict.terms.get(CAP)) cap.textContent = 'Download'
-    sel.innerHTML = '<option value="">—</option>' + formats.map((f, i) => `<option value="${f}">${esc(Dict.terms.get(gids[i]) ? Dict.title(gids[i]) : WORDS[f])}</option>`).join('')
-    sel.addEventListener('change', async () => { const f = sel.value; if (!f) return; sel.disabled = true; document.body.classList.add('exporting')
+  async function bind(host, formats, make) {
+    const gids = formats.map((f) => `${ROOT}_${f}`); await Dict.load([CAP, ...gids])
+    const box = document.createElement('span'); box.className = 'dl'; const known = !!Dict.terms.get(CAP), word = known ? Dict.title(CAP) : 'Download'
+    box.innerHTML = `<span class="dlmark" tabindex="0" role="button" aria-label="${esc(word)}"${known ? ` data-info="${CAP}"` : ` title="${esc(word)}"`}>⤓</span><span class="dlmenu"><b>${esc(word)}</b>${formats.map((f, i) => `<button type="button" data-f="${f}"${Dict.terms.get(gids[i]) ? ` title="${esc(Dict.def(gids[i]))}"` : ''}>${esc(Dict.terms.get(gids[i]) ? Dict.title(gids[i]) : WORDS[f])}</button>`).join('')}</span>`
+    host.appendChild(box); const mark = box.firstChild, open = (on) => box.classList.toggle('open', on)
+    for (const ev of ['pointerdown', 'mousedown', 'click', 'dblclick', 'wheel', 'mousemove', 'pointermove']) box.addEventListener(ev, (e) => e.stopPropagation())   // the pane under it neither draws, zooms nor hovers
+    mark.addEventListener('click', () => open(!box.classList.contains('open')))
+    mark.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(!box.classList.contains('open')) } if (e.key === 'Escape') open(false) })
+    document.addEventListener('pointerdown', (e) => { if (!box.contains(e.target)) open(false) }); window.addEventListener('blur', () => open(false))
+    for (const b of box.querySelectorAll('button')) b.addEventListener('click', async () => { const f = b.dataset.f; open(false); box.classList.add('busy'); document.body.classList.add('exporting')
       try { await make(f, f === 'svg' ? 0 : f === 'png' ? 1 : Number(f.match(/(\d)x/)[1])) } catch (e) { console.warn('download:', e); alert(e.message) }
-      sel.value = ''; sel.disabled = false; document.body.classList.remove('exporting') })
+      box.classList.remove('busy'); document.body.classList.remove('exporting') })
+    if (known && window.Info) Info.init(box)
   }
   return { context, legend, figure, png, save, slug, bind, esc, FONT }
 })()

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Map ↔ scatterplot</title>
-<link rel="stylesheet" href="panes.css?v=7c19b56a">
+<link rel="stylesheet" href="panes.css?v=e22ff34a">
 <style>
   html, body { overflow: hidden }
   #panes { --split: 50%; flex: 1 1 auto; min-height: 0; display: grid; background: #bbb }
@@ -19,32 +19,42 @@
   #panes.dragging iframe { pointer-events: none }
   iframe { border: 0; width: 100%; height: 100%; min-height: 0; background: #fff }
   #bar { border-bottom: 1px solid #bbb }
-  .group.right { margin-left: auto; border-right: 0 }
+  /* the common pane: a caption column and one row per subject; inside a row the groups keep together, a thin line between them */
+  #bar.rows { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px 12px; align-items: center }
+  #bar.rows > .cap { font-size: 10.5px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--faint); white-space: nowrap; align-self: stretch; display: flex; align-items: center; padding-right: 12px; border-right: 1px solid var(--line) }
+  #bar.rows > .cell { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 0; min-width: 0 }
+  #bar.rows .sub { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding-right: 14px; margin-right: 14px; border-right: 1px solid var(--line) }
+  #bar.rows .sub:last-of-type { border-right: 0 }
+  #bar.rows .lbl { color: var(--muted); white-space: nowrap }
+  #bar.rows .resetAll { margin-left: auto }
 </style>
 </head>
 <body>
 <!-- The host page owns the shared state (species, country, unit, restriction level, flag distance, layout, map placement)
      and relays the panes' messages. Every label is a dictionary term; every control is bound to a state key (its gid);
      the units and species come from the panes' Foxx service. -->
-<div id="bar" class="toolbar bar" data-std>
-  <span class="group"><span class="cap" data-term="ui_layout_label_search"></span>
-    <span class="search"><input id="q" type="search" autocomplete="off" spellcheck="false"><button id="browse" class="browse" type="button" data-info="ui_layout_input_search_browse">▾</button><div id="suggest" class="suggest"></div><div id="list" class="suggest list"></div></span>
-    <span id="chips"></span>
-    <span id="counts" class="hints"><span id="nUnits"></span><span id="nRestricted"></span><span id="nFlagged" hidden></span></span><span id="info" class="hints"></span><span class="wait">⏳</span>
+<!-- the common pane in three rows, each with its caption in a first column as in the panes' layer sections (Milko, 2026-12-16):
+     the units (find, count, select), the reference point flag, the page (privacy, layout, reset). A group never breaks inside. -->
+<div id="bar" class="toolbar bar rows" data-std>
+  <span class="cap" data-term="ui_layout_units"></span>
+  <span class="cell">
+    <span class="sub"><span class="search"><input id="q" type="search" autocomplete="off" spellcheck="false"><button id="browse" class="browse" type="button" data-info="ui_layout_input_search_browse">▾</button><div id="suggest" class="suggest"></div><div id="list" class="suggest list"></div></span>
+      <span id="chips"></span>
+      <span id="counts" class="hints"><span id="nUnits"></span><span id="nRestricted"></span><span id="nFlagged" hidden></span></span><span id="info" class="hints"></span><span class="wait">⏳</span></span>
+    <!-- the selected units (option-click on either pane): the count, which units both panes draw, clear -->
+    <span class="sub"><span class="lbl" data-term="ui_layout_units_mode"></span> <span id="selCount">0</span>
+      <select data-key="ui_layout_units_mode"></select>
+      <button id="selClear" data-term="ui_layout_label_clear"></button></span>
   </span>
-  <!-- the selected units (option-click on either pane): the count, which units both panes draw, clear -->
-  <span class="group"><span class="cap" data-term="ui_layout_units_mode"></span><span id="selCount">0</span>
-    <select data-key="ui_layout_units_mode"></select>
-    <button id="selClear" data-term="ui_layout_label_clear"></button>
+  <span class="cap" data-term="ui_layout_label_flag-climate"></span>
+  <span class="cell">
+    <span class="sub"><label><span data-term="gcu_loc_climate_flag_distance"></span> &gt; <select data-flag="gcu_loc_climate_flag_distance"></select></label><label><span data-term="gcu_loc_climate_flag_temperature"></span> &gt; <select data-flag="gcu_loc_climate_flag_temperature"></select></label><label><span data-term="gcu_loc_climate_flag_precipitation"></span> &gt; <select data-flag="gcu_loc_climate_flag_precipitation"></select></label></span>
   </span>
-  <span class="group"><span class="cap" data-term="ui_layout_label_coordinates-privacy"></span>
-    <label><span data-term="gcu_loc_coordinates-restriction_level"></span> <select data-key="gcu_loc_coordinates-restriction_level"></select></label>
-  </span>
-  <span class="group"><span class="cap" data-term="ui_layout_label_flag-climate"></span>
-    <label><span data-term="gcu_loc_climate_flag_distance"></span> &gt; <select data-flag="gcu_loc_climate_flag_distance"></select></label><label><span data-term="gcu_loc_climate_flag_temperature"></span> &gt; <select data-flag="gcu_loc_climate_flag_temperature"></select></label><label><span data-term="gcu_loc_climate_flag_precipitation"></span> &gt; <select data-flag="gcu_loc_climate_flag_precipitation"></select></label>
-  </span>
-  <span class="group right"><span class="cap" data-term="ui_layout_label_layout"></span><label><span data-term="ui_layout_mode"></span> <select data-key="ui_layout_mode"></select></label>
-    <label><span data-term="ui_layout_map_placement"></span> <select data-key="ui_layout_map_placement"></select></label>
+  <span class="cap" data-term="ui_layout_label_page" id="pageCap"></span>
+  <span class="cell">
+    <span class="sub"><span class="lbl" data-term="ui_layout_label_coordinates-privacy"></span> <label><select data-key="gcu_loc_coordinates-restriction_level"></select></label></span>
+    <span class="sub"><label><span data-term="ui_layout_mode"></span> <select data-key="ui_layout_mode"></select></label>
+      <label><span data-term="ui_layout_map_placement"></span> <select data-key="ui_layout_map_placement"></select></label></span>
     <button id="resetAll" class="resetAll" data-term="ui_layout_label_reset-all"></button>
   </span>
 </div>
@@ -54,7 +64,7 @@
   <iframe id="scatter"></iframe>
 </div>
 <script src="dictionary.js?v=71559f34"></script>
-<script src="panes.js?v=963cfc76"></script>
+<script src="panes.js?v=13fe6fc1"></script>
 <script src="service.js?v=61204056"></script>
 <script>
 const $ = (id) => document.getElementById(id), $K = (k) => document.querySelector(`[data-key="${k}"]`)
@@ -165,7 +175,7 @@ function place() {
 if (window.parent === window) window.name = 'panes'
 // the panes get the same language, dictionary and service as this page
 const q = new URLSearchParams(location.search)
-const STAMP = { 'map-openlayers.html': 'c067e596', 'scatter-d3-canvas.html': '48f29016' }   // the panes' version stamps, written by deploy/stamp.mjs: a new joint page fetches the panes it was written for
+const STAMP = { 'map-openlayers.html': 'b4d3ceb6', 'scatter-d3-canvas.html': 'ca1eda4e' }   // the panes' version stamps, written by deploy/stamp.mjs: a new joint page fetches the panes it was written for
 const paneUrl = (page, extra = '') => `${page}?embedded=1${STAMP[page] ? `&v=${STAMP[page]}` : ''}${['lang', 'dict', 'api'].filter((k) => q.get(k)).map((k) => `&${k}=${encodeURIComponent(q.get(k))}`).join('')}${q.has('debug') ? '&debug' : ''}${q.get('view') ? `&view=${encodeURIComponent(q.get('view'))}` : ''}${extra}`
 Promise.all([Svc.catalogue(), Dict.defaults()]).then(async ([c, defaults]) => {
   cat = c
@@ -190,7 +200,7 @@ Promise.all([Svc.catalogue(), Dict.defaults()]).then(async ([c, defaults]) => {
   }
   const restored = !!(work[K.species] && state[K.species] === work[K.species]) || !!(work[K.country] && state[K.country]) || !!(work[K.unit] && state[K.unit]) || (work[K.selection]?.length && state[K.selection].length > 0)
   await Dict.load([...Object.values(K), ...Object.values(OPT).flat(), ...c.countries.map((x) => x[K.country]), 'ui_layout', 'ui_layout_scatterplot', 'gcu_loc_coordinates-restriction', 'ui_layout_label_country', 'ui_layout_label_unit', 'ui_layout_label_clear', 'ui_layout_label_restricted', 'ui_layout_label_flagged', 'ui_layout_label_reset-all', 'ui_layout_label_restored', ...Object.values(NEW), BROWSE, PRESENCE])
-  await Dict.load(Flag.TERMS); await Dict.labels(); Flag.bind(() => state, () => { refill(); send() }); Info.use(() => ({ ...state, ...(cat.facts ?? {}) })); Info.init()   // the installation's facts beside the state: the conditions of the warnings may name them
+  await Dict.load(Flag.TERMS); await Dict.labels(); if (!Dict.terms.get('ui_layout_label_page')) $('pageCap').textContent = 'Page';   /* until the term exists */ Flag.bind(() => state, () => { refill(); send() }); Info.use(() => ({ ...state, ...(cat.facts ?? {}) })); Info.init()   // the installation's facts beside the state: the conditions of the warnings may name them
   for (const el of document.querySelectorAll('[data-key]')) {
     const k = el.dataset.key
     el.dataset.fieldDef = Dict.def(k)

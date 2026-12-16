@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Scatterplot — D3 + Canvas</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="stylesheet" href="panes.css?v=7c19b56a">
+<link rel="stylesheet" href="panes.css?v=e22ff34a">
 <style>
   #wrap { position: relative; flex: 1 1 auto; min-height: 320px; margin: 4px 10px; overflow: hidden; cursor: crosshair }
   canvas, svg { position: absolute; left: 0; top: 0 }
@@ -33,7 +33,6 @@
     <label><span data-term="ui_layout_scatterplot_Y"></span> <select data-key="ui_layout_scatterplot_Y"></select></label>
     <label><input type="checkbox" data-key="ui_layout_scatterplot_cursor"> <span data-term="ui_layout_scatterplot_cursor"></span> <span id="cursorInfo" class="hints"></span></label><span id="axisNote" style="color:#b71c1c;font-size:12px;align-self:center"></span>
   </span>
-  <span class="group" id="dlCtl"><span class="cap" data-term="ui_layout_label_download"></span><select id="download"></select></span>
   <span class="group" id="viewCtl"><span class="cap" data-term="ui_layout_scatterplot_view"></span><select data-key="ui_layout_scatterplot_view"></select></span>
   <span class="group" id="classCtl" style="display:none"><span class="cap" data-term="ui_layout_scatterplot_view_classes"></span>
     <label><span data-term="ui_layout_scatterplot_view_classes_variant"></span> <select data-key="ui_layout_scatterplot_view_classes_variant"></select></label>
@@ -89,7 +88,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3-hexbin/0.2.2/d3-hexbin.min.js"></script>
 <script src="dictionary.js?v=71559f34"></script>
-<script src="panes.js?v=963cfc76"></script>
+<script src="panes.js?v=13fe6fc1"></script>
 <script src="service.js?v=61204056"></script>
 <script>
 const $ = (id) => document.getElementById(id), $K = (k) => document.querySelector(`[data-key="${k}"]`), css = (v) => getComputedStyle(document.body).getPropertyValue(v)
@@ -766,7 +765,7 @@ Promise.all([Svc.catalogue(), Dict.defaults(), Dict.climateGraph()]).then(async 
   await Dict.load([DIST, PELEV, UNAVAIL, AVAIL_FROM, AXIS_MOVED, ...Flag.TERMS, ...Object.values(K), ...Object.values(OPT).flat(), ...LEGEND, ...Object.values(LBL), ...climates.flatMap((k) => [k[K.period], k[K.scenario]]), ...c.axes[K.X], ...c.axes[K.Y], 'ui_layout_scatterplot', 'ui_layout_scatterplot_base', 'ui_layout_scatterplot_species', 'ui_layout_scatterplot_selection', 'ui_layout_scatterplot_units', 'ui_layout_scatterplot_layer', 'ui_layout_scatterplot_label_shared-settings', 'ui_layout_label_reset', 'ui_layout_label_reset-all', 'ui_layout_label_restored', ...UnitTip.TERMS, ...c.countries.map((x) => x[K.country]), 'ui_layout_label_clear', 'ui_layout_label_source', 'ui_layout_scatterplot_label_hints', 'ui_layout_units_selection', 'ui_layout_label_search', 'latitude', 'longitude', ELEV])
   await Dict.load(['ui_layout_map_label_clear', 'ui_layout_input_search']); if (Dict.terms.get('ui_layout_map_label_clear')) $('mapSelClear').dataset.term = 'ui_layout_map_label_clear'   // asked for on 2026-11-30: used once the dictionary knows them
   layerRows(); bindLayerOrder()   // the layers' groups in the drawing order, the shared settings last; a caption is the handle that moves its row
-  await Dict.labels(); await Export.bind($('dlCtl'), ['svg', 'png', 'png-2x', 'png-4x'], download); Pop.shortLabels(); bindControls(); Flag.bind(() => state, () => { refill(); draw(); remember() }); size(); Info.use(() => ({ ...state, ...(cat.facts ?? {}) })); Info.init()   // the installation's facts beside the state: the conditions of the warnings may name them
+  await Dict.labels(); await Export.bind(wrap, ['svg', 'png', 'png-2x', 'png-4x'], download); Pop.shortLabels(); bindControls(); Flag.bind(() => state, () => { refill(); draw(); remember() }); size(); Info.use(() => ({ ...state, ...(cat.facts ?? {}) })); Info.init()   // the installation's facts beside the state: the conditions of the warnings may name them
   const pt = q.get('point')?.split(',').map(Number), bb = q.get('bbox')?.split(',').map(Number)
   if (pt?.length === 2) state[K.mapSel] = { type: 'Point', coordinates: pt }
   else if (bb?.length === 4) state[K.mapSel] = { type: 'Polygon', coordinates: [[[bb[0], bb[1]], [bb[2], bb[1]], [bb[2], bb[3]], [bb[0], bb[3]], [bb[0], bb[1]]]] }
