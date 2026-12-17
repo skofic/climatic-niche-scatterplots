@@ -50,16 +50,19 @@ window.Pop = (() => {
   /** a term card on an element that is not a mark (a label, a caption): card() returns the HTML, or null for nothing.
    *  Opened by resting the pointer on the element (no click: a click on a label belongs to its control) */
   function card(target, fn, delay = 450) {
-    target._card = fn; let wait = null
+    target._card = fn; let wait = null, pressed = false
     // mouseover, not mouseenter: a caption holds its warning mark, which has a window of its own. Over the mark the
     // caption's window must not open (it would replace the mark's); coming back from the mark to the words it must.
     target.addEventListener('mouseover', (e) => {
       if (e.target.closest && e.target.closest('.warn')) { clearTimeout(wait); return }
-      clearTimeout(timer); if (owner === target && box && box.classList.contains('open')) return
+      clearTimeout(timer); if (pressed || (owner === target && box && box.classList.contains('open'))) return
       clearTimeout(wait); wait = setTimeout(() => { if (!pinned && !target.querySelector('.warn:hover')) show(target) }, delay)
     })
-    target.addEventListener('mouseleave', () => { clearTimeout(wait); clearTimeout(timer); timer = setTimeout(hide, 300) })
-    if (target.tagName === 'SELECT' || target.tagName === 'INPUT') target.addEventListener('mousedown', () => { clearTimeout(wait); pinned = false; hide() })   // the menu opens, typing starts
+    target.addEventListener('mouseleave', () => { pressed = false; clearTimeout(wait); clearTimeout(timer); timer = setTimeout(hide, 300) })
+    // rule (Milko, 2026-12-17): pressing an element that acts (a button, a mark, a selector, a field, a switch) closes its window
+    // at once, so that it never covers what the press opens; it comes back only after the pointer has left and returned
+    if (target.matches('button, select, input, [role=button], [tabindex]') || target.closest('button, label'))
+      target.addEventListener('pointerdown', () => { pressed = true; clearTimeout(wait); pinned = false; hide() })
   }
   /** draw the open popover again when it belongs to this element (its content was completed) */
   const again = (target) => { if (owner === target) show(target) }
