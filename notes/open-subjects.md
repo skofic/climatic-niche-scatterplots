@@ -13,4 +13,4 @@ The list Milko asked to keep as a reminder (2026-12-18). It is the one place whe
 Smaller, tied to something else:
 
 - **The polygon turn on the servers.** In the service since 2026-12-18 (`climatic-niche-service` `9b5d2f2`), laptop only; it travels with the next service upgrade of each server. The pages turn the polygon themselves meanwhile.
-- **The whole-page pictures of the manual** were taken before the manual's mark existed and do not show it; retake them if Milko asks.
+- **The whole-page pictures of the manual**: retaken with the manual's mark on 2026-12-18 ([note](2026-12-18-handoff-metadata-store-manual-whole-page-pictures.md)). Done.
