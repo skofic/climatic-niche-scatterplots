@@ -397,6 +397,24 @@ function arrow(ax, ay, bx, by, w, head) {
   ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.stroke()
   const ang = Math.atan2(by - ay, bx - ax); ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(bx - head * Math.cos(ang - 0.4), by - head * Math.sin(ang - 0.4)); ctx.lineTo(bx - head * Math.cos(ang + 0.4), by - head * Math.sin(ang + 0.4)); ctx.closePath(); ctx.fill()
 }
+/** the shift arrows of the map selection (Milko, 2026-12-18: one arrow per cell hid the cells and each other). Up to SHIFT_EACH
+ *  cells, one thin arrow per cell, darker than the cells and drawn over them; above that, the cells are gathered by where they
+ *  start on the screen (squares of SHIFT_BIN pixels) and each group gets one arrow, its mean shift; zooming in separates the groups.
+ *  More than one cell: a thick arrow over a white halo for the mean shift of the whole selection, as in the suitability classes view */
+const SHIFT_EACH = 40, SHIFT_BIN = 34
+function shiftArrows(pairs, x, y, alpha) {
+  pairs = pairs.filter((q) => q[0] && q[1]); if (!pairs.length) return
+  ctx.save(); ctx.lineCap = 'round'; ctx.strokeStyle = '#00352c'; ctx.fillStyle = '#00352c'; const all = [0, 0, 0, 0]
+  for (const [a, b] of pairs) { all[0] += x(a[0]); all[1] += y(a[1]); all[2] += x(b[0]); all[3] += y(b[1]) }
+  if (pairs.length <= SHIFT_EACH) { ctx.globalAlpha = alpha * 0.75; for (const [a, b] of pairs) arrow(x(a[0]), y(a[1]), x(b[0]), y(b[1]), 0.9, 6) }
+  else {
+    const bins = new Map()
+    for (const [a, b] of pairs) { const ax = x(a[0]), ay = y(a[1]), key = `${Math.floor(ax / SHIFT_BIN)},${Math.floor(ay / SHIFT_BIN)}`; let t = bins.get(key); if (!t) bins.set(key, t = [0, 0, 0, 0, 0]); t[0]++; t[1] += ax; t[2] += ay; t[3] += x(b[0]); t[4] += y(b[1]) }
+    ctx.globalAlpha = alpha * 0.85; for (const t of bins.values()) arrow(t[1] / t[0], t[2] / t[0], t[3] / t[0], t[4] / t[0], 1.2, 6)
+  }
+  if (pairs.length > 1) { const n = pairs.length, q = all.map((v) => v / n); ctx.globalAlpha = alpha; ctx.strokeStyle = '#fff'; ctx.fillStyle = '#fff'; arrow(...q, 6, 14); ctx.strokeStyle = '#00352c'; ctx.fillStyle = '#00352c'; arrow(...q, 3.5, 12) }
+  ctx.restore()
+}
 /** EU-Trees4F Figure 1: every cell coloured by its suitability class (current binary map vs the selected period's), the
  *  cells drawn at their present or future pair values; arrows = mean shift present → future of the species' current
  *  envelope (classes stable + decolonised) per climate bin, the thick arrow for the whole envelope */
@@ -496,20 +514,23 @@ function draw() {
       const cells = areaCells(); mapN = cells.length
       if (is(K.selMode, 'hex')) drawHex(cells, r, d3.interpolateRgb('#4db6ac', '#00352c'), op(K.selOp))
       else if (is(K.selMode, 'point')) {
-        ctx.save(); ctx.globalAlpha = op(K.selOp); ctx.fillStyle = css('--map'); ctx.strokeStyle = css('--map')
-        if (future && state[K.arrows]) {
-          if (run.grid) { if (run.gridPresent) run.grid.forEach((b, i) => { const a = run.gridPresent[i]; if (a && b) arrow(x(a[0]), y(a[1]), x(b[0]), y(b[1]), 0.8, 5) }) }
-          else for (const i of run.mapIdx) { const a = basePresent[i], b = base[i]; if (a && b) arrow(x(a[0]), y(a[1]), x(b[0]), y(b[1]), 0.8, 5) }
-        }
+        ctx.save(); ctx.globalAlpha = op(K.selOp); ctx.fillStyle = css('--map')
         for (const d of cells) ctx.fillRect(x(d[0]) - 1.5, y(d[1]) - 1.5, 3, 3)
         ctx.restore()
       }
+      // the shift arrows, over the cells and with hexagons too
+      if (future && state[K.arrows] && !is(K.selMode, 'none')) shiftArrows(run.grid ? (run.gridPresent ? run.grid.map((b, i) => [run.gridPresent[i], b]) : []) : run.mapIdx.map((i) => [basePresent[i], base[i]]), x, y, op(K.selOp))
     },
     units() {   // unselected, then the selected ones' rings, then the chosen unit's ring, then the flags
       ctx.globalAlpha = op(K.unitsOp)
       if (state[K.arrows] && future) {
-        ctx.strokeStyle = 'rgba(224,106,0,.3)'; ctx.fillStyle = 'rgba(224,106,0,.5)'; ctx.lineWidth = 0.8
-        for (const u of vis) { const a = unitXY(u, p), b = unitXY(u, c); if (!a || !b) continue; arrow(x(a[0]), y(a[1]), x(b[0]), y(b[1]), 0.8, 6) }
+        // darker than the units' orange, so that an arrow reads against the cells; the more units, the fainter each arrow, so that many
+        // arrows stay a haze under the units and a few are plain; the selected and the chosen units' arrows are always plain (Milko, 2026-12-18)
+        const k = Math.max(0.4, Math.min(1, 40 / vis.length)), strong = (u) => selected(u.gcu_id_number) || state[K.unit] === u.gcu_id_number
+        for (const pass of [false, true]) {
+          const f = pass ? 1 : k; ctx.strokeStyle = `rgba(150,66,0,${0.7 * f})`; ctx.fillStyle = `rgba(150,66,0,${0.85 * f})`
+          for (const u of vis) { if (strong(u) !== pass) continue; const a = unitXY(u, p), b = unitXY(u, c); if (!a || !b) continue; arrow(x(a[0]), y(a[1]), x(b[0]), y(b[1]), pass ? 1.3 : 1, 6) }
+        }
       }
       if (cv) { ctx.fillStyle = css('--future'); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1; for (const u of vis) { const q = unitXY(u, c); ctx.beginPath(); ctx.arc(x(q[0]), y(q[1]), 2.2, 0, 2 * Math.PI); ctx.fill(); ctx.stroke() } }
       ctx.fillStyle = css(future && !cv ? '--future' : '--unit'); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1

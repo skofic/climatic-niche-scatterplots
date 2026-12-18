@@ -184,7 +184,7 @@ Outcome: the plan to collect and compile the data, probably into a database — 
 data matches what is already there, otherwise a new database for this task.
 
 ### Phase 3 — Display plan
-**Status: the panes are built and reviewed; work continues round by round.** Every round since 2026-10-31 is one numbered iteration of [`notes/2026-10-31-phase3-display-plan.md`](notes/2026-10-31-phase3-display-plan.md) (iteration 42 on 2026-12-16); the status paragraph that stood here until 2026-12-15 is in [`notes/progress-history.md`](notes/progress-history.md).
+**Status: the panes are built and reviewed; work continues round by round.** Every round since 2026-10-31 is one numbered iteration of [`notes/2026-10-31-phase3-display-plan.md`](notes/2026-10-31-phase3-display-plan.md) (iteration 43 on 2026-12-18); the status paragraph that stood here until 2026-12-15 is in [`notes/progress-history.md`](notes/progress-history.md).
 
 - **The pages** are in `examples/`: `linked.html` (the joint page, host of the shared state), `map-openlayers.html` (OpenLayers), `scatter-d3-canvas.html` (D3 + Canvas), with `panes.js`, `panes.css`, `dictionary.js` (texts, options and defaults from the dictionary's `metadata/ui`) and `service.js` (the panes' Foxx service, `/_db/GeoService/panes`). Run them with `node examples/serve.mjs 8080` → http://localhost:8080/examples/linked.html .
 - **Every label, option, hover and default comes from the dictionary**; the state is keyed by term identifiers and declared by `ui_layout_state`. A new control means a term requested from `metadata-store` by a handoff note; the page is built on the proposed identifier meanwhile.
