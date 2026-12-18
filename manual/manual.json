@@ -8,6 +8,32 @@
 	"context": "usage",
 	"pages": [
 		{
+			"page": "introduction"
+		},
+		{
+			"page": "concepts"
+		},
+		{
+			"page": "interface",
+			"audience": [
+				"explorer",
+				"consumer"
+			],
+			"terms": [
+				"ui_layout",
+				"ui_layout_state"
+			]
+		},
+		{
+			"page": "common"
+		},
+		{
+			"page": "map"
+		},
+		{
+			"page": "scatterplot"
+		},
+		{
 			"page": "map-and-scatterplot",
 			"audience": [
 				"explorer",
@@ -35,18 +61,6 @@
 				"gcu_loc_climate_elevation",
 				"gcu_loc_climate_flag"
 			]
-		},
-		{
-			"page": "common"
-		},
-		{
-			"page": "map"
-		},
-		{
-			"page": "scatterplot"
-		},
-		{
-			"page": "concepts"
 		}
 	]
 }

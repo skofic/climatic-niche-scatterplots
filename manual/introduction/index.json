@@ -1,0 +1,8 @@
+{
+	"audience": ["explorer", "consumer"],
+	"terms": [],
+	"pages": [
+		{ "page": "background", "audience": ["explorer", "consumer"], "terms": [] },
+		{ "page": "purpose", "audience": ["explorer", "consumer"], "terms": ["ui_layout_map", "ui_layout_scatterplot"] }
+	]
+}
