@@ -679,3 +679,7 @@ Checked headless: three captions on three lines, bar 91 px high at 1500 px; both
 **A unit named by a view, or kept from the last session, gets its outline on the map at start**, and a view that names no map window is framed on it (`goToUnit(frame)`).
 
 Published on both servers on 2026-12-18; the served `service.js`, `map-openlayers.html` and `linked.html` are identical to the laptop's, and both fixes were tried on each server.
+
+## Iteration 45 (2026-12-18): a mark that opens the manual
+
+Milko asked for an icon button on the common pane that opens the manual. Built in `linked.html`: a round mark with an open book at the top right corner of the common pane, in the look of the panes' Download mark (`.dlmark`), a link to `#/manual/scatterplots` on the dictionary site (`Info.SITE`) in the dictionary's tab; the first row leaves it room. Term requested: `ui_layout_label_manual` ([note](2026-12-18-handoff-metadata-store-manual-mark.md)); the words "Open the manual" stand in until it exists. Laptop only.
