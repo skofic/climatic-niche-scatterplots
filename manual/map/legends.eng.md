@@ -38,7 +38,9 @@ Both Atlas layers are modelled surfaces at 1 km, not observations joined by hand
 
 ### Chorology
 
-[Chorology](ui_layout_map_layer_chorology.md) is the outline of the species' native range, as botanists have drawn it from the literature and from herbaria. It is independent of the models, so it is a useful check on them: a unit well outside the outline conserves the species outside its natural range.
+[Chorology](ui_layout_map_layer_chorology.md) is the outline of the species' native range. It comes from the chorological maps of the main European woody species ([Caudullo, Welk and San-Miguel-Ayanz, 2017](https://doi.org/10.1016/j.dib.2017.05.007)), first compiled for the European Atlas of Forest Tree Species. Their authors combined the distribution maps of twentieth-century atlas monographs with more recent national and regional atlases, occurrence databases and the literature: printed maps were scanned, placed on the map and compared with records of occurrence.
+
+The outline is drawn by people from published knowledge, not computed by a suitability model, so it is a useful check on the modelled layers. Read it for what it is: its authors describe it as a synthetic overview of the range at the scale of the continent, not as an exact statement of presence or absence at one place. A unit a little outside the line is not evidence of anything; a unit far outside it conserves the species outside what is known as its native range, and is worth a second look.
 
 ### Units
 
