@@ -38,6 +38,9 @@
 		},
 		{
 			"page": "common"
+		},
+		{
+			"page": "map"
 		}
 	]
 }

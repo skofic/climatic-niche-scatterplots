@@ -1,0 +1,13 @@
+{
+	"audience": ["explorer", "consumer"],
+	"terms": ["ui_layout_map"],
+	"pages": [
+		{ "page": "marks", "audience": ["explorer", "consumer"], "terms": ["ui_layout_map_label_hints", "ui_layout_label_reset", "ui_layout_map_layers-hidden", "ui_layout_map_view"] },
+		{ "page": "legends", "audience": ["explorer", "consumer"], "terms": ["ui_layout_map_layer_rpp", "ui_layout_map_layer_mhs", "ui_layout_map_layer_t4-current", "ui_layout_map_layer_t4-future", "ui_layout_map_layer_chorology", "ui_layout_map_layer_units", "ui_layout_map_label_available-layers"] },
+		{ "page": "base-map", "audience": ["explorer", "consumer"], "terms": ["ui_layout_map_layer_base", "ui_layout_map_layers-opacity"] },
+		{ "page": "draw", "audience": ["explorer", "consumer"], "terms": ["ui_layout_map_draw-mode", "ui_layout_map_selection", "ui_layout_map_label_clear"] },
+		{ "page": "layers", "audience": ["explorer", "consumer"], "terms": ["ui_layout_map_layer", "ui_layout_map_layer_order", "ui_layout_map_label_atlas", "ui_layout_map_label_eu-trees4f", "ui_layout_map_label_overlays", "ui_layout_map_layer_t4-future_period", "ui_layout_map_layer_t4-future_scenario", "ui_layout_map_layer_region"] },
+		{ "page": "download", "audience": ["explorer", "consumer"], "terms": ["ui_layout_label_download", "ui_layout_download-format"] },
+		{ "page": "footer", "audience": ["explorer", "consumer"], "terms": ["ui_layout_map_label_click", "ui_layout_map_label_elevation", "ui_layout_map_label_area"] }
+	]
+}
