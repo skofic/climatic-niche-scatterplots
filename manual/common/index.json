@@ -1,6 +1,6 @@
 {
 	"audience": ["explorer", "consumer"],
-	"terms": ["ui_layout_units"],
+	"terms": ["ui_layout_units", "ui_layout_label_manual"],
 	"pages": [
 		{ "page": "search", "audience": ["explorer", "consumer"], "terms": ["ui_layout_input_search", "ui_layout_input_search_browse", "ui_layout_input_search_presence-only", "species", "gcu_id_country", "gcu_id_number", "ui_layout_label_units-count", "ui_layout_label_restricted-count", "ui_layout_label_flagged-count"] },
 		{ "page": "selected-units", "audience": ["explorer", "consumer"], "terms": ["ui_layout_units_selection", "ui_layout_units_mode", "ui_layout_label_selected-count", "ui_layout_label_clear"] },
