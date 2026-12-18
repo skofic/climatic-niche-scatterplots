@@ -1,0 +1,10 @@
+{
+	"audience": ["explorer", "consumer"],
+	"terms": ["ui_layout_units"],
+	"pages": [
+		{ "page": "search", "audience": ["explorer", "consumer"], "terms": ["ui_layout_input_search", "ui_layout_input_search_browse", "ui_layout_input_search_presence-only", "species", "gcu_id_country", "gcu_id_number", "ui_layout_label_units-count", "ui_layout_label_restricted-count", "ui_layout_label_flagged-count"] },
+		{ "page": "selected-units", "audience": ["explorer", "consumer"], "terms": ["ui_layout_units_selection", "ui_layout_units_mode", "ui_layout_label_selected-count", "ui_layout_label_clear"] },
+		{ "page": "flag-reference-point", "audience": ["explorer", "consumer"], "terms": ["ui_layout_label_flag-climate", "gcu_loc_climate_flag", "gcu_loc_climate_flag_distance", "gcu_loc_climate_flag_temperature", "gcu_loc_climate_flag_precipitation", "ui_layout_label_flagged", "ui_layout_scatterplot_units_lines"] },
+		{ "page": "page", "audience": ["explorer", "consumer"], "terms": ["ui_layout_label_page", "ui_layout_label_coordinates-privacy", "ui_layout_mode", "ui_layout_map_placement", "ui_layout_label_reset-all"] }
+	]
+}

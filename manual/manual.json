@@ -1,0 +1,43 @@
+{
+	"order": 2,
+	"audience": [
+		"explorer",
+		"consumer"
+	],
+	"terms": [],
+	"context": "usage",
+	"pages": [
+		{
+			"page": "map-and-scatterplot",
+			"audience": [
+				"explorer",
+				"consumer"
+			],
+			"terms": [
+				"ui_layout",
+				"ui_layout_state",
+				"ui_layout_mode",
+				"ui_layout_map",
+				"ui_layout_scatterplot",
+				"ui_layout_units",
+				"ui_layout_input",
+				"ui_layout_issue",
+				"ui_layout_fact",
+				"env_climate_source",
+				"env_climate_scenario",
+				"env_climate_period",
+				"gcu_loc_coordinates-restriction_level",
+				"gcu_loc_climate",
+				"gcu_loc_climate_distance",
+				"gcu_loc_climate_area",
+				"gcu_loc_climate_area_min",
+				"gcu_loc_climate_area_max",
+				"gcu_loc_climate_elevation",
+				"gcu_loc_climate_flag"
+			]
+		},
+		{
+			"page": "common"
+		}
+	]
+}
