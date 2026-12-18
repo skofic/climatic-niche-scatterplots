@@ -1,0 +1,13 @@
+{
+	"audience": ["explorer", "consumer"],
+	"terms": ["ui_layout_scatterplot"],
+	"pages": [
+		{ "page": "marks", "audience": ["explorer", "consumer"], "terms": ["ui_layout_scatterplot_label_hints", "ui_layout_scatterplot_zoom"] },
+		{ "page": "legends", "audience": ["explorer", "consumer"], "terms": ["ui_layout_scatterplot_view_classes_legend", "ui_layout_scatterplot_label_area-line"] },
+		{ "page": "climate", "audience": ["explorer", "consumer"], "terms": ["ui_layout_scatterplot_label_climate", "ui_layout_label_source", "ui_layout_scatterplot_label_scenario", "ui_layout_scatterplot_label_period", "env_climate_scenario", "env_climate_period"] },
+		{ "page": "axes", "audience": ["explorer", "consumer"], "terms": ["ui_layout_scatterplot_label_axes", "ui_layout_scatterplot_X", "ui_layout_scatterplot_Y", "ui_layout_scatterplot_cursor", "ui_layout_scatterplot_label_unavailable"] },
+		{ "page": "view", "audience": ["explorer", "consumer"], "terms": ["ui_layout_scatterplot_view", "ui_layout_scatterplot_view_classes", "ui_layout_scatterplot_view_classes_variant", "ui_layout_scatterplot_view_classes_position", "ui_layout_scatterplot_view_classes_bin", "ui_layout_scatterplot_view_classes_bin_min"] },
+		{ "page": "layers", "audience": ["explorer", "consumer"], "terms": ["ui_layout_scatterplot_layer", "ui_layout_scatterplot_layer_order", "ui_layout_scatterplot_base", "ui_layout_scatterplot_base_mode", "ui_layout_scatterplot_base_position", "ui_layout_scatterplot_species", "ui_layout_scatterplot_species_mode", "ui_layout_scatterplot_species_envelope", "ui_layout_scatterplot_selection", "ui_layout_scatterplot_selection_mode", "ui_layout_scatterplot_units", "ui_layout_scatterplot_layer_arrows", "ui_layout_scatterplot_layer_radius"] },
+		{ "page": "download", "audience": ["explorer", "consumer"], "terms": ["ui_layout_download-format_svg"] }
+	]
+}

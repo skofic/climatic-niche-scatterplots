@@ -643,6 +643,7 @@ async function applyState(partial) {
   // a species without scatterplot data invalidates the plot: the pane is disabled, not left showing another species
   document.body.classList.toggle('disabled', !!noData)
   $('disabled').innerHTML = noData ? `<div><b>${sp}</b><br>${Dict.title(LBL.noData)}<br><small>${Dict.def(LBL.noData)}</small></div>` : ''
+  if (!cur()) { const byPeriod = climates.filter((k) => k[K.scenario] === state[K.scenario] && k[K.period] === state[K.period]); if (byPeriod.length === 1) setClimate(byPeriod[0]) }   // a view or a link that names a scenario and a period without the source: a period belongs to one source, so the climate is known (2026-12-18, for the manual's views, which cannot name a source by a key that differs between installations)
   if (!cur()) setClimate(climates.find((k) => k.src === 'eutrees4f' && k.present))   // an incomplete or unknown climate triple falls back to the default climate
   if (K.mapSel in partial) state[K.mapSel] = partial[K.mapSel]
   if (K.mapSel in partial && !partial[K.mapSel]) await selectFromMap(null)   // cleared on the map: the layer, its legend switch and the Map selection group go (Milko, 2026-12-09)
@@ -780,6 +781,7 @@ Promise.all([Svc.catalogue(), Dict.defaults(), Dict.climateGraph()]).then(async 
   if (!OPT[K.selCells].includes(state[K.selCells])) state[K.selCells] = READING.grid   // the default: grid cells, where the source has them
   wish = state[K.selCells]
   if (q.get('species') && c.species.find((s) => s.species === q.get('species'))) state[K.species] = q.get('species')
+  if (!cur()) { const byPeriod = climates.filter((k) => k[K.scenario] === state[K.scenario] && k[K.period] === state[K.period]); if (byPeriod.length === 1) setClimate(byPeriod[0]) }   // a view or a link that names a scenario and a period without the source: a period belongs to one source, so the climate is known (2026-12-18, for the manual's views, which cannot name a source by a key that differs between installations)
   if (!cur()) setClimate(climates.find((k) => k.src === 'eutrees4f' && k.present))   // the default climate: EU-Trees4F, reference period, historical scenario (Milko, 2026-11-12)
   if (q.get('embedded')) document.body.classList.add('embedded')
   if (q.get('settings') || Store.load('scatter').settings) document.body.classList.add('settings')   // the drawing settings open at load (dev and presets)

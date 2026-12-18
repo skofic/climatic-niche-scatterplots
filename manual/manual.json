@@ -41,6 +41,9 @@
 		},
 		{
 			"page": "map"
+		},
+		{
+			"page": "scatterplot"
 		}
 	]
 }
