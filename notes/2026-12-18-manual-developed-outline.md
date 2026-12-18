@@ -31,7 +31,7 @@ What the manual is and who it is for; how it is organised (background, concepts,
 | Key | Title | What it says | Pictures |
 |---|---|---|---|
 | `introduction` | Introduction | Two sentences on each page below. | — |
-| `introduction.background` | Where the idea comes from | The scientific basis, with references. EU-Forest: where tree species were observed, on a 1 km grid. The European Atlas of Forest Tree Species: presence and suitability maps, and the autoecology diagrams, which are the model of our scatterplots. EU-Trees4F: the present and future distribution of 67 species from observations and climate models, and its climate space figure. FORGENIUS deliverable D4.7: conservation units placed in that climate space to find the units at risk in a future climate. What each study established and what it left open. Written after re-reading the paper, its PDF and D4.7, as the brief asks. | The two published figures we follow, if their licences allow (CC BY: yes for EU-Trees4F; to check for the Atlas diagram), else links. |
+| `introduction.background` | Where the idea comes from | The scientific basis, with references. EU-Forest: where tree species were observed, on a 1 km grid. The European Atlas of Forest Tree Species: presence and suitability maps, and the autoecology diagrams, which are the model of our scatterplots. EU-Trees4F: the present and future distribution of 67 species from observations and climate models, and its climate space figure. FORGENIUS deliverable D4.7: conservation units placed in that climate space to find the units at risk in a future climate. What each study established and what it left open. Written after re-reading the paper, its PDF and D4.7, as the brief asks. | None: the published figures are linked, not reproduced (Milko, 2026-12-18). |
 | `introduction.purpose` | What the application is for | The application as a frame into which datasets are plugged: a map and a climate space that show the same places. What was added to the studies: the conservation units as a layer of their own; current climate grids (WorldClim 2.1, CHELSA 2.1) beside the EU-Trees4F predictors; any place on the map read in the climate space. Why this is useful, as general cases: judge a unit's future climate against the species' present niche; find the units at the edge; check a candidate area; check a unit's reference point. What the application does not do: it does not model, it does not predict where a species will be, and it cannot account for adaptation. | One picture of the whole application with *Fagus sylvatica* in France. |
 
 Terms: `ui_layout_map`, `ui_layout_scatterplot` on the purpose page; none on the background page (it is about studies; datasets are linked as datasets).
@@ -117,8 +117,8 @@ Seven parts, 31 pages (root, 3 introduction, 5 concepts, 1 interface, 5 common, 
 - This session writes files in `manual/` only; it never writes to the dictionary or the manual collection. The servers receive a chapter at Milko's word.
 - **New terms:** none foreseen. A help mark in the panes that opens the manual would need one; proposed for after the manual exists.
 
-## 7. Open questions for Milko
+## 7. Answered by Milko (2026-12-18)
 
-1. The order of writing: as in section 3 (introduction first), or the interface chapters first and the introduction last, when the whole picture is known?
-2. *Download* as two short pages (one per pane, as in the brief), or one page in the common chapter?
-3. The published figures of EU-Trees4F and the Atlas in the background page: reproduce them (with credit) or only link them?
+1. **Order of writing:** the interface chapters first (common pane, map, scatterplot), then the concepts, then the interface page with the numbered pictures, the introduction and the root page last.
+2. **Download:** two short pages, one per pane, as in section 3.
+3. **Published figures:** linked, not reproduced.
