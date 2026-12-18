@@ -683,3 +683,7 @@ Published on both servers on 2026-12-18; the served `service.js`, `map-openlayer
 ## Iteration 45 (2026-12-18): a mark that opens the manual
 
 Milko asked for an icon button on the common pane that opens the manual. Built in `linked.html`: a round mark with an open book at the top right corner of the common pane, in the look of the panes' Download mark (`.dlmark`), a link to `#/manual/scatterplots` on the dictionary site (`Info.SITE`) in the dictionary's tab; the first row leaves it room. Term requested: `ui_layout_label_manual` ([note](2026-12-18-handoff-metadata-store-manual-mark.md)); the words "Open the manual" stand in until it exists. The term was created the same day and the page published on both servers at Milko's word (served `linked.html` identical to the laptop's; the mark links to each server's own dictionary site).
+
+## Iteration 46 (2026-12-18): the polygon turn in the service
+
+The rule agreed in iteration 44 (a box and a hand-drawn polygon contain what is inside them) is now in the service: `POST /selection` and `POST /selection/elevation` turn each ring to the standard winding before reading; polygons from a source are never turned (`climatic-niche-service` `9b5d2f2`). Laptop: upgraded in place, configuration kept, tests 22 pass / 1 pending of 23, a clockwise and a counter-clockwise Pyrenees polygon sent raw to the service both give 1,441 surveyed cells; base cache warmed. The servers keep the earlier service, on which the pages' own turn (`service.js`) gives the same result.
