@@ -343,7 +343,7 @@ function infoCard() {
   ])
 }
 function updateInfo() { Pop.set($('status'), '·'); remember() }   // the mark glows; its window is drawn from the state when opened
-async function goToUnit() {
+async function goToUnit(frame = true) {
   picked.getSource().clear()
   if (!state[K.unit]) return
   const fc = await Svc.unitsGeo(state[K.level], { [K.unit]: state[K.unit], ...manageCountry() })
@@ -363,7 +363,7 @@ async function goToUnit() {
       picked.getSource().addFeature(link)
     }
   }
-  view.fit(ext, { padding: [pad, pad, pad, pad], maxZoom: 11, duration: 600 })
+  if (frame) view.fit(ext, { padding: [pad, pad, pad, pad], maxZoom: 11, duration: 600 })
 }
 // ---- controls bound to state keys
 const read = (el) => el.type === 'checkbox' ? el.checked : el.type === 'range' || [K.flagT, K.flagP].includes(el.dataset.key) ? Number(el.value) : (el.value === '' ? null : el.value)
@@ -557,6 +557,8 @@ Promise.all([Svc.catalogue(), Dict.defaults()]).then(async ([c, defaults]) => {
     } catch {}
   }
   started = true; for (const p of early.splice(0)) window.postMessage(p, '*')
+  // a unit chosen before this pane started (a view of the manual, or the last session) gets its outline; a view that names no map window is framed on it
+  if (state[K.unit]) goToUnit(!!Store.view && !Store.view.ui_layout_map_view)
   for (const w of [window.parent !== window && window.parent, window.opener]) if (w) w.postMessage({ type: 'ready' }, '*')   // the host answers with the shared state
 }).catch((e) => { $('info').textContent = `service unavailable: ${e.message} (${Svc.BASE})`; Pop.set($('status'), $('info').textContent) })
 </script>
