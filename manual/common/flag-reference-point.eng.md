@@ -14,7 +14,9 @@ A conservation unit is an area, but the climate you read for it comes from one p
 There are two different reasons, and the row treats them separately.
 
 - **The point is far from the unit.** A point 150 km away describes another place, even if the two climates happen to agree. Whatever its cause (a typing error, a town chosen in place of a hidden location), it deserves a look.
-- **The point's climate is found nowhere in the unit.** This can happen to a point that lies inside the unit or just beside it. A unit on a mountain side spans many climates; a point at the bottom of the valley, or on the ridge above, can be warmer, colder, wetter or drier than every part of the forest it stands for. Distance on the map does not show this; the climate does.
+- **The point's climate is found nowhere in the unit.** This happens to points that lie outside the unit, often only a few hundred metres from it: in the valley below a forest on a mountain side, or on the ridge above it. Such a point can be warmer, colder, wetter or drier than every part of the forest it stands for. Distance on the map does not show this; the climate does.
+
+A point that lies **inside** the unit's area is never flagged by climate. The climate of the area is read from every grid cell the area touches, and the cell that holds the point is one of them, so the point's climate is by construction one of the unit's own. This holds however varied the unit is: a unit that climbs a thousand metres has a wide range, and a point anywhere in it lies within that range. What such a unit deserves is attention to the range itself, which its hover window states, not a flag.
 
 ## The three thresholds
 
@@ -28,7 +30,7 @@ Each threshold is a menu, and each has an *Off* choice that takes it out of use 
 
 A unit is flagged as soon as one threshold in use is passed. The two climate thresholds are read on the climate source you chose in the scatterplot, at its reference period, and do not depend on the axes or the period shown.
 
-**The point is compared with the range of the area, not with its mean.** No single point can equal the mean of a unit that climbs a mountain, so a comparison with the mean would flag every such unit, wrongly. A point whose climate lies between the lowest and the highest value of the area is one of the unit's own climates, and is never flagged by climate, however varied the unit.
+**The point is compared with the range of the area, not with its mean.** No single point can equal the mean of a unit that climbs a mountain, so a comparison with the mean would flag every such unit, wrongly. A point whose climate lies between the lowest and the highest value of the area is one of the unit's own climates, and is never flagged by climate, however varied the unit. The threshold is the margin you allow beyond that range: at 0.5 °C, a point is flagged when it is more than half a degree colder than the coldest part of the unit, or more than half a degree warmer than the warmest.
 
 ## How a flagged unit looks
 
@@ -41,8 +43,8 @@ A unit is flagged as soon as one threshold in use is passed. The two climate thr
 
 - **To review the reference points of a country**, choose the country, leave all three thresholds on and work through the flagged units one by one.
 - **To find points entered in the wrong place**, switch temperature and precipitation off and keep the distance.
-- **To study the effect of elevation**, switch the distance off: what remains are points close to their unit, or inside it, whose climate the unit does not have.
-- **To frame a unit's climate as its curator**, tighten the thresholds until your unit is flagged, and read in its hover window how far the point is from the range of the area. Because the point is read from grid data, moving it gives new values at once; the means over the area are computed beforehand.
+- **To study the effect of elevation**, switch the distance off: what remains are points whose climate the unit does not have, most of them close to their unit but at another elevation.
+- **To frame a unit's climate as its curator**, choose your unit and read its hover window: the climate at the point beside the minimum, the mean and the maximum over the area. If the point lies outside the unit, tighten the thresholds to see by how much its climate leaves the unit's range. Because the point is read from grid data, a new point gives new values at once; the values over the area are computed beforehand.
 
 A flag is a question, not a verdict. Read a flagged unit at the far end of its line before you conclude anything from its position, and check the point with the unit's data manager. A unit that is not flagged may still span a wide range of climates: its hover window states the minimum and the maximum.
 
