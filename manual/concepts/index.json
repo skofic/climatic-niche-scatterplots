@@ -1,0 +1,10 @@
+{
+	"audience": ["explorer", "consumer"],
+	"terms": [],
+	"pages": [
+		{ "page": "surveyed-cells-and-grid-data", "audience": ["explorer", "consumer"], "terms": ["ui_layout_scatterplot_selection_cells", "ui_layout_scatterplot_selection_surveyed", "ui_layout_scatterplot_selection_grid", "ui_layout_fact_grid-cells-limit", "ui_layout_fact_climate-grids", "ui_layout_fact_nearest-cell-distance"] },
+		{ "page": "reference-point", "audience": ["explorer", "consumer"], "terms": ["gcu_loc_climate", "gcu_loc_climate_area", "gcu_loc_climate_area_min", "gcu_loc_climate_area_max", "gcu_loc_climate_distance", "gcu_loc_climate_elevation"] },
+		{ "page": "niche-and-future-climate", "audience": ["explorer", "consumer"], "terms": [] },
+		{ "page": "restricted-units", "audience": ["explorer", "consumer"], "terms": ["gcu_loc_coordinates-restriction", "gcu_loc_coordinates-restriction_level", "gcu_loc_coordinates-restriction_public", "gcu_loc_coordinates-restriction_value", "gcu_loc_coordinates-restriction_manage"] }
+	]
+}
