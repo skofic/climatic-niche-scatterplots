@@ -67,7 +67,7 @@
 <script src="https://cdn.jsdelivr.net/npm/ol@10.2.1/dist/ol.js"></script>
 <script src="dictionary.js?v=71559f34"></script>
 <script src="panes.js?v=03d7e85f"></script>
-<script src="service.js?v=61204056"></script>
+<script src="service.js?v=82e49476"></script>
 <script>
 // The view works in the Atlas rasters' native projection (ETRS89-LAEA, EPSG:3035), so the 1 km COGs are never
 // warped; the OSM base tiles and the vectors (WGS84) are reprojected by OpenLayers.
@@ -551,7 +551,7 @@ Promise.all([Svc.catalogue(), Dict.defaults()]).then(async ([c, defaults]) => {
   // what was drawn in the last session is drawn again and passed on, as if just drawn
   if (stored.shape && !q.has(K.sel)) {
     try {
-      const geom = wgs.readGeometry(stored.shape); drawn.getSource().addFeature(new ol.Feature(geom)); state[K.sel] = stored.shape; run.drawnAs = stored.drawnAs ?? null
+      const geom = wgs.readGeometry(stored.shape); drawn.getSource().addFeature(new ol.Feature(geom)); state[K.sel] = stored.shape; run.drawnAs = stored.drawnAs ?? (stored.shape.type === 'Point' ? 'ui_layout_map_draw-mode_point' : 'ui_layout_map_draw-mode_polygon')   // a view names no drawing tool
       post({ [K.sel]: stored.shape }); if (stored.shape.type === 'Point') updateInfo(); else shapeInfo(stored.shape, geom)
       if (Store.view) { /* a view of the manual is not a restored session */ } else if (window.parent !== window) window.parent.postMessage({ type: 'restored' }, '*'); else if (window.opener) window.opener.postMessage({ type: 'restored' }, '*'); else Store.notice(resetAll)
     } catch {}

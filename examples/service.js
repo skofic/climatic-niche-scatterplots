@@ -22,6 +22,13 @@ window.Svc = (() => {
   /** the keys of a state that name a climate and a pair */
   const climateKeys = (s) => ({ std_dataset_ids: s.std_dataset_ids, env_climate_period: s.env_climate_period, env_climate_scenario: s.env_climate_scenario })
   const axisKeys = (s) => ({ ui_layout_scatterplot_X: s.ui_layout_scatterplot_X, ui_layout_scatterplot_Y: s.ui_layout_scatterplot_Y })
+  /** a polygon as the database reads it: outer ring counter-clockwise, holes clockwise. The database takes a ring drawn
+   *  the other way round for everything *outside* it, so a polygon drawn clockwise selected the rest of Europe (found 2026-12-18). */
+  const wound = (g) => {
+    const area2 = (r) => r.reduce((a, c, i) => a + (i ? (c[0] - r[i - 1][0]) * (c[1] + r[i - 1][1]) : 0), 0)   // > 0: clockwise
+    const poly = (rings) => rings.map((r, i) => ((area2(r) > 0) === (i === 0) ? [...r].reverse() : r))
+    return g?.type === 'Polygon' ? { ...g, coordinates: poly(g.coordinates) } : g?.type === 'MultiPolygon' ? { ...g, coordinates: g.coordinates.map(poly) } : g
+  }
   return {
     BASE,
     catalogue: () => get('/catalogue'),
@@ -29,8 +36,8 @@ window.Svc = (() => {
     speciesCells: (species) => get('/species/cells', { species }),
     units: (species, s, level, filters = {}) => get('/species/units', { species, std_dataset_ids: s.std_dataset_ids, ...axisKeys(s), 'gcu_loc_coordinates-restriction_level': level, ...filters }, { cache: false }),
     classes: (species, s, variant) => get('/species/classes', { species, ...climateKeys(s), ui_layout_scatterplot_view_classes_variant: variant }).catch((e) => { if (e.status === 404) return null; throw e }),
-    selection: (geometry, s) => post('/selection', { ui_layout_map_selection: geometry, ...(s ? { ...climateKeys(s), ...axisKeys(s), ui_layout_scatterplot_selection_cells: s.ui_layout_scatterplot_selection_cells } : {}) }),   // what the selection reads: surveyed cells or grid cells
-    shapeElevation: (geometry) => post('/selection/elevation', { ui_layout_map_selection: geometry }),   // minimum, mean and maximum elevation over a drawn shape
+    selection: (geometry, s) => post('/selection', { ui_layout_map_selection: wound(geometry), ...(s ? { ...climateKeys(s), ...axisKeys(s), ui_layout_scatterplot_selection_cells: s.ui_layout_scatterplot_selection_cells } : {}) }),   // what the selection reads: surveyed cells or grid cells
+    shapeElevation: (geometry) => post('/selection/elevation', { ui_layout_map_selection: wound(geometry) }),   // minimum, mean and maximum elevation over a drawn shape
     unitsIndex: (level) => get('/units/index', { 'gcu_loc_coordinates-restriction_level': level }, { cache: false }),
     unitsGeo: (level, params = {}) => get('/units/geo', { 'gcu_loc_coordinates-restriction_level': level, ...params }, { cache: false }),
     maps: (species) => get('/maps', { species }),

@@ -65,7 +65,7 @@
 </div>
 <script src="dictionary.js?v=71559f34"></script>
 <script src="panes.js?v=03d7e85f"></script>
-<script src="service.js?v=61204056"></script>
+<script src="service.js?v=82e49476"></script>
 <script>
 const $ = (id) => document.getElementById(id), $K = (k) => document.querySelector(`[data-key="${k}"]`)
 const K = { species: 'species', country: 'gcu_id_country', unit: 'gcu_id_number', level: 'gcu_loc_coordinates-restriction_level', flagSet: 'gcu_loc_climate_flag', flagD: 'gcu_loc_climate_flag_distance', flagT: 'gcu_loc_climate_flag_temperature', flagP: 'gcu_loc_climate_flag_precipitation', mode: 'ui_layout_mode', placement: 'ui_layout_map_placement', selection: 'ui_layout_units_selection', unitsMode: 'ui_layout_units_mode', sel: 'ui_layout_map_selection' }
@@ -175,7 +175,7 @@ function place() {
 if (window.parent === window) window.name = 'panes'
 // the panes get the same language, dictionary and service as this page
 const q = new URLSearchParams(location.search)
-const STAMP = { 'map-openlayers.html': '86f07894', 'scatter-d3-canvas.html': '05fd916f' }   // the panes' version stamps, written by deploy/stamp.mjs: a new joint page fetches the panes it was written for
+const STAMP = { 'map-openlayers.html': '397cc2af', 'scatter-d3-canvas.html': '4836ae02' }   // the panes' version stamps, written by deploy/stamp.mjs: a new joint page fetches the panes it was written for
 const paneUrl = (page, extra = '') => `${page}?embedded=1${STAMP[page] ? `&v=${STAMP[page]}` : ''}${['lang', 'dict', 'api'].filter((k) => q.get(k)).map((k) => `&${k}=${encodeURIComponent(q.get(k))}`).join('')}${q.has('debug') ? '&debug' : ''}${q.get('view') ? `&view=${encodeURIComponent(q.get('view'))}` : ''}${extra}`
 Promise.all([Svc.catalogue(), Dict.defaults()]).then(async ([c, defaults]) => {
   cat = c
