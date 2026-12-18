@@ -37,5 +37,5 @@ Choose a future period and the last two move: each unit and each place you drew 
 Rest the pointer on a unit and a window lists what is known about it: its number and species, its climate on the two axes, and the facts about its reference point. Click a unit to choose it on both panes; option-click it (Alt on Windows) to add it to your [selected units](#/manual/scatterplots.common.selected-units).
 
 ```view panes Open the beech in France
-{ "species": "Fagus sylvatica", "gcu_id_country": "ISO_3166_1_FRA" }
+{ "species": "Fagus sylvatica", "gcu_id_country": "ISO_3166_1_FRA", "ui_layout_map_view": { "type": "Polygon", "coordinates": [[[-5.5, 41.0], [10.0, 41.0], [10.0, 51.5], [-5.5, 51.5], [-5.5, 41.0]]] } }
 ```

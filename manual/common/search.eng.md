@@ -46,5 +46,5 @@ After the badges the row tells you what your choices hold, for example *441 unit
 The counts are the quickest check that the panes show what you think: a country with twelve units of a species should show twelve.
 
 ```view panes Open the application on the European beech in France
-{ "species": "Fagus sylvatica", "gcu_id_country": "ISO_3166_1_FRA" }
+{ "species": "Fagus sylvatica", "gcu_id_country": "ISO_3166_1_FRA", "ui_layout_map_view": { "type": "Polygon", "coordinates": [[[-5.5, 41.0], [10.0, 41.0], [10.0, 51.5], [-5.5, 51.5], [-5.5, 41.0]]] } }
 ```

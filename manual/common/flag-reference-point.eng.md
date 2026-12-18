@@ -51,5 +51,5 @@ A flag is a question, not a verdict. Read a flagged unit at the far end of its l
 The ⚠ marks beside the captions and menus of this row open windows that state the limits of the comparison for the climate source in use. Read them once for each source.
 
 ```view panes Open the beech units of France with tighter thresholds
-{ "species": "Fagus sylvatica", "gcu_id_country": "ISO_3166_1_FRA", "gcu_loc_climate_flag_distance": 5, "gcu_loc_climate_flag_temperature": 0.25 }
+{ "species": "Fagus sylvatica", "gcu_id_country": "ISO_3166_1_FRA", "gcu_loc_climate_flag_distance": 5, "gcu_loc_climate_flag_temperature": 0.25, "ui_layout_map_view": { "type": "Polygon", "coordinates": [[[-5.5, 41.0], [10.0, 41.0], [10.0, 51.5], [-5.5, 51.5], [-5.5, 41.0]]] } }
 ```

@@ -51,5 +51,5 @@ The outline is drawn by people from published knowledge, not computed by a suita
 [Project region](ui_layout_map_layer_region.md) is the dashed grey line around the area for which the application has climate data. A point placed outside it reads nothing.
 
 ```view panes Open the beech in France with presence and chorology
-{ "species": "Fagus sylvatica", "gcu_id_country": "ISO_3166_1_FRA", "ui_layout_map_layer_rpp": true, "ui_layout_map_layer_chorology": true }
+{ "species": "Fagus sylvatica", "gcu_id_country": "ISO_3166_1_FRA", "ui_layout_map_layer_rpp": true, "ui_layout_map_layer_chorology": true, "ui_layout_map_view": { "type": "Polygon", "coordinates": [[[-5.5, 41.0], [10.0, 41.0], [10.0, 51.5], [-5.5, 51.5], [-5.5, 41.0]]] } }
 ```
