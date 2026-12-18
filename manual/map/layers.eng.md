@@ -48,7 +48,7 @@ EU-Trees4F modelled where the climate suits each of 67 tree species, with severa
 |---|---|---|
 | [Scenario](ui_layout_map_layer_t4-future_scenario.md) | [RCP 4.5](env_climate_scenario_rcp45.md), [RCP 8.5](env_climate_scenario_rcp85.md) | How much greenhouse gas the world emits: an intermediate pathway, or the highest. |
 | [Period](ui_layout_map_layer_t4-future_period.md) | 1991–2020, 2021–2050, 2051–2080 | The thirty years of climate behind the map; the maps are centred on 2035, 2065 and 2095. |
-| [Variant](ui_layout_scatterplot_view_classes_variant.md) | [Potential](ui_layout_scatterplot_view_classes_variant_potential.md), [natural dispersal](ui_layout_scatterplot_view_classes_variant_dispersal.md) | *Potential*: everywhere the climate would suit the species, whether or not it can get there. *Natural dispersal*: the part of that area the species can reach by its own seed in the time available. |
+| [Variant](ui_layout_scatterplot_view_classes_variant.md) | [Potential (climate only)](ui_layout_scatterplot_view_classes_variant_potential.md), [With natural dispersal (MigClim)](ui_layout_scatterplot_view_classes_variant_dispersal.md) | *Potential (climate only)*: everywhere the climate would suit the species, whether or not it can get there. *With natural dispersal (MigClim)*: the part of that area the species can reach by its own seed in the time available. |
 
 Each future map is the mean of eleven regional climate projections. Read the two variants together: the potential map is where the species could live, and is the one to consult when planning seed transfer or new units; the dispersal map is where it is likely to be without help. The difference between them is the ground that only planting can fill.
 

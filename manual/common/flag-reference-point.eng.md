@@ -35,7 +35,7 @@ A unit is flagged as soon as one threshold in use is passed. The two climate thr
 ## How a flagged unit looks
 
 - **In the lists and the counts**: a ⚠ beside the unit, and the number of [flagged](ui_layout_label_flagged-count.md) units in the Units row.
-- **On the map**: the unit is drawn in dark red in place of orange, its outline dashed. When you choose a unit that is flagged for distance, a thin red line runs from its area to its reference point, so that you can find a point that lies outside the view.
+- **On the map**: the unit is drawn in dark red in place of orange, its outline dashed. When you choose a unit that is flagged for distance and its reference point falls outside the view framed on the unit, a thin red line runs from its area to the point, so that you can find it.
 - **In the scatterplot**: a dashed dark red ring around the unit. A thin line runs from the unit, which is drawn at the climate of its reference point, to a small open circle at the mean climate of its area. The far end of the line is where the unit would sit if it were read over its whole area; the length of the line is the size of the doubt. [Lines](ui_layout_scatterplot_units_lines.md), in the scatterplot's layer settings, switches the lines off and leaves the rings.
 - **In the unit's hover window**, on either pane: the reason for the flag, the climate at the point, the minimum, mean and maximum over the area, the distance and the elevations.
 

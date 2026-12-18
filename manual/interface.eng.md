@@ -41,6 +41,8 @@ The two are one instrument. What you choose in the common pane (a species, a cou
 - **Use the i mark** of a pane when the picture surprises you: it states in words what the pane holds.
 - **Reset all**, in the common pane, when you no longer know why the panes show what they show.
 
+Every word of the interface is a term of the dictionary. How the application is built from terms is told, for those who maintain it or build on it, in [An application built from terms](#/manual/using.application-terms).
+
 ## The common pane
 
 ![The common pane and its four groups.](images/interface-common.png)

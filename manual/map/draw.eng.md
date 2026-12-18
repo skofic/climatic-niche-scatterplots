@@ -44,4 +44,4 @@ In a future period the marks move to the future climate of the same places, with
 
 [Clear](ui_layout_map_label_clear.md), beside the menu, removes the drawing from the map and the map selection from the scatterplot. Clearing it in the scatterplot does the same.
 
-Two limits apply to areas. An area that holds more cells of the climate grid than the installation reads at once is not read in full, and a note under the scatterplot says so: draw a smaller area, or read it by surveyed cells. And an area outside the [project region](ui_layout_map_layer_region.md), or over the sea, holds no cells at all.
+Two limits apply to areas. An area that holds more cells of the climate grid than the installation reads at once is not read at all: the request is refused before anything is read, and a note under the scatterplot gives the number of cells and the limit. Then draw a smaller area, or read it by surveyed cells. And an area outside the [project region](ui_layout_map_layer_region.md), or over the sea, holds no cells at all.

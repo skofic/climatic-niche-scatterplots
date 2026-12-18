@@ -15,11 +15,11 @@ Choosing an X indicator sets its usual partner on the Y axis, once, so that five
 
 | X indicator | Y indicator | What the pair shows |
 |---|---|---|
-| [Mean annual air temperature](env_climate_bio01.md) | [Annual precipitation](env_climate_bio12.md) | The broad climate: warm or cold, wet or dry. The pair to start with, and the one of the published studies. |
+| [Mean annual air temperature](env_climate_bio01.md) | [Annual precipitation amount](env_climate_bio12.md) | The broad climate: warm or cold, wet or dry. The pair to start with, and the one of the published studies. |
 | [Summer mean air temperature](env_climate_tas_summer.md) | [Summer monthly precipitation](env_climate_pr_summer.md) | The growing season, and with it summer heat and drought, which limit many species in the south. |
 | [Continentality](env_climate_continentality.md) | [Winter monthly precipitation](env_climate_pr_winter.md) | The contrast between seasons, from oceanic to continental climates, and the water of winter. |
 | [Spring-summer solar radiation](env_climate_srad_spring-summer.md) | [Mean air temperature of the coldest month](env_climate_tas_coldest.md) | Light during growth against winter cold, which limits many species in the north and at altitude. |
-| [Precipitation seasonality ratio](env_climate_pr_seasonality-ratio.md) | [Precipitation of the driest month](env_climate_bio14.md) | How unevenly rain is spread over the year, and how dry the driest month is. |
+| [Precipitation seasonality, wettest-driest ratio](env_climate_pr_seasonality-ratio.md) | [Precipitation amount of the driest month](env_climate_bio14.md) | How unevenly rain is spread over the year, and how dry the driest month is. |
 
 Rest the pointer on an indicator's name, in the menu or on the axis, to read how it is defined and in what unit. A unit that sits well inside the species' envelope on one pair may sit at its edge on another: look at more than one before you judge a unit.
 
