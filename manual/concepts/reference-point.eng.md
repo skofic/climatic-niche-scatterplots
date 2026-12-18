@@ -5,7 +5,7 @@ definition: The one place at which a conservation unit's climate is read, why a 
 
 # The reference point of a unit
 
-<!-- picture: a unit on the map with its outline and its reference point a short way outside it, the thin line between them; the unit's hover window showing point, minimum, mean and maximum -->
+![A flagged unit. The unit is the small dashed outline at the bottom; its reference point lies 9.7 km to the north, in the valley at 431 m, while the unit stands between 809 and 922 m. The hover window reports the distance and a difference of 1.3 °C.](images/reference-point.webp)
 
 A conservation unit is a piece of forest: an area, sometimes a few hectares on flat ground, sometimes a whole mountain side. A scatterplot needs one mark per unit. The mark is placed at the climate of one place, the unit's [climate reference point](gcu_loc_climate.md).
 

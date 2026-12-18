@@ -5,7 +5,7 @@ definition: The line under the map that reports the place, the unit or the shape
 
 # The footer
 
-<!-- picture: the footer after a click on the map: latitude, longitude, presence value, elevation -->
+![The footer after a click on the map: latitude, longitude, the value of the presence layer and the elevation.](images/footer.png)
 
 Under the map runs one line of text. The principle is simple: **the footer answers your last gesture on the map.** The information mark, at the other end of the pane, tells what the map shows as a whole; the footer tells about the one thing you just pointed at. Until you do something it reads [Click the map to read the values at that location](ui_layout_map_label_click.md).
 

@@ -5,7 +5,7 @@ definition: What the map pane shows and how its parts are arranged.
 
 # The map
 
-<!-- picture: the whole map pane, Fagus sylvatica in France: legend row, Base map row, the map with presence, chorology and units, the footer line -->
+![The map pane with the European beech in France: the legend row, the Base map and Draw row, the map with presence, chorology and units, and the footer.](images/map.webp)
 
 The map answers the question *where*: where the conservation units are, where the species grows today, where its climate suits it now and where it is expected to suit it later. It is the geographic half of the application; the scatterplot beside it shows the same places by their climate.
 

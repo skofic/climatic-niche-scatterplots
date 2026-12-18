@@ -5,7 +5,7 @@ definition: The two climate indicators the scatterplot is drawn on, how they are
 
 # Axes
 
-<!-- picture: the Axes row with the X menu open, a greyed indicator visible; the plot with the cursor on, values tagged on both axes -->
+![The Axes row with Cursor on: the pointer's values are tagged on both axes and repeated beside the switch.](images/axes-cursor.png)
 
 The [Axes](ui_layout_scatterplot_label_axes.md) row chooses the two climate indicators of the plot: the [X indicator](ui_layout_scatterplot_X.md) across and the [Y indicator](ui_layout_scatterplot_Y.md) up. A climatic niche has many dimensions, and a plot shows two of them at a time; changing the axes is turning the niche to look at another side.
 

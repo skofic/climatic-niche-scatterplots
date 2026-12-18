@@ -5,7 +5,7 @@ definition: The entries of the scatterplot's legend row, which change with the v
 
 # The legends
 
-<!-- picture: the legend row twice: in the Layers view at a future period, and in the Suitability classes view -->
+![The legend row at a future period: in the Layers view, where each layer states its time, and in the Suitability classes view.](images/legends-future-and-classes.png)
 
 The legend row names what the plot draws, each entry with its colour. Unlike the map's, the scatterplot's legends are not always the same: they follow the [View](#/manual/scatterplots.scatterplot.view).
 

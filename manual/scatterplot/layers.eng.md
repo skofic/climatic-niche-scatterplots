@@ -5,7 +5,7 @@ definition: The settings of the scatterplot's layers: how each is drawn, how opa
 
 # Plot layers
 
-<!-- picture: the Plot layers settings open: Base layer, Species layer, Map selection layer, Units layer, Shared settings -->
+![Plot layers: Base layer, Species layer, Map selection layer, Units layer and Shared settings.](images/layers-panel.png)
 
 The ⚙ mark of the legend row opens [Plot layers](ui_layout_scatterplot_layer.md): one row of settings for each of the four layers, and a last row for what they share.
 
@@ -27,7 +27,7 @@ Three layers hold thousands of places, and each has a *Drawing* menu with the sa
 
 Beside each menu, an *Opacity* slider makes the layer more or less transparent, so that the layers beneath show through.
 
-<!-- picture: the species layer as points beside the same as hexagon density -->
+![The species layer as points, and as hexagons shaded by the number of cells.](images/layers-points-and-hexagons.png)
 
 ## Base layer
 

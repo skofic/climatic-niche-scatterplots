@@ -5,7 +5,7 @@ definition: The three parts of the page, what each is for, and a numbered pictur
 
 # The interface at a glance
 
-<!-- picture: the whole page, Fagus sylvatica in France: common pane on top, map at the left, scatterplot at the right, the three parts outlined and named -->
+![The three parts of the page, with the European beech in France: the common pane above, the map at the left, the scatterplot at the right.](images/interface-parts.webp)
 
 The page has three parts. Above, a band of controls that act on everything: **the common pane**. Below it, side by side or one above the other, **the map** and **the scatterplot**. The map shows places by where they are; the scatterplot shows the same places by their climate.
 
@@ -43,7 +43,7 @@ The two are one instrument. What you choose in the common pane (a species, a cou
 
 ## The common pane
 
-<!-- picture: the common pane with numbers 1 to 4 on its groups -->
+![The common pane and its four groups.](images/interface-common.png)
 
 1. [Species, country and unit](#/manual/scatterplots.common.search): the search box, the badges of what you chose, the counts.
 2. [Selected units](#/manual/scatterplots.common.selected-units): the count, the menu, Clear.
@@ -52,7 +52,7 @@ The two are one instrument. What you choose in the common pane (a species, a cou
 
 ## The map
 
-<!-- picture: the map pane with numbers 1 to 7 on its groups, Map layers open -->
+![The map pane and its seven groups, with Map layers open.](images/interface-map.webp)
 
 1. [The round marks](#/manual/scatterplots.map.marks): information, hints, reset view, map layers, hide layers.
 2. [The legends](#/manual/scatterplots.map.legends): the layers and their switches.
@@ -64,7 +64,7 @@ The two are one instrument. What you choose in the common pane (a species, a cou
 
 ## The scatterplot
 
-<!-- picture: the scatterplot pane with numbers 1 to 7 on its groups, Plot layers open -->
+![The scatterplot pane and its seven groups, with Plot layers open.](images/interface-scatterplot.png)
 
 1. [The round marks](#/manual/scatterplots.scatterplot.marks): information, hints, reset view, plot layers.
 2. [The legends](#/manual/scatterplots.scatterplot.legends): the layers, their switches, and the time each is drawn at.

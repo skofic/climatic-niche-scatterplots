@@ -5,7 +5,7 @@ definition: The settings of the map's layers: which are drawn, how opaque each i
 
 # Map layers
 
-<!-- picture: the Map layers settings open, three rows: Atlas, EU-Trees4F, Outlines and units -->
+![Map layers: the rows Atlas, EU-Trees4F, and Outlines and units.](images/layers-panel.png)
 
 The ⚙ mark of the legend row opens [Map layers](ui_layout_map_layer.md): three rows of settings between the Base map row and the map. The legends switch layers on and off; here you decide how they are drawn.
 
@@ -33,7 +33,7 @@ One rule reads both: **the first is at the back.** The top row is drawn under th
 - **Suitability over presence** (the order the map opens with): you read where the species could grow, and presence shows through mainly where suitability is weak.
 - **Presence over suitability**: you read where the species is, with suitability visible around it as the ground it does not occupy.
 
-<!-- picture: the same view twice, suitability over presence, then presence over suitability -->
+![The same view twice: suitability drawn over presence, then presence over suitability.](images/layers-order.webp)
 
 Lower the opacity of the layer on top to read the two together. The same reasoning holds for the two layers of the next row.
 

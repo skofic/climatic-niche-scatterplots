@@ -5,7 +5,7 @@ definition: The thresholds beyond which a conservation unit's reference point is
 
 # Flag reference point
 
-<!-- picture: map and scatterplot of Fagus sylvatica in France with Distance 5 km and Temperature 0.25 °C: the flagged units in dark red on the map, dashed rings and thin lines in the scatterplot -->
+![The beech units of France with Distance at 5 km and Temperature at 0.25 °C: five units are flagged, in dark red on the map and with a dashed ring in the scatterplot.](images/flag-reference-point.webp)
 
 A conservation unit is an area, but the climate you read for it comes from one place: its reference point, chosen by the unit's national curator. [The reference point of a unit](#/manual/scatterplots.concepts.reference-point) explains why a point is used and what the application knows about each one. This page is about the second row of the common pane, which asks a simple question of every unit shown: *can this point be trusted to stand for the unit?*
 

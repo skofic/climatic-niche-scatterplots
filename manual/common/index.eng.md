@@ -5,7 +5,7 @@ definition: The band above the map and the scatterplot, whose settings act on bo
 
 # The common pane
 
-<!-- picture: the common pane alone, Fagus sylvatica and France chosen, its three rows visible -->
+![The common pane with the European beech and France chosen: the rows Units, Flag reference point and Page.](images/common-pane.png)
 
 The common pane is the band at the top of the page. What you set here acts on the map and on the scatterplot together, so the two always show the same species, the same conservation units and the same warnings. Everything that belongs to one pane only (the layers of the map, the climate and the axes of the scatterplot) is set in that pane.
 

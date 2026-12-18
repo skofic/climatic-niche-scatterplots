@@ -5,7 +5,7 @@ definition: The two ways a place on the map can be read in the scatterplot, and 
 
 # Surveyed cells and grid data
 
-<!-- picture: the same polygon read twice in the scatterplot: as surveyed cells (few green marks inside the grey cloud) and as grid cells (many, some outside the cloud) -->
+![The same polygon over the Pyrenees read twice on WorldClim 2.1: as 1,441 surveyed cells, which stay within the grey cloud, and as 18,683 grid cells, which reach colder and wetter climates where no forest was surveyed.](images/surveyed-cells-and-grid-data.png)
 
 When you draw an area on the map, the scatterplot shows its climate. But *which places* inside the area does it read? There are two answers, and choosing between them is the most consequential decision you take when you join a place to its climate.
 

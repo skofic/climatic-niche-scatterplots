@@ -5,7 +5,7 @@ definition: How to mark a place or an area on the map and read its climate in th
 
 # Draw
 
-<!-- picture: a polygon drawn over a mountain range on the map, and beside it the scatterplot with the green map selection layer among the species cells -->
+![A polygon drawn over the Pyrenees: the footer describes it, and the scatterplot shows its 1,441 surveyed cells in green among the cells of the species.](images/draw.webp)
 
 Everything else on the map shows you data that exist. [Draw](ui_layout_map_draw-mode.md) lets you ask about a place of your own: mark a point or an area, and the scatterplot shows the climate of that place among the climate of the species and of the units.
 

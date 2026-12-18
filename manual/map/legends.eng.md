@@ -5,7 +5,7 @@ definition: The entries of the map's legend row, which explain the layers and sw
 
 # The legends
 
-<!-- picture: the map's legend row with presence and units on, suitability off (dimmed), EU-Trees4F greyed for a species that lacks it -->
+![The map's legend row: Presence, Project region, Chorology and Units are on; Suitability and the two EU-Trees4F layers are off and dimmed.](images/legends.png)
 
 After the round marks, the legend row names what the map can draw, each entry with the colour or the symbol the layer uses.
 

@@ -5,7 +5,7 @@ definition: The background of the map: the choices, when to use each, and the sl
 
 # Base map
 
-<!-- picture: the same view of the French Alps on four base maps (boundaries, hillshade, OpenStreetMap grey, OpenTopoMap), units on -->
+![The western Alps on four base maps: country boundaries, hillshade, OpenStreetMap in grey, OpenTopoMap.](images/base-map-four.webp)
 
 The [base map](ui_layout_map_layer_base.md) is the background under all the layers. It tells you where you are; the layers tell you about the species. The best background is the one that helps the question you are asking without competing with the layers, so the choice changes as you work.
 

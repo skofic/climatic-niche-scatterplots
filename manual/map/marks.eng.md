@@ -5,7 +5,7 @@ definition: The five round marks at the left of the map's legend row: informatio
 
 # The round marks
 
-<!-- picture: the left end of the map's legend row, the five marks numbered 1 to 5; beside it the status window open -->
+![The five round marks at the left of the legend row, and the window of the first, which states what the map holds.](images/marks-status.png)
 
 Five round marks open the legend row of the map. The first two inform; the other three act on the whole map. Rest the pointer on a mark to read what it does.
 

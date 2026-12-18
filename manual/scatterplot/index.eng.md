@@ -5,7 +5,7 @@ definition: How to read the climatic niche scatterplot, what its layers are and 
 
 # The scatterplot
 
-<!-- picture: the whole scatterplot pane, Fagus sylvatica in France at the reference period: grey base, blue species cells with the envelope, orange units -->
+![The scatterplot pane with the European beech in France at the reference period: all surveyed cells in grey, the cells of the species in blue with their envelope, the units in orange.](images/scatterplot.png)
 
 The map shows places by where they are. The scatterplot shows the same places by their **climate**. It is the half of the application that answers: *is this unit in the climate its species lives in, and will it still be?*
 

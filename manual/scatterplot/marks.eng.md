@@ -5,7 +5,7 @@ definition: The four round marks at the left of the scatterplot's legend row: in
 
 # The round marks
 
-<!-- picture: the left end of the scatterplot's legend row with its four marks; the status window open -->
+![The four round marks at the left of the legend row, and the window of the first, which states what the plot holds.](images/marks-status.png)
 
 The scatterplot's legend row opens with four round marks. They work as [those of the map](#/manual/scatterplots.map.marks); this page says what is different.
 

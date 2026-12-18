@@ -5,7 +5,11 @@ definition: The search box that decides which species and which conservation uni
 
 # Species, country and unit
 
-<!-- picture: the Units row with the list open after typing "fag", then the same row with the chips "Fagus sylvatica" and "France" and the counts -->
+![The list that opens while you type: "fag" finds the European beech and its 28 units in France.](images/search-list.png)
+
+![The European beech in France: the two badges beside the search box, and the counts of units, restricted units and flagged units.](images/search-france.webp)
+
+![The counts at the Values level, for the European beech in all countries: 530 units, 89 of them with restricted coordinates, 16 flagged.](images/search-restricted-count.png)
 
 The search box at the left of the [Units](ui_layout_units.md) row is where every session starts. It frames what you look at in three ways: by species, by country and by a single conservation unit. One box takes all three.
 

@@ -5,7 +5,7 @@ definition: The source of the climate values, the scenario and the period the sc
 
 # Climate
 
-<!-- picture: the same plot twice, Fagus sylvatica in France: reference period, then 2051–2080 under RCP 8.5 with shift arrows -->
+![The same plot twice: at the reference period, and in 2051–2080 under RCP 8.5 with the shift arrows of the units.](images/climate-reference-and-future.png)
 
 The [Climate](ui_layout_scatterplot_label_climate.md) row decides which climate the plot is drawn in. Its three menus follow one another: the source offers its scenarios, and the scenario its periods.
 

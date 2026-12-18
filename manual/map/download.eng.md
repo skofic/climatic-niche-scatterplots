@@ -5,7 +5,9 @@ definition: How to save the map as a picture for a report or a publication.
 
 # Download
 
-<!-- picture: the Download mark with its menu open at the top right of the map; beside it a downloaded figure with its legend, caption and credits -->
+![The Download mark at the top right of the map, with its menu open.](images/download-menu.png)
+
+![A downloaded figure: the map, its legend, the species, and the credits of the layers shown.](images/download-figure.webp)
 
 The round mark at the top right corner of the map saves the map as a figure. It is faint until the pointer is on it, and it is not part of the picture it makes.
 

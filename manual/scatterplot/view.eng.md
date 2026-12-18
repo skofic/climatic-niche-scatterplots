@@ -5,7 +5,7 @@ definition: The choice between the four layers and the EU-Trees4F suitability cl
 
 # View and suitability classes
 
-<!-- picture: Fagus sylvatica, EU-Trees4F, RCP 8.5, 2051–2080 in the Suitability classes view: yellow, red and blue cells with the thin arrows and the thick one -->
+![The European beech in the Suitability classes view, 2051–2080 under RCP 8.5: stable, decolonised and newly suitable cells, with the arrows of the climate shift.](images/view-classes.png)
 
 [View](ui_layout_scatterplot_view.md), at the right of the Axes row, chooses between two ways of drawing the species.
 

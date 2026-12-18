@@ -5,7 +5,9 @@ definition: How to save the scatterplot as a vector drawing or a picture for a r
 
 # Download
 
-<!-- picture: the Download menu open on the scatterplot; beside it a downloaded figure with axes, legend and caption -->
+![The Download mark at the top right of the plot, with its menu open.](images/download-menu.png)
+
+![A downloaded figure: the plot with its axes, the legend, and a caption that names the species, the climate, the axes and the country.](images/download-figure.png)
 
 The round mark at the top right corner of the plot saves the scatterplot as a figure, as the [same mark does for the map](#/manual/scatterplots.map.download). Arrange the plot as you want it (the climate, the axes, the zoom, the layers), press the [mark](ui_layout_label_download.md) and choose a [format](ui_layout_download-format.md).
 

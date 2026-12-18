@@ -5,7 +5,7 @@ definition: How to gather conservation units into a selection of your own, and h
 
 # Selected units
 
-<!-- picture: map and scatterplot side by side with five selected units (black rings) in both; the Selected units group showing "5" and its menu -->
+![Five selected units, the warmest beech units of France: a black ring marks each of them on both panes, and the count beside Selected units reads 5.](images/selected-units.webp)
 
 The search box shows you the units of a species or of a country. Often you want something narrower: a handful of units that you follow while you change the period, the axes or the layers. That is a [selection](ui_layout_units_selection.md), and its controls are at the right of the [Units](ui_layout_units.md) row.
 

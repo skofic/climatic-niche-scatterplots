@@ -5,7 +5,7 @@ definition: How the scatterplot shows a future period: the species' climate is k
 
 # The niche stays, the climate moves
 
-<!-- picture: Fagus sylvatica in France, 2051–2080, RCP 8.5: the envelope, the units at the heads of their arrows, several outside the envelope -->
+![The beech units of France in 2051–2080 under RCP 8.5. The cells of the species and the envelope are those of today; each unit stands at the head of its arrow, and several have left the envelope.](images/niche-and-future-climate.png)
 
 This is the idea the application is built on. It decides what you see when you choose a future period, and what you may conclude from it.
 

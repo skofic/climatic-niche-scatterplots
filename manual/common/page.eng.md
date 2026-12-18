@@ -5,7 +5,7 @@ definition: The settings of the whole page: coordinates privacy, how the two pan
 
 # Page
 
-<!-- picture: the Page row; beside it two small views of the page, side by side and stacked -->
+![The two arrangements of the page: the panes side by side, and stacked.](images/page-side-and-stacked.webp)
 
 The third row of the common pane, [Page](ui_layout_label_page.md), holds what concerns the page as a whole and neither pane in particular.
 

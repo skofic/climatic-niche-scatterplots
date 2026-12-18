@@ -25,6 +25,8 @@ The level is not a setting you choose: it follows from who you are, it is decide
 
 ## What you notice
 
+![The common pane at the Values level: of the 530 beech units, 89 have restricted coordinates.](images/restricted-units-count.png)
+
 - **The count.** Beside the search box, the [restricted](ui_layout_label_restricted-count.md) count tells how many of the units you are shown are restricted. At the public level it reads 0, because restricted units are not shown at all: they are absent from both panes and from the count of units, so a country may show fewer units here than in its national records.
 - **A unit in the scatterplot but not on the map**, at the values level. Its hover window says that its coordinates are restricted. If you select it, the selection says how many of its units are not shown on the map.
 - **Forgetting.** The application remembers your work between visits, but a restricted unit that you chose or selected is forgotten as soon as you close the browser window, so that it is not left behind on a shared computer.

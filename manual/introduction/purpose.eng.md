@@ -5,7 +5,7 @@ definition: What the application adds to the published studies, the questions it
 
 # What the application is for
 
-<!-- picture: the whole application, Fagus sylvatica in France, 2051–2080 under RCP 8.5: the map with the units and the presence layer, the scatterplot with the envelope and the units' arrows -->
+![The European beech in France in 2051–2080 under RCP 8.5: on the map the conservation units over the species' presence, in the scatterplot the same units carried by their arrows across the climate in which the species lives today.](images/purpose.webp)
 
 The application is a frame in which datasets about European trees are seen together, in two views of the same places.
 
