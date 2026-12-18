@@ -35,7 +35,7 @@ Beside the climate at the point, every unit carries what is needed to judge the 
 | [Minimum](gcu_loc_climate_area_min.md) and [maximum](gcu_loc_climate_area_max.md) | The lowest and the highest value of each indicator over the area: the range of climates the unit spans. |
 | [Reference point elevation](gcu_loc_climate_elevation.md) | The elevation at which the climate is read, to compare with the elevation of the area. |
 
-You read them in the unit's hover window, on either pane, if the unit does not have restricted coordinates, or if you are authorised to manage the unit.
+You read them in the unit's hover window, on either pane. None of them reveals where a unit is, so units with restricted coordinates carry them too.
 
 ## How the application uses them
 
