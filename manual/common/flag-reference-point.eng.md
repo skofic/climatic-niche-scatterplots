@@ -16,7 +16,7 @@ There are two different reasons, and the row treats them separately.
 - **The point is far from the unit.** A point 150 km away describes another place, even if the two climates happen to agree. Whatever its cause (a typing error, a town chosen in place of a hidden location), it deserves a look.
 - **The point's climate is found nowhere in the unit.** This happens to points that lie outside the unit, often only a few hundred metres from it: in the valley below a forest on a mountain side, or on the ridge above it. Such a point can be warmer, colder, wetter or drier than every part of the forest it stands for. Distance on the map does not show this; the climate does.
 
-A point that lies **inside** the unit's area is never flagged by climate. The climate of the area is read from every grid cell the area touches, and the cell that holds the point is one of them, so the point's climate is by construction one of the unit's own. This holds however varied the unit is: a unit that climbs a thousand metres has a wide range, and a point anywhere in it lies within that range. What such a unit deserves is attention to the range itself, which its hover window states, not a flag.
+A point that lies **inside** the unit's area is never flagged by climate. The climate of the area is read from every grid cell the area touches, and the cell that holds the point is one of them, so the point's climate is by construction one of the unit's own. This records how varied the unit is: a unit that climbs a thousand metres has a wide range, and a point anywhere in it lies within that range. What such a unit deserves is attention to the range itself, which its hover window states, not a flag.
 
 ## The three thresholds
 
@@ -35,7 +35,7 @@ A unit is flagged as soon as one threshold in use is passed. The two climate thr
 ## How a flagged unit looks
 
 - **In the lists and the counts**: a ⚠ beside the unit, and the number of [flagged](ui_layout_label_flagged-count.md) units in the Units row.
-- **On the map**: the unit is drawn in dark red in place of orange, its outline dashed. When you choose a unit that is flagged for distance and its reference point falls outside the view framed on the unit, a thin red line runs from its area to the point, so that you can find it.
+- **On the map**: the unit is drawn in dark red in place of orange, its outline dashed. When you choose a unit that is flagged for distance and its reference point falls outside of the unit polygon, a thin red line runs from its area to the point, so that you can find it.
 - **In the scatterplot**: a dashed dark red ring around the unit. A thin line runs from the unit, which is drawn at the climate of its reference point, to a small open circle at the mean climate of its area. The far end of the line is where the unit would sit if it were read over its whole area; the length of the line is the size of the doubt. [Lines](ui_layout_scatterplot_units_lines.md), in the scatterplot's layer settings, switches the lines off and leaves the rings.
 - **In the unit's hover window**, on either pane: the reason for the flag, the climate at the point, the minimum, mean and maximum over the area, the distance and the elevations.
 

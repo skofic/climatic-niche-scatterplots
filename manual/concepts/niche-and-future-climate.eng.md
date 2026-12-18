@@ -17,7 +17,7 @@ This niche is drawn at the reference period of the climate source, and **it does
 
 ## What moves
 
-The places move. A conservation unit stays where it is on the ground, but its climate changes, so its mark travels across the plot: from its climate in the reference period to the climate it is projected to have in the period you choose. The [shift arrows](ui_layout_scatterplot_layer_arrows.md) draw that journey. The same happens to a point or an area you drew on the map.
+The places move. A conservation unit stays where it is on the ground, but its climate changes, so its mark travels across the scatterplot: from its climate in the reference period to the climate it is projected to have in the period you choose. The [shift arrows](ui_layout_scatterplot_layer_arrows.md) draw that journey. The same happens to a point or an area you drew on the map.
 
 So in a future period the plot compares two different times on purpose: **the species' climate today, with the units' climate tomorrow.** The legend says so in brackets, *Species (present)*, *Units (future)*.
 
@@ -25,7 +25,7 @@ So in a future period the plot compares two different times on purpose: **the sp
 
 - A unit that stays **inside the envelope** will have a climate in which the species lives today.
 - A unit that moves **towards the edge** is going to a climate where the species is found today, but rarely.
-- A unit that ends **outside the envelope** is heading for a climate in which the species is not found today. This is the signal the application exists to give: such a unit deserves attention, whether to monitor it, to collect its seed, or to look for places whose future climate will resemble the one it has now.
+- A unit that ends **outside the envelope** is heading for a climate in which the species is not found today. This is the signal the application attempts to give: such a unit deserves attention, whether to monitor it, to collect its seed, or to look for places whose future climate will resemble the one it has now.
 
 Reading the other way is as useful: a place that moves **into** the envelope will acquire a climate the species lives in, which is what you look for when seeking where to move seed or establish new units.
 

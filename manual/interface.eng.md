@@ -27,12 +27,12 @@ The two are one instrument. What you choose in the common pane (a species, a cou
 | Be warned of doubtful reference points | Common pane, [Flag reference point](#/manual/scatterplots.common.flag-reference-point) |
 | Arrange the panes, or start again | Common pane, [Page](#/manual/scatterplots.common.page) |
 | See where the species is, could be, or is expected to be | Map, [The legends](#/manual/scatterplots.map.legends) and [Map layers](#/manual/scatterplots.map.layers) |
-| Read the climate of a place of your own | Map, [Draw](#/manual/scatterplots.map.draw) |
+| Read the climate of a place you choose | Map, [Draw](#/manual/scatterplots.map.draw) |
 | Choose a climate source and a future | Scatterplot, [Climate](#/manual/scatterplots.scatterplot.climate) |
 | Look at another side of the niche | Scatterplot, [Axes](#/manual/scatterplots.scatterplot.axes) |
 | See the modelled gains and losses of the species | Scatterplot, [View and suitability classes](#/manual/scatterplots.scatterplot.view) |
 | Follow the units into the future | Scatterplot, [Plot layers](#/manual/scatterplots.scatterplot.layers?at=units-layer) |
-| Make a figure | The mark at the top right of each pane: [map](#/manual/scatterplots.map.download), [scatterplot](#/manual/scatterplots.scatterplot.download) |
+| Make a picture | The mark at the top right of each pane: [map](#/manual/scatterplots.map.download), [scatterplot](#/manual/scatterplots.scatterplot.download) |
 
 ## Habits that pay
 

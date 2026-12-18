@@ -51,7 +51,7 @@ The map's layers do not follow this row: the EU-Trees4F future layer of the map 
 
 ## The warning marks
 
-A ⚠ beside a menu means that the present choice has a limit worth knowing: an indicator calculated differently in the futures of a source, a period for which an indicator does not exist. Rest the pointer on it before you read the plot.
+A ⚠ beside a menu means that the present choice has a limit worth noting: an indicator calculated differently in the futures of a source, a period for which an indicator does not exist. Rest the pointer on it before you read the plot.
 
 ```view panes Open the beech in France in 2051–2080 under RCP 8.5
 { "species": "Fagus sylvatica", "gcu_id_country": "ISO_3166_1_FRA", "env_climate_scenario": "env_climate_scenario_rcp85", "env_climate_period": "env_climate_period_worldclim14_2051-2080", "ui_layout_map_view": { "type": "Polygon", "coordinates": [[[-5.5, 41.0], [10.0, 41.0], [10.0, 51.5], [-5.5, 51.5], [-5.5, 41.0]]] } }

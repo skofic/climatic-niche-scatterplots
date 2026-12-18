@@ -17,7 +17,7 @@ So the point is where the unit is **drawn**, and where its climate is **read**, 
 
 ## What can go wrong
 
-Everything you conclude about a unit (that it sits at the edge of its species' climate, that a future period carries it outside) rests on the point describing the unit. It may not, for two reasons.
+Everything you conclude about a unit (that it sits at the edge of its species' climate, that a future period carries it outside) rests on the point describing the unit. It may not be representative, for two reasons.
 
 - **The point is far from the unit.** A slip in the coordinates, or a point placed on a nearby town because the unit's location is not to be disclosed.
 - **The point is close to the unit but in another climate.** Climate changes fast with elevation: about half a degree for every hundred metres. A point at the road in the valley, a few hundred metres from a forest on the slope above, can be warmer than every part of that forest.
@@ -35,7 +35,7 @@ Beside the climate at the point, every unit carries what is needed to judge the 
 | [Minimum](gcu_loc_climate_area_min.md) and [maximum](gcu_loc_climate_area_max.md) | The lowest and the highest value of each indicator over the area: the range of climates the unit spans. |
 | [Reference point elevation](gcu_loc_climate_elevation.md) | The elevation at which the climate is read, to compare with the elevation of the area. |
 
-You read them in the unit's hover window, on either pane. None of them reveals where a unit is, so units with restricted coordinates carry them too.
+You read them in the unit's hover window, on either pane, if the unit does not have restricted coordinates, or if you are authorised to manage the unit.
 
 ## How the application uses them
 

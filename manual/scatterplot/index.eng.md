@@ -11,9 +11,9 @@ The map shows places by where they are. The scatterplot shows the same places by
 
 ## How to read it
 
-The plot has two axes, each a climate indicator: for instance the mean annual temperature across, the annual precipitation up. Every place has a value for each, so every place is one mark on the plot, where its two values meet. Places with the same climate fall on the same spot, however far apart they are on the map; the Alps and the Carpathians may overlap, while two sides of one mountain may lie far apart.
+The plot has two axes, each a climate indicator: for instance the mean annual temperature across, the annual precipitation vertically. Every place has a value for each, so every place is one mark on the plot, where its two values meet. Places with the same climate fall on the same spot, however far apart they are on the map; the Alps and the Carpathians may overlap, while two sides of one mountain may lie far apart.
 
-A crowd of marks is therefore a **climate**: the range of conditions that a set of places has. The plot draws four such sets, one over the other, and each answers a question.
+A cloud of marks is therefore a **climate**: the range of conditions that a set of places has. The plot draws four such sets, one over the other, and each answers a question.
 
 | Layer | The places | The question it answers |
 |---|---|---|

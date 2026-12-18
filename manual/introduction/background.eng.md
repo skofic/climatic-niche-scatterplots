@@ -5,13 +5,13 @@ definition: The published studies the application rests on: EU-Forest, the Europ
 
 # Where the idea comes from
 
-The application is part of [EUFGIS](http://www.eufgis.org), the European information system on forest genetic resources, and was built within the [FORGENIUS](https://www.forgenius.eu) project. It does not propose a new method. It makes four pieces of published work usable together, by one person, for one conservation unit at a time.
+The application is part of [EUFGIS](http://www.eufgis.org), the European information system on forest genetic resources, and was built within the [FORGENIUS](https://www.forgenius.eu) project. It does not propose a new method, it makes four pieces of published work usable together.
 
 ## Where the trees are: EU-Forest
 
 The starting point is a simple question that was long hard to answer for Europe as a whole: *where has each tree species actually been found?* **EU-Forest** (Mauri, Strona and San-Miguel-Ayanz, 2017) answered it by bringing together the national forest inventories of twenty-one countries and two European forest monitoring programmes into one dataset: about a quarter of a million inventory plots, and nearly 600,000 records of 242 species.
 
-To make the national designs comparable, and to respect the privacy rules of the inventories, every plot is reported by the square kilometre it lies in. This gives the two sets of places on which the application's scatterplot is built: **every square kilometre where forest was surveyed**, and, for each species, **those where it was found**.
+To make the national designs comparable, every plot is reported by the square kilometre it lies in. This gives the two sets of places on which the application's scatterplot is built: **every square kilometre where forest was surveyed**, and, for each species, **those where it was found**.
 
 > Mauri, A., Strona, G. and San-Miguel-Ayanz, J. (2017). EU-Forest, a high-resolution tree occurrence dataset for Europe. *Scientific Data* 4, 160123. [doi:10.1038/sdata.2016.123](https://doi.org/10.1038/sdata.2016.123)
 
