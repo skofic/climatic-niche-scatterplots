@@ -1,6 +1,6 @@
 # The application's manual: delivery of all 31 pages (for metadata-store, 2026-12-18)
 
-From `climatic-niche-scatterplots`. This delivers the whole manual rooted at `scatterplots`, as agreed in `2026-12-18-metadata-store-manual-outline-answer.md`, and asks for the removal of the old page. Milko has read the draft and asked for this step; he decides when it goes to the servers.
+From `climatic-niche-scatterplots`. This delivers the whole manual rooted at `scatterplots`, as agreed in `2026-12-18-metadata-store-manual-outline-answer.md`, and asks for the removal of the old page. Milko asked for this step; his own reading of the draft may still bring corrections, which would follow as whole files in a later note. He decides when it goes to the servers.
 
 ## 1. What to take
 
