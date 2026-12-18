@@ -39,9 +39,11 @@ The paper also shows the species' modelled future in climate space: a diagram of
 
 ## Which conservation units are at risk: FORGENIUS deliverable D4.7
 
-The step from species to conservation units was taken inside FORGENIUS. Deliverable D4.7 (*Multidimensional index of ecological resilience and vulnerability for a subset of the selected GCUs/species*, Joint Research Centre, 2023) placed gene conservation units in the climate space of their species, using the EU-Trees4F data. It measured, for each unit, how far it lies from the edge of its species' climatic niche (its *climatic marginality*) and how the modelled suitability of its climate changes over the century.
+The step from species to conservation units was taken inside FORGENIUS. [Deliverable D4.7](https://www.forgenius.eu/fileadmin/Websites/Forgenius/Uploads/Documents/Public_deliverables/D_4_7_PUBLIC_Attachment_0-26.pdf) (*Multidimensional index of ecological resilience and vulnerability for a subset of the selected GCUs/species*, Joint Research Centre, 2023) placed gene conservation units in the climate space of their species, using the EU-Trees4F data. It measured, for each unit, how far it lies from the edge of its species' climatic niche (its *climatic marginality*) and how the modelled suitability of its climate changes over the century.
 
 The analysis could cover the units that conserve a single species: 1,706 units of 42 species. It found that most of them (84 %) lie today in a climate suitable for their species, and that more than half of those are projected to decline in suitability, with the Mediterranean units most exposed and those of central Europe and northern Scandinavia faring better. It concluded that the approach provides a framework for describing the climate vulnerability of conservation units, to be refined as other kinds of data become available.
+
+> FORGENIUS (2023). *Deliverable D4.7: Multidimensional index of ecological resilience and vulnerability for a subset of the selected GCUs/species.* Joint Research Centre. [Public deliverable](https://www.forgenius.eu/fileadmin/Websites/Forgenius/Uploads/Documents/Public_deliverables/D_4_7_PUBLIC_Attachment_0-26.pdf)
 
 ## What was left to do
 
