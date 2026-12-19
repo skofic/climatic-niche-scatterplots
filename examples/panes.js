@@ -1,6 +1,26 @@
 /* Shared page helpers of the panes. Pop: the reading popover behind the "i" (status) and "?" (hints) marks of the legend
    row. A native title tooltip cannot be styled; this one has a text style of its own (panes.css .pop) and shows a
    " · "-separated status as a list of lines. Hovering or focusing the mark opens it, leaving closes it. */
+/* Theme (trial, branch dark-mode, 2026-12-19): `?theme=dark` shows the page dark by ONE colour matrix over everything it
+   paints: the lightness of every colour is inverted and its hue kept (white becomes a dark grey, black a near white, a
+   blue stays blue). It is the method of Safari's Adaptive Dark Mode, applied here by the page itself, so that the canvas
+   of the scatterplot and the map follow, which a browser leaves light. Only the top page applies it: a pane inside the
+   joint page is painted through the joint page's filter. The figures of Download are drawn apart and stay light.
+   Y' = HI - (HI - LO)·Y, colour' = colour + (Y' - Y), in sRGB. */
+window.Theme = (() => {
+  let s = location.search; try { if (window.opener && !new URLSearchParams(s).has('theme')) s = window.opener.location.search } catch {}
+  const dark = new URLSearchParams(s).get('theme') === 'dark'
+  const LO = 0.11, HI = 0.93, k = 1 + (HI - LO), Y = [0.2126, 0.7152, 0.0722]
+  const row = (i) => [...Y.map((y, j) => ((i === j ? 1 : 0) - k * y).toFixed(4)), 0, HI].join(' ')
+  function apply() {
+    if (!dark || window.parent !== window || document.getElementById('themeDark')) return
+    document.body.insertAdjacentHTML('beforeend', `<svg id="themeDark" width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="themeDarkMatrix" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="${row(0)} ${row(1)} ${row(2)} 0 0 0 1 0"/></filter></svg>`)
+    document.head.insertAdjacentHTML('beforeend', `<style>html { background: rgb(${Math.round(LO * 255)},${Math.round(LO * 255)},${Math.round(LO * 255)}) } body { filter: url(#themeDarkMatrix) }</style>`)
+  }
+  if (document.body) apply(); else document.addEventListener('DOMContentLoaded', apply)
+  return { dark, apply }
+})()
+
 window.Pop = (() => {
   let box = null, owner = null, timer = null
   const el = () => {

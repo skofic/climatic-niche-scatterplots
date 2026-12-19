@@ -68,7 +68,7 @@
   <iframe id="scatter"></iframe>
 </div>
 <script src="dictionary.js?v=71559f34"></script>
-<script src="panes.js?v=03d7e85f"></script>
+<script src="panes.js?v=189a1aee"></script>
 <script src="service.js?v=82e49476"></script>
 <script>
 const $ = (id) => document.getElementById(id), $K = (k) => document.querySelector(`[data-key="${k}"]`)
@@ -179,7 +179,7 @@ function place() {
 if (window.parent === window) window.name = 'panes'
 // the panes get the same language, dictionary and service as this page
 const q = new URLSearchParams(location.search)
-const STAMP = { 'map-openlayers.html': '58a8a629', 'scatter-d3-canvas.html': '4836ae02' }   // the panes' version stamps, written by deploy/stamp.mjs: a new joint page fetches the panes it was written for
+const STAMP = { 'map-openlayers.html': '01d3f105', 'scatter-d3-canvas.html': '8d4ec21b' }   // the panes' version stamps, written by deploy/stamp.mjs: a new joint page fetches the panes it was written for
 const paneUrl = (page, extra = '') => `${page}?embedded=1${STAMP[page] ? `&v=${STAMP[page]}` : ''}${['lang', 'dict', 'api'].filter((k) => q.get(k)).map((k) => `&${k}=${encodeURIComponent(q.get(k))}`).join('')}${q.has('debug') ? '&debug' : ''}${q.get('view') ? `&view=${encodeURIComponent(q.get('view'))}` : ''}${extra}`
 Promise.all([Svc.catalogue(), Dict.defaults()]).then(async ([c, defaults]) => {
   cat = c
