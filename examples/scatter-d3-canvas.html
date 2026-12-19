@@ -9,6 +9,7 @@
   #wrap { position: relative; flex: 1 1 auto; min-height: 320px; margin: 4px 10px; overflow: hidden; cursor: crosshair }
   canvas, svg { position: absolute; left: 0; top: 0 }
   svg, #over { pointer-events: none }
+  svg text { fill: currentColor }   /* the axes' titles follow the page's ink, as the ticks do */
   .grid line { stroke: #000; stroke-opacity: .06 } .grid path { display: none }
   #disabled { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(255,255,255,.82); color: #555; font-size: 15px; text-align: center; padding: 24px; z-index: 3 }
   body.disabled #disabled { display: flex }
@@ -88,7 +89,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3-hexbin/0.2.2/d3-hexbin.min.js"></script>
 <script src="dictionary.js?v=71559f34"></script>
-<script src="panes.js?v=03d7e85f"></script>
+<script src="panes.js?v=f2011e8c"></script>
 <script src="service.js?v=82e49476"></script>
 <script>
 const $ = (id) => document.getElementById(id), $K = (k) => document.querySelector(`[data-key="${k}"]`), css = (v) => getComputedStyle(document.body).getPropertyValue(v)
@@ -404,7 +405,7 @@ function arrow(ax, ay, bx, by, w, head) {
 const SHIFT_EACH = 40, SHIFT_BIN = 34
 function shiftArrows(pairs, x, y, alpha) {
   pairs = pairs.filter((q) => q[0] && q[1]); if (!pairs.length) return
-  ctx.save(); ctx.lineCap = 'round'; ctx.strokeStyle = '#00352c'; ctx.fillStyle = '#00352c'; const all = [0, 0, 0, 0]
+  ctx.save(); ctx.lineCap = 'round'; ctx.strokeStyle = Theme.ink('#00352c'); ctx.fillStyle = Theme.ink('#00352c'); const all = [0, 0, 0, 0]
   for (const [a, b] of pairs) { all[0] += x(a[0]); all[1] += y(a[1]); all[2] += x(b[0]); all[3] += y(b[1]) }
   if (pairs.length <= SHIFT_EACH) { ctx.globalAlpha = alpha * 0.75; for (const [a, b] of pairs) arrow(x(a[0]), y(a[1]), x(b[0]), y(b[1]), 0.9, 6) }
   else {
@@ -412,14 +413,14 @@ function shiftArrows(pairs, x, y, alpha) {
     for (const [a, b] of pairs) { const ax = x(a[0]), ay = y(a[1]), key = `${Math.floor(ax / SHIFT_BIN)},${Math.floor(ay / SHIFT_BIN)}`; let t = bins.get(key); if (!t) bins.set(key, t = [0, 0, 0, 0, 0]); t[0]++; t[1] += ax; t[2] += ay; t[3] += x(b[0]); t[4] += y(b[1]) }
     ctx.globalAlpha = alpha * 0.85; for (const t of bins.values()) arrow(t[1] / t[0], t[2] / t[0], t[3] / t[0], t[4] / t[0], 1.2, 6)
   }
-  if (pairs.length > 1) { const n = pairs.length, q = all.map((v) => v / n); ctx.globalAlpha = alpha; ctx.strokeStyle = '#fff'; ctx.fillStyle = '#fff'; arrow(...q, 6, 14); ctx.strokeStyle = '#00352c'; ctx.fillStyle = '#00352c'; arrow(...q, 3.5, 12) }
+  if (pairs.length > 1) { const n = pairs.length, q = all.map((v) => v / n); ctx.globalAlpha = alpha; ctx.strokeStyle = Theme.ink('#fff'); ctx.fillStyle = Theme.ink('#fff'); arrow(...q, 6, 14); ctx.strokeStyle = Theme.ink('#00352c'); ctx.fillStyle = Theme.ink('#00352c'); arrow(...q, 3.5, 12) }
   ctx.restore()
 }
 /** EU-Trees4F Figure 1: every cell coloured by its suitability class (current binary map vs the selected period's), the
  *  cells drawn at their present or future pair values; arrows = mean shift present → future of the species' current
  *  envelope (classes stable + decolonised) per climate bin, the thick arrow for the whole envelope */
 function drawClasses(x, y, drawHex, r, op) {
-  if (is(K.baseMode, 'hex')) drawHex(basePresent.filter(Boolean).concat(base.filter(Boolean)), r, (t) => d3.interpolateGreys(0.15 + 0.7 * t), op(K.baseOp))
+  if (is(K.baseMode, 'hex')) drawHex(basePresent.filter(Boolean).concat(base.filter(Boolean)), r, (t) => Theme.ink(d3.interpolateGreys(0.15 + 0.7 * t)), op(K.baseOp))
   else if (is(K.baseMode, 'point')) { ctx.globalAlpha = op(K.baseOp); ctx.fillStyle = css('--base'); for (const d of basePresent) if (d) ctx.fillRect(x(d[0]) - 0.75, y(d[1]) - 0.75, 1.5, 1.5); for (const d of base) if (d) ctx.fillRect(x(d[0]) - 0.75, y(d[1]) - 0.75, 1.5, 1.5); ctx.globalAlpha = 1 }
   const pos = is(K.position, 'present') ? basePresent : base, n = classes.length, counts = [0, 0, 0, 0]
   if (is(K.speciesMode, 'hex')) {
@@ -443,9 +444,9 @@ function drawClasses(x, y, drawHex, r, op) {
       const key = `${Math.floor(a[0] / bx)},${Math.floor(a[1] / by)}`; let s = bins.get(key); if (!s) bins.set(key, s = [0, 0, 0, 0, 0])
       for (const acc of [s, all]) { acc[0]++; acc[1] += a[0]; acc[2] += a[1]; acc[3] += b[0]; acc[4] += b[1] }
     }
-    ctx.save(); ctx.strokeStyle = '#111'; ctx.fillStyle = '#111'; ctx.lineCap = 'round'
+    ctx.save(); ctx.strokeStyle = Theme.ink('#111'); ctx.fillStyle = Theme.ink('#111'); ctx.lineCap = 'round'
     for (const s of bins.values()) if (s[0] >= min) arrow(x(s[1] / s[0]), y(s[2] / s[0]), x(s[3] / s[0]), y(s[4] / s[0]), 1.2, 6)
-    if (all[0]) { ctx.strokeStyle = '#fff'; ctx.fillStyle = '#fff'; arrow(x(all[1] / all[0]), y(all[2] / all[0]), x(all[3] / all[0]), y(all[4] / all[0]), 6, 14); ctx.strokeStyle = '#111'; ctx.fillStyle = '#111'; arrow(x(all[1] / all[0]), y(all[2] / all[0]), x(all[3] / all[0]), y(all[4] / all[0]), 3.5, 12) }
+    if (all[0]) { ctx.strokeStyle = Theme.ink('#fff'); ctx.fillStyle = Theme.ink('#fff'); arrow(x(all[1] / all[0]), y(all[2] / all[0]), x(all[3] / all[0]), y(all[4] / all[0]), 6, 14); ctx.strokeStyle = Theme.ink('#111'); ctx.fillStyle = Theme.ink('#111'); arrow(x(all[1] / all[0]), y(all[2] / all[0]), x(all[3] / all[0]), y(all[4] / all[0]), 3.5, 12) }
     ctx.restore()
   }
   return counts
@@ -491,28 +492,28 @@ function draw() {
   const LAYERS = {
     base() {   // the classes view draws the base and the classified cells together (EU-Trees4F Figure 1)
       if (cv) {}   // the classes view draws the base and the classified cells together, at the species layer's place
-      else if (is(K.baseMode, 'hex')) drawHex(baseShown.filter(Boolean), r, (t) => d3.interpolateGreys(0.15 + 0.7 * t), op(K.baseOp))
+      else if (is(K.baseMode, 'hex')) drawHex(baseShown.filter(Boolean), r, (t) => Theme.ink(d3.interpolateGreys(0.15 + 0.7 * t)), op(K.baseOp))
       else if (is(K.baseMode, 'point')) { ctx.globalAlpha = op(K.baseOp); ctx.fillStyle = css('--base'); for (const d of baseShown) if (d) ctx.fillRect(x(d[0]) - 0.75, y(d[1]) - 0.75, 1.5, 1.5); ctx.globalAlpha = 1 }
     },
     species() {
       if (cv) counts = drawClasses(x, y, drawHex, r, op)
-      else if (is(K.speciesMode, 'hex')) drawHex(speciesPresent, r, (t) => d3.interpolateBlues(0.3 + 0.7 * t), op(K.speciesOp))
+      else if (is(K.speciesMode, 'hex')) drawHex(speciesPresent, r, (t) => Theme.ink(d3.interpolateBlues(0.3 + 0.7 * t)), op(K.speciesOp))
       else if (is(K.speciesMode, 'point')) { ctx.globalAlpha = op(K.speciesOp); ctx.fillStyle = css('--species'); for (const d of speciesPresent) ctx.fillRect(x(d[0]) - 1, y(d[1]) - 1, 2, 2); ctx.globalAlpha = 1 }
       if (!state[K.species]) {   // nothing chosen: the search box's own hint, wrapped over the plot's width
-        ctx.save(); ctx.font = '14px system-ui, sans-serif'; ctx.fillStyle = '#666'; ctx.textAlign = 'center'
+        ctx.save(); ctx.font = '14px system-ui, sans-serif'; ctx.fillStyle = Theme.ink('#666'); ctx.textAlign = 'center'
         const maxW = (W - M.left - M.right) * 0.8, lines = [], words = String(Dict.def(Dict.terms.get('ui_layout_input_search') ? 'ui_layout_input_search' : 'ui_layout_label_search')).split(' '); let line = ''
         for (const w of words) { const t = line ? `${line} ${w}` : w; if (ctx.measureText(t).width > maxW && line) { lines.push(line); line = w } else line = t }
         if (line) lines.push(line)
         lines.forEach((l, i) => ctx.fillText(l, (M.left + W - M.right) / 2, M.top + 26 + 19 * i)); ctx.restore()
       }
       if (state[K.envelope] && speciesPresent.length) {
-        ctx.save(); ctx.lineWidth = 2.2; ctx.lineJoin = 'round'; ctx.strokeStyle = '#0d2a66'; ctx.stroke(envelopePath(speciesPresent)); ctx.restore()
+        ctx.save(); ctx.lineWidth = 2.2; ctx.lineJoin = 'round'; ctx.strokeStyle = Theme.ink('#0d2a66'); ctx.stroke(envelopePath(speciesPresent)); ctx.restore()
       }
     },
     selection() {   // the cells inside the shape drawn on the map, at the selected period (a point is a mark, drawn last)
       if (!areaSel()) return
       const cells = areaCells(); mapN = cells.length
-      if (is(K.selMode, 'hex')) drawHex(cells, r, d3.interpolateRgb('#4db6ac', '#00352c'), op(K.selOp))
+      if (is(K.selMode, 'hex')) drawHex(cells, r, ((f) => (t) => Theme.ink(f(t)))(d3.interpolateRgb('#4db6ac', '#00352c')), op(K.selOp))
       else if (is(K.selMode, 'point')) {
         ctx.save(); ctx.globalAlpha = op(K.selOp); ctx.fillStyle = css('--map')
         for (const d of cells) ctx.fillRect(x(d[0]) - 1.5, y(d[1]) - 1.5, 3, 3)
@@ -535,7 +536,7 @@ function draw() {
       if (cv) { ctx.fillStyle = css('--future'); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1; for (const u of vis) { const q = unitXY(u, c); ctx.beginPath(); ctx.arc(x(q[0]), y(q[1]), 2.2, 0, 2 * Math.PI); ctx.fill(); ctx.stroke() } }
       ctx.fillStyle = css(future && !cv ? '--future' : '--unit'); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1
       for (const u of vis) { const q = unitPos(u); ctx.beginPath(); ctx.arc(x(q[0]), y(q[1]), state[K.unit] === u.gcu_id_number ? 6 : 3.5, 0, 2 * Math.PI); ctx.fill(); ctx.stroke() }
-      ctx.strokeStyle = '#111'; ctx.lineWidth = 2
+      ctx.strokeStyle = Theme.ink('#111'); ctx.lineWidth = 2
       for (const u of vis) if (selected(u.gcu_id_number)) { const q = unitPos(u); ctx.beginPath(); ctx.arc(x(q[0]), y(q[1]), 6.5, 0, 2 * Math.PI); ctx.stroke() }
       // the reference point flag: a dashed dark-red ring on flagged units, and (the Lines setting) a thin line from the unit, drawn
       // at its reference point, to the MEAN climate of its area, ending in a small open circle
@@ -571,7 +572,8 @@ function draw() {
   setStatus('·')   // the mark glows; its window is the information table, drawn from the state when opened
 }
 // ---- Download: the plot as it stands (zoom, layers, their order and opacities), with its legend and a caption
-function figure() {
+function figure() { return Theme.light(figureLight) }   // the figure is always the light one
+function figureLight() {
   const real = ctx, s = Export.context(W, H); ctx = s; exporting = true
   try { draw() } finally { ctx = real; exporting = false }
   const st = getComputedStyle(xl.node()), fix = (h) => h.replace(/font-family="[^"]*"/g, '').replace(/currentColor/g, '#000')
@@ -724,6 +726,7 @@ canvas.addEventListener('click', (e) => {
   else if (state[K.unit]) chooseUnit(null)
 })
 window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && state[K.unit]) chooseUnit(null) })
+window.addEventListener('themechange', () => { if (started) draw() })   // dark mode switched: the drawing's inks change
 canvas.addEventListener('mousemove', (e) => {
   octx.clearRect(0, 0, W, H)
   if (box) { box[2] = e.offsetX; box[3] = e.offsetY; octx.fillStyle = 'rgba(31,78,156,.08)'; octx.strokeStyle = 'rgba(31,78,156,.6)'; octx.setLineDash([4, 3]); octx.fillRect(box[0], box[1], box[2] - box[0], box[3] - box[1]); octx.strokeRect(box[0], box[1], box[2] - box[0], box[3] - box[1]); return }
@@ -733,7 +736,7 @@ canvas.addEventListener('mousemove', (e) => {
   if (u) {
     const c = cur(), q = unitXY(u, c), p = unitXY(u, presentOf(c)), d = unitPos(u), x = tx.rescaleX(x0), y = tx.rescaleY(y0), ux = Dict.unit(state[K.X]), uy = Dict.unit(state[K.Y]), T = Dict.title, fl = flagged(u), ar = areaPos(u), lo = areaOf(u, AMIN), hi = areaOf(u, AMAX)
     const rng = (i) => `${fmt(ar[i])}${lo && hi ? ` (${fmt(lo[i])}–${fmt(hi[i])})` : ''}`   // the area: mean (minimum–maximum)
-    octx.beginPath(); octx.arc(x(d[0]), y(d[1]), 7, 0, 2 * Math.PI); octx.strokeStyle = '#222'; octx.lineWidth = 2; octx.stroke()
+    octx.beginPath(); octx.arc(x(d[0]), y(d[1]), 7, 0, 2 * Math.PI); octx.strokeStyle = Theme.ink('#222'); octx.lineWidth = 2; octx.stroke()
     // the window in sections (UnitTip, panes.js): the values of the selected period, with the present ones beside them in a future period
     const eff = classView() ? presentOf(c) : c, two = !eff.present && !!p, pa = two ? (u[AREA] ?? {})[presentOf(c).key] : null, eu = Dict.unit(ELEV)
     const v = (n, un) => (n == null ? null : `${fmt(n)} ${un}`), TX = T(state[K.X]), TY = T(state[K.Y]), CT = 'ISO_3166_1_' + u.gcu_id_number.slice(0, 3)
@@ -759,10 +762,10 @@ canvas.addEventListener('mouseleave', () => { tip.style.display = 'none'; octx.c
 function drawCursor(px, py) {
   if (px < M.left || px > W - M.right || py < M.top || py > H - M.bottom) { $('cursorInfo').textContent = ''; return }
   const x = tx.rescaleX(x0), y = tx.rescaleY(y0), sx = `${fmt(x.invert(px))} ${Dict.unit(state[K.X])}`, sy = `${fmt(y.invert(py))} ${Dict.unit(state[K.Y])}`
-  octx.save(); octx.strokeStyle = 'rgba(0,0,0,.55)'; octx.lineWidth = 1; octx.setLineDash([3, 3])
+  octx.save(); octx.strokeStyle = Theme.ink('rgba(0,0,0,.55)'); octx.lineWidth = 1; octx.setLineDash([3, 3])
   octx.beginPath(); octx.moveTo(M.left, py + 0.5); octx.lineTo(W - M.right, py + 0.5); octx.moveTo(px + 0.5, M.top); octx.lineTo(px + 0.5, H - M.bottom); octx.stroke()
   octx.setLineDash([]); octx.font = '11px system-ui, sans-serif'; octx.textBaseline = 'middle'
-  const tag = (t, cx, cy, align) => { const w = octx.measureText(t).width + 8, h = 16, left = align === 'right' ? Math.max(cx - w, 24) : Math.min(Math.max(cx - w / 2, 0), W - w); octx.fillStyle = '#fff'; octx.strokeStyle = '#333'; octx.lineWidth = 1; octx.fillRect(left, cy - h / 2, w, h); octx.strokeRect(left + 0.5, cy - h / 2 + 0.5, w - 1, h - 1); octx.fillStyle = '#111'; octx.textAlign = 'left'; octx.fillText(t, left + 4, cy + 1) }
+  const tag = (t, cx, cy, align) => { const w = octx.measureText(t).width + 8, h = 16, left = align === 'right' ? Math.max(cx - w, 24) : Math.min(Math.max(cx - w / 2, 0), W - w); octx.fillStyle = Theme.ink('#fff'); octx.strokeStyle = Theme.ink('#333'); octx.lineWidth = 1; octx.fillRect(left, cy - h / 2, w, h); octx.strokeRect(left + 0.5, cy - h / 2 + 0.5, w - 1, h - 1); octx.fillStyle = Theme.ink('#111'); octx.textAlign = 'left'; octx.fillText(t, left + 4, cy + 1) }
   tag(sx, px, H - M.bottom + 11, 'center'); tag(sy, M.left - 3, py, 'right')   // beside the Y axis' title, which keeps the first 24 px
   octx.restore()
   $('cursorInfo').textContent = `${sx} · ${sy}`
