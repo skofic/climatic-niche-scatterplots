@@ -1,24 +1,64 @@
 /* Shared page helpers of the panes. Pop: the reading popover behind the "i" (status) and "?" (hints) marks of the legend
    row. A native title tooltip cannot be styled; this one has a text style of its own (panes.css .pop) and shows a
    " · "-separated status as a list of lines. Hovering or focusing the mark opens it, leaving closes it. */
-/* Theme (trial, branch dark-mode, 2026-12-19): `?theme=dark` shows the page dark by ONE colour matrix over everything it
-   paints: the lightness of every colour is inverted and its hue kept (white becomes a dark grey, black a near white, a
-   blue stays blue). It is the method of Safari's Adaptive Dark Mode, applied here by the page itself, so that the canvas
-   of the scatterplot and the map follow, which a browser leaves light. Only the top page applies it: a pane inside the
-   joint page is painted through the joint page's filter. The figures of Download are drawn apart and stay light.
-   Y' = HI - (HI - LO)·Y, colour' = colour + (Y' - Y), in sRGB. */
+/* Theme (trial, branch dark-mode, 2026-12-19): `?theme=dark` shows the pages dark the way Safari's Adaptive Dark Mode
+   does, done by the page itself. The page's own styles are recoloured: every colour of the stylesheets goes through one
+   rule that inverts the lightness and keeps the hue, Y' = LO + (HI - LO)·(1 - Y), colour' = colour + (Y' - Y), in sRGB
+   (white becomes the dark grey LO, black a near white, a blue stays blue), and the native controls follow by
+   `color-scheme: dark`. What is DRAWN keeps its true colours: the map with all its layers, and the marks of the layers
+   (KEEP: units, flags, classes, map selection …), in the drawing and in the legends alike. A grey is always
+   recoloured; a colour is recoloured where it is text, and kept where it is a mark, unless it is pale (a pale tint is a
+   surface). The few marks that would vanish on a dark ground get a value of their own (SET), and the scatterplot's
+   drawing code asks `Theme.ink()` for its dark lines. The recoloured rules live in one stylesheet of their own, so
+   `Theme.light(fn)` runs fn with the light styles back: the figures of Download stay light. */
 window.Theme = (() => {
-  let s = location.search; try { if (window.opener && !new URLSearchParams(s).has('theme')) s = window.opener.location.search } catch {}
+  let s = location.search
+  try { if (!new URLSearchParams(s).has('theme')) s = (window.top !== window ? window.top : window.opener ?? window).location.search } catch {}
   const dark = new URLSearchParams(s).get('theme') === 'dark'
-  const LO = 0.11, HI = 0.93, k = 1 + (HI - LO), Y = [0.2126, 0.7152, 0.0722]
-  const row = (i) => [...Y.map((y, j) => ((i === j ? 1 : 0) - k * y).toFixed(4)), 0, HI].join(' ')
-  function apply() {
-    if (!dark || window.parent !== window || document.getElementById('themeDark')) return
-    document.body.insertAdjacentHTML('beforeend', `<svg id="themeDark" width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="themeDarkMatrix" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="${row(0)} ${row(1)} ${row(2)} 0 0 0 1 0"/></filter></svg>`)
-    document.head.insertAdjacentHTML('beforeend', `<style>html { background: rgb(${Math.round(LO * 255)},${Math.round(LO * 255)},${Math.round(LO * 255)}) } body { filter: url(#themeDarkMatrix) }</style>`)
+  const LO = 0.122, HI = 0.93, W = [0.2126, 0.7152, 0.0722]
+  const KEEP = new Set(['--unit', '--future', '--stable', '--lost', '--new', '--map', '--flag', '--chosen', '--presence', '--suitability', '--t4cur', '--t4fut', '--chorology'])
+  const SET = { '--species': '#5f95ec', '--accent': '#62adff' }
+  const NAMED = { white: [255, 255, 255, 1], black: [0, 0, 0, 1], gray: [128, 128, 128, 1], grey: [128, 128, 128, 1], silver: [192, 192, 192, 1], red: [255, 0, 0, 1], orange: [255, 165, 0, 1] }
+  const TOKEN = /#[0-9a-f]{3,8}\b|rgba?\([^)]*\)|\b(?:white|black|gr[ae]y|silver|red|orange)\b/gi
+  const parse = (c) => {
+    c = c.trim().toLowerCase(); if (NAMED[c]) return NAMED[c]
+    if (c[0] === '#') { let h = c.slice(1); if (h.length < 6) h = [...h].map((x) => x + x).join(''); const n = (i) => parseInt(h.slice(i, i + 2), 16); return [n(0), n(2), n(4), h.length === 8 ? n(6) / 255 : 1] }
+    const m = c.match(/rgba?\(([^)]*)\)/), p = m ? m[1].split(/[\s,\/]+/).filter(Boolean).map((v) => v.endsWith('%') ? parseFloat(v) / 100 : Number(v)) : null
+    return p && p.length >= 3 && p.every(Number.isFinite) ? [p[0], p[1], p[2], p[3] ?? 1] : null
   }
-  if (document.body) apply(); else document.addEventListener('DOMContentLoaded', apply)
-  return { dark, apply }
+  const lum = (c) => (W[0] * c[0] + W[1] * c[1] + W[2] * c[2]) / 255, grey = (c) => Math.max(c[0], c[1], c[2]) - Math.min(c[0], c[1], c[2]) <= 30
+  const text = (c) => c[3] === 1 ? '#' + c.slice(0, 3).map((v) => Math.round(v).toString(16).padStart(2, '0')).join('') : `rgba(${c.slice(0, 3).map(Math.round).join(',')},${c[3]})`
+  const turn = (c) => { const y = lum(c), d = (LO + (HI - LO) * (1 - y) - y) * 255; return [0, 1, 2].map((i) => Math.min(255, Math.max(0, c[i] + d))).concat(c[3]) }
+  /** one colour of a style: `mark` says it paints a mark (a background, a border, a stroke), not text */
+  const one = (tok, mark) => { const c = parse(tok); return !c || c[3] === 0 || (mark && !grey(c) && lum(c) < 0.7) ? tok : text(turn(c)) }
+  /** a line colour of the drawing code: always recoloured in dark mode */
+  const ink = (c) => { if (!on) return c; const p = parse(c); return p ? text(turn(p)) : c }
+  const MARK = /^(background|border|outline|fill|stroke|box-shadow|column-rule)/
+  let sheet = null, on = false
+  function rules(list, out) {
+    for (const r of list) {
+      if (r.cssRules && r.conditionText !== undefined) { const inner = []; rules(r.cssRules, inner); if (inner.length) out.push(`@media ${r.conditionText} { ${inner.join(' ')} }`); continue }
+      if (!r.style || !r.selectorText) continue
+      const decl = []
+      for (const p of r.style) {
+        const v = r.style.getPropertyValue(p); if (!v || v.includes('var(')) continue
+        const custom = p.startsWith('--'); if (custom && KEEP.has(p)) continue
+        const n = custom && SET[p] ? SET[p] : v.replace(TOKEN, (t) => one(t, custom ? false : MARK.test(p)))
+        if (n !== v) decl.push(`${p}: ${n}${r.style.getPropertyPriority(p) ? ' !important' : ''}`)
+      }
+      if (decl.length) out.push(`${r.selectorText} { ${decl.join('; ')} }`)
+    }
+  }
+  function apply() {
+    if (!dark || sheet) return
+    const out = [':root { color-scheme: dark }']
+    for (const s of document.styleSheets) { let list; try { list = s.cssRules } catch { continue } rules(list, out) }   // a stylesheet of another origin (the map library's) cannot be read: the map stays light anyway
+    sheet = document.createElement('style'); sheet.id = 'themeDark'; sheet.textContent = out.join('\n'); document.head.append(sheet); on = true
+  }
+  /** run fn with the light styles back (the figures of Download) */
+  function light(fn) { if (!sheet) return fn(); sheet.disabled = true; on = false; try { return fn() } finally { sheet.disabled = false; on = true } }
+  apply()   // at once: the stylesheets stand in the head, before this script, and the drawing code reads the palette
+  return { dark, apply, ink, light }
 })()
 
 window.Pop = (() => {
@@ -316,7 +356,7 @@ window.Wait = (() => {
 // session memory only, which survives a reload and ends with the browser window. Memory not used for DAYS days is dropped.
 // "Reset all" erases both memories and reloads the page on its defaults.
 window.Store = (() => {
-  const DAYS = 30, U = 'gcu_id_number', SEL = 'ui_layout_units_selection', KEEP = ['lang', 'dict', 'api', 'debug', 'ramp', 'embedded']
+  const DAYS = 30, U = 'gcu_id_number', SEL = 'ui_layout_units_selection', KEEP = ['lang', 'dict', 'api', 'debug', 'ramp', 'embedded', 'theme']
   // A VIEW (2026-12-10, for the manual's tutorial): `?view=<JSON of a partial state>` opens the application on the defaults
   // plus that state. The browser's memory is then neither read nor written, so the view is the same for every reader and
   // the reader's own last session is left as it was.
