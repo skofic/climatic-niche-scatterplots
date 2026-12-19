@@ -45,13 +45,14 @@ Every word of the interface is a term of the dictionary. How the application is 
 
 ## The common pane
 
-![The common pane: its four groups and the mark of the manual.](images/interface-common.png)
+![The common pane: its four groups and the marks of the dark mode and of the manual.](images/interface-common.png)
 
 1. [Species, country and unit](#/manual/scatterplots.common.search): the search box, the badges of what you chose, the counts.
 2. [Selected units](#/manual/scatterplots.common.selected-units): the count, the menu, Clear.
 3. [Flag reference point](#/manual/scatterplots.common.flag-reference-point): distance, temperature, precipitation.
 4. [Page](#/manual/scatterplots.common.page): coordinates privacy, Panes, Windows, Reset all.
-5. [Manual](ui_layout_label_manual.md): the mark that opens this manual, described in [The common pane](#/manual/scatterplots.common).
+5. [Dark mode](ui_layout_label_dark-mode.md): the mark that turns the application dark and light again, described in [The common pane](#/manual/scatterplots.common).
+6. [Manual](ui_layout_label_manual.md): the mark that opens this manual, described in the same page.
 
 ## The map
 
