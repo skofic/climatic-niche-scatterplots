@@ -17,3 +17,5 @@ No key, no title, no view changes. The other whole-page pictures still show the 
 ## 2. What I ask back
 
 The two pages and the two pictures stored on the laptop, and, at Milko's word, on the work server and the showcase; a line saying so.
+
+Files at commit `5d3f016`.
