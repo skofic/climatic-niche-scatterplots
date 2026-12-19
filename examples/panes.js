@@ -1,7 +1,8 @@
 /* Shared page helpers of the panes. Pop: the reading popover behind the "i" (status) and "?" (hints) marks of the legend
    row. A native title tooltip cannot be styled; this one has a text style of its own (panes.css .pop) and shows a
    " · "-separated status as a list of lines. Hovering or focusing the mark opens it, leaving closes it. */
-/* Theme (trial, branch dark-mode, 2026-12-19): `?theme=dark` shows the pages dark the way Safari's Adaptive Dark Mode
+/* Theme (2026-12-19): the dark mode, a setting to ease the eyes, switched by the mark of the common pane (or `?theme=dark`
+   where the browser remembers no choice). It shows the pages dark the way Safari's Adaptive Dark Mode
    does, done by the page itself. The page's own styles are recoloured: every colour of the stylesheets goes through one
    rule that inverts the lightness and keeps the hue, Y' = LO + (HI - LO)·(1 - Y), colour' = colour + (Y' - Y), in sRGB
    (white becomes the dark grey LO, black a near white, a blue stays blue), and the native controls follow by
@@ -12,9 +13,10 @@
    drawing code asks `Theme.ink()` for its dark lines. The recoloured rules live in one stylesheet of their own, so
    `Theme.light(fn)` runs fn with the light styles back: the figures of Download stay light. */
 window.Theme = (() => {
+  const KEY = 'panes-theme', stored = () => { try { return localStorage.getItem(KEY) } catch { return null } }
   let s = location.search
   try { if (!new URLSearchParams(s).has('theme')) s = (window.top !== window ? window.top : window.opener ?? window).location.search } catch {}
-  const dark = new URLSearchParams(s).get('theme') === 'dark'
+  const param = new URLSearchParams(s).get('theme')
   const LO = 0.122, HI = 0.93, W = [0.2126, 0.7152, 0.0722]
   const KEEP = new Set(['--unit', '--future', '--stable', '--lost', '--new', '--map', '--flag', '--chosen', '--presence', '--suitability', '--t4cur', '--t4fut', '--chorology'])
   const SET = { '--species': '#5f95ec', '--accent': '#62adff' }
@@ -49,16 +51,24 @@ window.Theme = (() => {
       if (decl.length) out.push(`${r.selectorText} { ${decl.join('; ')} }`)
     }
   }
-  function apply() {
-    if (!dark || sheet) return
+  function build() {
     const out = [':root { color-scheme: dark }']
     for (const s of document.styleSheets) { let list; try { list = s.cssRules } catch { continue } rules(list, out) }   // a stylesheet of another origin (the map library's) cannot be read: the map stays light anyway
-    sheet = document.createElement('style'); sheet.id = 'themeDark'; sheet.textContent = out.join('\n'); document.head.append(sheet); on = true
+    sheet = document.createElement('style'); sheet.id = 'themeDark'; sheet.textContent = out.join('\n'); document.head.append(sheet)
+  }
+  /** dark or light, now; `keep` writes the choice for the browser to remember and for the other pages to follow */
+  function set(d, keep = false) {
+    d = !!d; if (d && !sheet) build(); if (sheet) sheet.disabled = !d
+    const was = on; on = d; if (keep) try { localStorage.setItem(KEY, d ? 'dark' : 'light') } catch {}
+    if (was !== d) window.dispatchEvent(new Event('themechange'))   // what is drawn by code (the scatterplot) draws again
   }
   /** run fn with the light styles back (the figures of Download) */
-  function light(fn) { if (!sheet) return fn(); sheet.disabled = true; on = false; try { return fn() } finally { sheet.disabled = false; on = true } }
-  apply()   // at once: the stylesheets stand in the head, before this script, and the drawing code reads the palette
-  return { dark, apply, ink, light }
+  function light(fn) { if (!on) return fn(); sheet.disabled = true; on = false; try { return fn() } finally { sheet.disabled = false; on = true } }
+  // the choice is the browser's (not cleared by Reset all: it is comfort, not work); every page of the application, a pane
+  // inside the joint page or in a tab or window of its own, hears the change and follows
+  window.addEventListener('storage', (e) => { if (e.key === KEY) set(e.newValue === 'dark') })
+  set((stored() ?? param) === 'dark')   // at once: the stylesheets stand in the head, before this script, and the drawing code reads the palette
+  return { get dark() { return on }, set, toggle: () => set(!on, true), ink, light }
 })()
 
 window.Pop = (() => {
