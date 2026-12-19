@@ -3,7 +3,6 @@
    is a captioned cluster of controls (the caption is a dictionary term too). Native form controls are kept (decision
    2026-11-01: their look is the portal developers' matter); sizes are made uniform here. */
 :root {
-  color-scheme: only light;   /* the page has a dark mode of its own (Theme, panes.js): a browser's automatic one (Safari's Adaptive Dark Mode) leaves it alone */
   --ink: #222; --muted: #666; --faint: #999; --line: #ddd; --bar: #f7f7f7; --bar2: #fff; --accent: #1f4e9c;
   --base: #b9b9b9; --species: #1f4e9c; --unit: #e06a00; --future: #c2185b; --stable: #f2c200; --lost: #d7301f; --new: #2b6cd4; --map: #00897b; --flag: #b71c1c; --chosen: #00aee6;
   --presence: #1a7a1a; --suitability: #1f4e9c; --t4cur: rgba(255,214,0,.75); --t4fut: rgba(233,30,99,.7); --chorology: #6a1b9a;

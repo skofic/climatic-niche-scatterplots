@@ -3,8 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Map ↔ scatterplot</title>
-<meta name="color-scheme" content="only light">
-<link rel="stylesheet" href="panes.css?v=52e3ebcf">
+<link rel="stylesheet" href="panes.css?v=e22ff34a">
 <style>
   html, body { overflow: hidden }
   #panes { --split: 50%; flex: 1 1 auto; min-height: 0; display: grid; background: #bbb }
@@ -183,7 +182,7 @@ function place() {
 if (window.parent === window) window.name = 'panes'
 // the panes get the same language, dictionary and service as this page
 const q = new URLSearchParams(location.search)
-const STAMP = { 'map-openlayers.html': '039a86fd', 'scatter-d3-canvas.html': '016b03d6' }   // the panes' version stamps, written by deploy/stamp.mjs: a new joint page fetches the panes it was written for
+const STAMP = { 'map-openlayers.html': '27e08346', 'scatter-d3-canvas.html': 'fdad0cc5' }   // the panes' version stamps, written by deploy/stamp.mjs: a new joint page fetches the panes it was written for
 const paneUrl = (page, extra = '') => `${page}?embedded=1${STAMP[page] ? `&v=${STAMP[page]}` : ''}${['lang', 'dict', 'api'].filter((k) => q.get(k)).map((k) => `&${k}=${encodeURIComponent(q.get(k))}`).join('')}${q.has('debug') ? '&debug' : ''}${q.get('view') ? `&view=${encodeURIComponent(q.get('view'))}` : ''}${extra}`
 Promise.all([Svc.catalogue(), Dict.defaults()]).then(async ([c, defaults]) => {
   cat = c
